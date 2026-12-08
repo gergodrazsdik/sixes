@@ -53,7 +53,9 @@ tofu -chdir="$root" show -json "$out/prod.tfplan" >"$out/prod.plan.json"
 echo "infra-plan: checkov" >&2
 # Checkov doesn't map plan resources back to their inline `#checkov:skip` comments, so the plan
 # tier skips every check waived anywhere in the root; infra-static checks each waiver in place.
-skips=$(grep -rhoE '#checkov:skip=[A-Z0-9_]+' "$root" --include='*.tf' | cut -d= -f2 | sort -u | paste -sd, -)
+# A root may have no waivers: grep's exit 1 (no match) is fine here, an error (2) still fails.
+skips=$({ grep -rhoE '#checkov:skip=[A-Z0-9_]+' "$root" --include='*.tf' || [ $? -eq 1 ]; } |
+  cut -d= -f2 | sort -u | paste -sd, -)
 checkov --file "$out/prod.plan.json" --framework terraform_plan ${skips:+--skip-check "$skips"} \
   --quiet --compact --skip-download >&2
 

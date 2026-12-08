@@ -4,7 +4,7 @@ What's open and next. Agents keep it current; humans skim it. Rules are in [AGEN
 
 Legend: [ ] todo · [~] in progress · [x] done · [-] dropped · [!] blocked/needs a decision
 
-Next free IDs: T-0029, F-0007, Q-0010, MT-0003.
+Next free IDs: T-0029, F-0008, Q-0010, MT-0003.
 
 ## Now
 
@@ -85,6 +85,7 @@ This is version 1.0.
 - [ ] F-0004 The mockups in `handover/design/` were never rendered by their author. The first task that builds a screen checks its mockup in a browser and notes what was off. All sixteen render (`just screens`); seen so far: in `02-home-hu` "LEGJOBB IDŐK" wraps to two lines in its button (T-0022)
 - [ ] F-0005 Under the Content Security Policy (`style-src 'self'`), a static `style="…"` attribute in Svelte markup is refused; dynamic style attributes and the `style:` directive work, because Svelte sets them through the DOM. Checked in Chromium in T-0002; the smoke test fails on any violation
 - [ ] F-0006 How dg-dns gets the `sixes` CNAME is unsettled: [handover/infra.md](../handover/infra.md#the-custom-domain) asks for a static entry in `dns/records.auto.tfvars` (like `mta-sts`), while the machine rules say dg-dns reads Static Web Apps' records from their live resources, which dg-dns doesn't do yet (it reads only `container_apps`). Settle it with the `@dns` session in T-0008; `infra/app` outputs both the CNAME target and the app's resource group and name
+- [x] F-0007 The first `infra-apply` failed before applying anything: `scripts/infra-plan.sh` (from hu-transit-mcp-remote) collects Checkov waivers with `grep` under `set -o pipefail`, and `infra/app` has none, so `grep` exited 1 and ended the script without a message. It now accepts "no match" and still fails on a real error. Fixed 2026-12-09
 
 ## Questions
 
