@@ -4,7 +4,7 @@ What's open and next. Agents keep it current; humans skim it. Rules are in [AGEN
 
 Legend: [ ] todo · [~] in progress · [x] done · [-] dropped · [!] blocked/needs a decision
 
-Next free IDs: T-0029, F-0009, Q-0010, MT-0003.
+Next free IDs: T-0029, F-0010, Q-0010, MT-0003.
 
 ## Now
 
@@ -89,6 +89,7 @@ This is version 1.0.
 - [ ] F-0006 How dg-dns gets the `sixes` CNAME is unsettled: [handover/infra.md](../handover/infra.md#the-custom-domain) asks for a static entry in `dns/records.auto.tfvars` (like `mta-sts`), while the machine rules say dg-dns reads Static Web Apps' records from their live resources, which dg-dns doesn't do yet (it reads only `container_apps`). Settle it with the `@dns` session in T-0008; `infra/app` outputs both the CNAME target and the app's resource group and name
 - [x] F-0007 The first `infra-apply` failed before applying anything: `scripts/infra-plan.sh` (from hu-transit-mcp-remote) collects Checkov waivers with `grep` under `set -o pipefail`, and `infra/app` has none, so `grep` exited 1 and ended the script without a message. It now accepts "no match" and still fails on a real error. Fixed 2026-12-09, [#10](https://github.com/gergodrazsdik/sixes/pull/10)
 - [x] F-0008 The preview workflow's cleanup ran on `pull_request_target`, and its first run (when #9 closed) failed at startup: GitHub restricts that trigger on public repositories unless an Actions policy allows it. The cleanup now deletes the previews of pull requests that are no longer open, after every `app` run, daily and before each deploy, with no `pull_request_target`. Fixed 2026-12-09, [#11](https://github.com/gergodrazsdik/sixes/pull/11)
+- [x] F-0009 The preview cleanup's first run deleted `pr11` but failed: `az staticwebapp environment delete` waits on the operation through `Microsoft.Web/locations/staticSitesOperationStatuses/read`, a subscription-level read outside the deploy role's resource group. The script now sends the delete to the REST API without waiting. The Azure CLI error printed the deploy identity's object ID in that run's public log (an identifier, not a credential). Fixed 2026-12-09, [#12](https://github.com/gergodrazsdik/sixes/pull/12)
 
 ## Questions
 
