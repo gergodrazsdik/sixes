@@ -1,25 +1,28 @@
 ---
 # Pull request previews (ADR 0001). The deployment token can deploy to production too (one per
 # app), so no pull request code runs with it: this workflow runs the default branch's copy of
-# itself, never checks out the pull request, and treats the `site` artifact that the pull
-# request's `app` run built and tested as data (static files; no build runs here).
+# itself, checks out only the default branch (for its scripts), and treats the `site` artifact
+# that the pull request's `app` run built and tested as data (static files; no build runs here).
 #
+# - close: delete the preview environments of pull requests that are no longer open. After every
+#   `app` run (a merge's run on main included), daily for pull requests closed without a merge,
+#   and by hand. It also frees slots before a deploy: the Free plan allows three previews.
 # - deploy: after a successful `app` run for a same-repository pull request, publish its `site`
 #   artifact to the named preview environment `pr<number>`, at a stable address.
-# - close: when the pull request closes, delete that environment (the Free plan allows three).
 #
 # Both run in the `preview` environment, which allows the default branch only, as the deploy
 # identity. Dependabot's runs get no secrets here, so its pull requests get no preview.
+# pull_request_target isn't used: GitHub restricts it on public repositories (F-0008).
 name: preview
 
 on:
-  # Runs the default branch's workflow with secrets, for a pull request's `app` run.
+  # Runs the default branch's workflow with secrets, for an `app` run.
   workflow_run: # zizmor: ignore[dangerous-triggers] no pull request code is checked out or run
     workflows: [app]
     types: [completed]
-  # Runs the default branch's workflow when a pull request closes, to delete its environment.
-  pull_request_target: # zizmor: ignore[dangerous-triggers] no checkout; only deletes an environment
-    types: [closed]
+  schedule:
+    - cron: "17 4 * * *" # daily, 04:17 UTC
+  workflow_dispatch:
 
 permissions: {}
 
@@ -28,14 +31,48 @@ defaults:
     shell: bash
 
 concurrency:
-  group: preview-${{ github.event.workflow_run.pull_requests[0].number || github.event.pull_request.number }}
+  group: preview-${{ github.event.workflow_run.pull_requests[0].number || github.event_name }}
   cancel-in-progress: true
 
 jobs:
+  close:
+    name: close
+    if: >-
+      vars.APP_RESOURCE_GROUP != ''
+      && (github.event_name != 'workflow_run' || github.event.workflow_run.actor.login != 'dependabot[bot]')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    environment: preview
+    permissions:
+      contents: read # this workflow's own scripts
+      pull-requests: read # whether each preview's pull request is still open
+      id-token: write # OIDC token for the deploy identity
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: azure/login@a641126d1b8aa4d1fa005f4f92df94a3a4c4c906 # v3.1.0
+        with:
+          client-id: ${{ secrets.AZURE_CLIENT_ID }}
+          tenant-id: ${{ secrets.AZURE_TENANT_ID }}
+          subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+      - name: Delete the previews of closed pull requests
+        env:
+          GROUP: ${{ vars.APP_RESOURCE_GROUP }}
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        run: scripts/swa-prune-previews.sh "$GROUP" stapp-sixes "$REPO" | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Sign out of Azure
+        if: always()
+        run: az logout || true
+
   deploy:
     name: deploy
+    needs: close
+    # Runs even if the cleanup failed: if the three preview slots are full, this deploy fails too.
     if: >-
-      github.event_name == 'workflow_run'
+      !cancelled()
+      && github.event_name == 'workflow_run'
       && github.event.workflow_run.event == 'pull_request'
       && github.event.workflow_run.conclusion == 'success'
       && github.event.workflow_run.head_repository.full_name == github.repository
@@ -48,6 +85,7 @@ jobs:
       url: ${{ steps.deploy.outputs.static_web_app_url }}
     permissions:
       actions: read # the site artifact of the pull request's app run
+      contents: read # this workflow's own scripts
       id-token: write # OIDC token for the deploy identity
     steps:
       - name: Name the environment
@@ -108,37 +146,3 @@ jobs:
               exit 1
               ;;
           esac
-
-  close:
-    name: close
-    if: >-
-      github.event_name == 'pull_request_target'
-      && github.event.pull_request.head.repo.full_name == github.repository
-      && vars.APP_RESOURCE_GROUP != ''
-    runs-on: ubuntu-24.04
-    timeout-minutes: 10
-    environment: preview
-    permissions:
-      id-token: write # OIDC token for the deploy identity
-    steps:
-      - uses: azure/login@a641126d1b8aa4d1fa005f4f92df94a3a4c4c906 # v3.1.0
-        with:
-          client-id: ${{ secrets.AZURE_CLIENT_ID }}
-          tenant-id: ${{ secrets.AZURE_TENANT_ID }}
-          subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
-      - name: Delete the preview environment
-        env:
-          GROUP: ${{ vars.APP_RESOURCE_GROUP }}
-          ENVIRONMENT: pr${{ github.event.pull_request.number }}
-        run: |
-          if az staticwebapp environment show --resource-group "$GROUP" --name stapp-sixes \
-            --environment-name "$ENVIRONMENT" --only-show-errors --output none 2>/dev/null; then
-            az staticwebapp environment delete --resource-group "$GROUP" --name stapp-sixes \
-              --environment-name "$ENVIRONMENT" --yes --only-show-errors --output none
-            echo "Deleted the preview environment $ENVIRONMENT." | tee -a "$GITHUB_STEP_SUMMARY"
-          else
-            echo "No preview environment $ENVIRONMENT." | tee -a "$GITHUB_STEP_SUMMARY"
-          fi
-      - name: Sign out of Azure
-        if: always()
-        run: az logout || true
