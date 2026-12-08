@@ -1,0 +1,8 @@
+# typos configuration (https://github.com/crate-ci/typos). Adapted from hu-transit-mcp-remote (MIT-0).
+[files]
+# The licence is verbatim; the handover material and the exported brief aren't linted
+# (TRACKER.md, T-0001 and T-0028).
+extend-exclude = ["LICENSE", "handover/", "docs/BRIEF.md"]
+
+[default.extend-words]
+# Project vocabulary that is not a typo.
