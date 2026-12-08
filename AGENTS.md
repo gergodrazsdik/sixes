@@ -14,16 +14,21 @@ Where the truth lives:
 - [docs/TRACKER.md](docs/TRACKER.md): what's open and next.
 - [handover/](handover/README.md): temporary. The proof of concept, the screen mockups and the infrastructure notes this project starts from. The last task of version 1.0 removes it (T-0028).
 
-**Current phase: before milestone 1.** The repository holds documents and the handover material, and no code. T-0001 creates the tooling this file describes; until a section's task is done, the section says what to build, not what exists.
+**Current phase: milestone 1, pipeline first.** The tooling (T-0001) and the app scaffold with a placeholder page (T-0002) exist; the infrastructure and deploys (T-0003 to T-0008) come next. Until a section's task is done, the section says what to build, not what exists.
 
 ## Layout
 
 ```text
 AGENTS.md CLAUDE.md README.md LICENSE
+src/               the app: main.ts, ui/ (Svelte components), styles/ (tokens, font, base), i18n/ (catalogues)
+tests/             e2e/ (Playwright: smoke test, screenshots), i18n/ and site/ (Vitest)
+public/            copied into the build as is: staticwebapp.config.json
+index.html         Vite's entry page
+package.json       pnpm (packageManager), scripts; pnpm-lock.yaml, pnpm-workspace.yaml (7-day release age)
 justfile           the recipes (see Commands)
 lefthook.yml       git hooks: the lint checks on staged files, the commit message
 .claude/           settings.json: the Claude Code sandbox and deny rules
-.github/           workflows/ (lint), dependabot.yml
+.github/           workflows/ (lint, app), dependabot.yml
 scripts/           helpers the recipes, hooks and workflows call
 docs/BRIEF.md      the design brief (exported; not edited by agents)
 docs/design.md     the Neon noir design
@@ -31,9 +36,9 @@ docs/TRACKER.md    work tracker
 handover/          temporary: poc/ (the proof of concept), design/ (static mockups), infra.md
 ```
 
-The lint configs sit at the root: `.editorconfig`, `.editorconfig-checker.json`, `.markdownlint-cli2.yaml`, `.yamllint.yaml`, `_typos.toml`, `.gitleaksignore`. Each skips `handover/` and `docs/BRIEF.md`.
+The lint configs sit at the root: `.editorconfig`, `.editorconfig-checker.json`, `.markdownlint-cli2.yaml`, `.yamllint.yaml`, `_typos.toml`, `.gitleaksignore`. Each skips `handover/` and `docs/BRIEF.md`. The app's are there too: `eslint.config.js`, `.prettierrc.json`, `tsconfig.json`, `svelte.config.js`, `vite.config.ts` (with Vitest's settings), `playwright.config.ts`, `.nvmrc`.
 
-Planned, as the brief's "Repository and CI" section draws it: `src/` (`engine/`, `worker/`, `game/`, `storage/`, `i18n/`, `ui/`, `styles/`), `tests/` (`engine/`, `e2e/`), `infra/` (`bootstrap/`, `app/`), `public/`.
+Planned, as the brief's "Repository and CI" section draws it: `src/engine/`, `src/worker/`, `src/game/`, `src/storage/`, `tests/engine/`, `infra/` (`bootstrap/`, `app/`).
 
 Keep this tree current when you add top-level folders.
 
@@ -66,7 +71,7 @@ The `gergodrazsdik.com` zone belongs to another repository, dg-dns. Nothing here
 - **TypeScript is strict.** No `any`, no non-null assertions to quiet the compiler.
 - **Few dependencies.** Svelte is the only runtime dependency planned. A new one needs a line in the pull request saying why the platform doesn't do it.
 - **Every piece of UI text is a message key**, in both catalogues (`en`, `hu`). No literals in components. Hint sentences are templates filled from step data, so the engine stays language-free.
-- **Nothing leaves the device and nothing third-party loads.** No analytics, no remote fonts (Chakra Petch is self-hosted), no CDN scripts. The Content Security Policy allows the site's own origin only: no inline scripts, and decide in an ADR before anything needs inline styles.
+- **Nothing leaves the device and nothing third-party loads.** No analytics, no remote fonts (Chakra Petch is self-hosted), no CDN scripts. The Content Security Policy allows the site's own origin only: no inline scripts, and decide in an ADR before anything needs inline styles. A static `style="…"` attribute in Svelte markup is refused under it; a dynamic one (`style="color: {c}"`) and the `style:` directive work, because Svelte sets those through the DOM (F-0005). The smoke test fails on any CSP violation.
 - **Storage can fail.** Every localStorage read and write is wrapped and versioned (`schema`), old versions migrate on read, and a bad value falls back to defaults. The game stays playable without storage.
 - **Accessibility is a requirement:** WCAG 2.2 AA. The whole game is playable from the keyboard with a visible focus ring; every cell has a spoken label; text contrast is at least 4.5:1; colour is never the only signal; touch targets are at least 44 px; animations respect reduced motion and the setting that turns them off.
 - **The design is [docs/design.md](docs/design.md).** Use its tokens through CSS custom properties in `src/styles/`; don't invent colours, radii or fonts. A state the design doesn't draw is proposed in the pull request with a screenshot, and added to design.md once the maintainer agrees.
@@ -97,8 +102,14 @@ Use `just`; `just --list` describes every recipe.
 | `just hooks` | Installs the git hooks (`lefthook.yml`) |
 | `just lint` | Every check CI runs: `lint-docs` (markdownlint, yamllint, typos, editorconfig-checker), `lint-workflows` (actionlint, zizmor, pinact), `lint-scripts` (ShellCheck), `secrets` (gitleaks on the history and the tree) |
 | `just claude` | Starts Claude Code as the session `sixes` |
+| `just dev` | Runs the Vite dev server |
+| `just build` | Builds the site into `dist/` |
+| `just test` | Runs the unit tests (Vitest) |
+| `just e2e` | Runs the browser smoke tests (Playwright, Chromium) against the production build, served with the Static Web App's headers |
+| `just screens` | Screenshots the app at 390×844, 844×390 and 1280×800, and each mockup at its own viewport, into `artifacts/screens/`. The app workflow attaches them to every pull request |
+| `just format` | Formats the app's code and config (Prettier) |
 
-Still to come: `dev`, `build`, `test`, `e2e`, `format` and `screens` (T-0002), and the maintainer's `bootstrap-*` and `github-settings` recipes with the infrastructure.
+`just lint` is `lint-repo` (the lint workflow) plus `lint-app` (ESLint, Prettier, svelte-check; the app workflow). Install the dependencies first with `pnpm install`. Still to come: the maintainer's `bootstrap-*` and `github-settings` recipes with the infrastructure.
 
 A missing linter is skipped locally with a message (`scripts/with-tool.sh`); CI sets `SIXES_REQUIRE_TOOLS=1`, which makes it a failure. Linter versions in CI are in `.github/workflows/lint.yml`: bump them together with the local tools.
 

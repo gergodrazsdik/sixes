@@ -1,0 +1,11 @@
+# Prettier formats the paths the format scripts in package.json name; these are skipped inside them.
+dist/
+coverage/
+artifacts/
+test-results/
+playwright-report/
+handover/
+pnpm-lock.yaml
+*.md
+*.yml
+*.yaml

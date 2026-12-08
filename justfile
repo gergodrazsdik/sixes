@@ -34,6 +34,10 @@ doctor:
     check zizmor               "uv tool install zizmor"
     check pinact               "https://github.com/suzuki-shunsuke/pinact#install"
     check gitleaks             "https://github.com/gitleaks/gitleaks#installing"
+    echo "App:"
+    check node                 "Node 26 (.nvmrc): https://github.com/Schniz/fnm"
+    check pnpm                 "pnpm (package.json packageManager): corepack enable pnpm"
+    if [ -d node_modules ]; then echo "  ok       node_modules"; else echo "  MISSING  node_modules           pnpm install"; missing=1; fi
     echo "Git settings:"
     if [ "$(git config --bool commit.gpgSign || echo false)" = true ]; then
       echo "  ok       commit.gpgSign"
@@ -50,7 +54,18 @@ hooks:
 
 # Every check CI runs, on the whole repository
 [group('check')]
-lint: lint-docs lint-workflows lint-scripts secrets
+lint: lint-repo lint-app
+
+# The repository checks (the lint workflow)
+[group('check')]
+lint-repo: lint-docs lint-workflows lint-scripts secrets
+
+# The app: ESLint, Prettier and svelte-check (the app workflow; needs `pnpm install`)
+[group('check')]
+lint-app:
+    pnpm run lint
+    pnpm run format:check
+    pnpm run typecheck
 
 # Markdown, YAML, spelling and editorconfig (handover/ and docs/BRIEF.md are excluded in each tool's config)
 [group('check')]
@@ -80,6 +95,36 @@ lint-scripts:
 secrets:
     scripts/with-tool.sh gitleaks git --redact --no-banner
     scripts/with-tool.sh gitleaks dir --redact --no-banner .
+
+# Run the dev server (Vite) on localhost:5173
+[group('dev')]
+dev:
+    pnpm run dev
+
+# Build the site into dist/
+[group('dev')]
+build:
+    pnpm run build
+
+# Run the unit tests (Vitest); extra arguments go to Vitest
+[group('dev')]
+test *args:
+    pnpm test {{ args }}
+
+# Run the browser smoke tests (Playwright) against the production build
+[group('dev')]
+e2e *args:
+    pnpm run e2e {{ args }}
+
+# Screenshot the app and the mockups at the mockups' viewports into artifacts/screens/
+[group('dev')]
+screens *args:
+    pnpm run screens {{ args }}
+
+# Format the app's code and config (Prettier)
+[group('dev')]
+format:
+    pnpm run format
 
 # Start Claude Code as a named session, with sibling repos added when they're cloned next to this one (extra arguments are passed through)
 [group('dev')]

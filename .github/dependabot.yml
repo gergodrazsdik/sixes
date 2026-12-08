@@ -1,7 +1,7 @@
 ---
 # New releases wait 7 days before Dependabot proposes them, major versions too.
-# Adapted from hu-transit-mcp-remote (MIT-0). The app's packages (T-0002) and the OpenTofu
-# providers (T-0004) join when they arrive.
+# Adapted from hu-transit-mcp-remote (MIT-0); the npm entry as fazon's. The OpenTofu providers
+# join with T-0004.
 version: 2
 updates:
   # The workflows (/ reads .github/workflows) and the composite actions, which / alone doesn't read.
@@ -18,3 +18,23 @@ updates:
     groups:
       github-actions:
         patterns: ["*"]
+  # The app's packages (package.json, pnpm-lock.yaml). pnpm itself waits 7 days too
+  # (pnpm-workspace.yaml, minimumReleaseAge).
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+    commit-message:
+      prefix: build
+    ignore:
+      # TypeScript 7 has no compiler API yet, which svelte-check and typescript-eslint need
+      # (tracker MT-0001): moving to it is a task, not an update.
+      - dependency-name: typescript
+        update-types: ["version-update:semver-major"]
+    groups:
+      npm-development:
+        dependency-type: development
+      npm-production:
+        dependency-type: production
