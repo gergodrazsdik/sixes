@@ -37,7 +37,7 @@ The storage account, containers, Key Vault and keys have `prevent_destroy`: losi
 | `plan` | any | yes | pull request plans of `infra/app` |
 | `infra-prod` | default only | yes | `infra-apply` |
 | `prod` | default only | no: the squash merge is the approval (ADR 0001, Q-0008) | the site's production deploy |
-| `preview` | default only | no | pull request previews, deployed by the default branch's `workflow_run` workflow from the pull request's built files (ADR 0001). A branch's own workflows can't use it |
+| `preview` | default only | no | pull request previews, deployed by the default branch's `workflow_run` workflow from the pull request's built files, and deleted once their pull request closes (ADR 0001). A branch's own workflows can't use it |
 
 Admins can't bypass any of them: a bypass would also lift the branch policy, and let another branch's run sign in as that environment's identity.
 
