@@ -10,7 +10,8 @@ Next free IDs: T-0029, F-0008, Q-0010, MT-0003.
 
 <!-- the next 3–5 items, in order; agents pick work from here -->
 
-1. T-0006 Deploys and previews (ADR 0001)
+1. T-0007 The ruleset on `main` and `scripts/github-settings.sh`
+1. T-0008 The custom domain (ask `@dns`; F-0006)
 1. T-0009 Engine port (can start as soon as T-0002 is in; it doesn't wait for the infrastructure)
 
 ## Maintainer steps
@@ -21,6 +22,7 @@ Things only the maintainer does. Agents prepare them and say when one is due.
 - [ ] Apply the ruleset on `main` once T-0007 has the file (`just github-settings`)
 - [ ] Run the bootstrap once T-0004 is merged: `bootstrap-first-run`, `bootstrap-apply`, `bootstrap-migrate`
 - [ ] Approve the first `infra-apply` (T-0005), then ask the `@dns` session for the `sixes` record, or let the agent ask (T-0008)
+- [ ] After T-0006 merges, run `just bootstrap-apply` once more: the deploy identity's role gains `builds/read` and `builds/delete`, to delete closed pull requests' previews
 
 ## Tasks
 
@@ -33,7 +35,7 @@ Done when a pull request gets a preview URL and `main` deploys a placeholder pag
 - [x] T-0003 ADR 0001, before any OpenTofu: which root owns the Static Web App (F-0001), how the deploy job gets its credential, and whether pull request previews stay (Q-0001, Q-0002, Q-0008). Start `docs/adr/README.md`. Done 2026-12-08, [#4](https://github.com/gergodrazsdik/sixes/pull/4)
 - [x] T-0004 `infra/bootstrap`, adapted from hu-transit-mcp-remote's: state storage and Key Vault key, `rg-sixes-prod`, plan, apply and deploy identities with GitHub OIDC (ADR 0001: the deploy identity has only `listSecrets` and the `prod` environment), GitHub environments, secrets and variables, the budget; `bootstrap-*` recipes; `infra-static` workflow with the `setup-infra-tools` action. Done 2026-12-08, [#7](https://github.com/gergodrazsdik/sixes/pull/7)
 - [x] T-0005 `infra/app`: the Static Web App through azapi (Free, `eastus2`: F-0002; ADR 0001) and the custom domain behind a variable; `infra-plan` and `infra-apply` workflows; plan summaries with addresses and counts only; and the `drift` workflow (Q-0009). Done 2026-12-08, [#8](https://github.com/gergodrazsdik/sixes/pull/8)
-- [ ] T-0006 Deploy: `main` to production on merge, with the token fetched by the deploy identity; pull request previews from a trusted `workflow_run` workflow, closed with the pull request. First check the two open points in ADR 0001 (the deploy action outside a `pull_request` event; Dependabot and `workflow_run`)
+- [x] T-0006 Deploy: `main` to production on merge, with the token fetched by the deploy identity; pull request previews from a trusted `workflow_run` workflow, closed with the pull request. First check the two open points in ADR 0001 (the deploy action outside a `pull_request` event; Dependabot and `workflow_run`). Done 2026-12-08, [#9](https://github.com/gergodrazsdik/sixes/pull/9); the first pull request after the merge confirms the preview lands in its named environment
 - [ ] T-0007 `.github/rulesets/main.json` (pull requests only, squash, signed commits, linear history, required checks) and `scripts/github-settings.sh`, as in hu-transit-mcp-remote
 - [ ] T-0008 The custom domain `sixes.gergodrazsdik.com`: ask the `@dns` session for the record ([handover/infra.md](../handover/infra.md#the-custom-domain)), then turn the domain variable on
 

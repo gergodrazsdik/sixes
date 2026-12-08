@@ -115,7 +115,8 @@ resource "azurerm_role_assignment" "apply_state_key" {
 }
 
 # Deploy identity (ADR 0001): reads the deployment token at deploy time, so no copy of it is
-# stored in GitHub or in any state. It has no state access and can change nothing in Azure.
+# stored in GitHub or in any state. It has no state access; in Azure it can only delete preview
+# environments (below).
 
 resource "azurerm_user_assigned_identity" "deploy" {
   name                = "id-${local.workload}-deploy-${local.environment}"
@@ -134,15 +135,20 @@ resource "azurerm_federated_identity_credential" "deploy" {
   subject                   = each.value
 }
 
+# Besides the token, it deletes a closed pull request's preview environment (the preview
+# workflow): the deploy action closes only previews it made for a pull_request event, and these
+# are named environments made from the default branch's workflow_run (ADR 0001).
 resource "azurerm_role_definition" "deploy_static_web_app_secrets" {
   name        = "${local.workload}-deploy-static-web-app-secrets-${var.name_suffix}"
   scope       = "/subscriptions/${var.subscription_id}"
-  description = "Sixes deploy identity: read the Static Web App's deployment token (az staticwebapp secrets list)."
+  description = "Sixes deploy identity: read the Static Web App's deployment token (az staticwebapp secrets list) and delete closed pull requests' preview environments."
 
   permissions {
     actions = [
       "Microsoft.Web/staticSites/read",
       "Microsoft.Web/staticSites/listSecrets/action",
+      "Microsoft.Web/staticSites/builds/read",
+      "Microsoft.Web/staticSites/builds/delete",
     ]
   }
 
