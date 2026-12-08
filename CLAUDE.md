@@ -4,7 +4,7 @@
 
 Additions for Claude Code only; everything shared is in AGENTS.md (imported above).
 
-- **Session name:** this repository's session is `sixes`. Until T-0001 adds `just claude`, start it with `claude --name sixes` from the repository root.
+- **Session name:** this repository's session is `sixes`. Start it with `just claude` from the repository root.
 - **Peer sessions:** DNS changes go to the `@dns` session (`just claude` in `~/projects/dg-dns`). Ask it; never edit dg-dns from here.
 - **Sandbox:** T-0001 adds `.claude/settings.json` (sandbox on, a network allowlist, deny rules for secrets, state and plan files), modelled on the maintainer's other repositories. Some things can't run inside it and run as their own calls outside:
   - signed commits and `gh`: `git commit -F <file>` and `gh pr create --body-file <file>`, each as its own call (no `cd … &&`, pipes, heredocs or `$(...)` around them, or the call stays sandboxed);
