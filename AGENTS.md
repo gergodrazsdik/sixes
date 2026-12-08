@@ -23,12 +23,13 @@ AGENTS.md CLAUDE.md README.md LICENSE
 src/               the app: main.ts, ui/ (Svelte components), styles/ (tokens, font, base), i18n/ (catalogues)
 tests/             e2e/ (Playwright: smoke test, screenshots), i18n/ and site/ (Vitest)
 public/            copied into the build as is: staticwebapp.config.json
+infra/bootstrap/   OpenTofu root the maintainer runs locally: state, identities, GitHub environments (README.md)
 index.html         Vite's entry page
 package.json       pnpm (packageManager), scripts; pnpm-lock.yaml, pnpm-workspace.yaml (7-day release age)
 justfile           the recipes (see Commands)
 lefthook.yml       git hooks: the lint checks on staged files, the commit message
 .claude/           settings.json: the Claude Code sandbox and deny rules
-.github/           workflows/ (lint, app), dependabot.yml
+.github/           workflows/ (lint, app, infra-static), actions/setup-infra-tools, dependabot.yml
 scripts/           helpers the recipes, hooks and workflows call
 docs/BRIEF.md      the design brief (exported; not edited by agents)
 docs/design.md     the Neon noir design
@@ -37,9 +38,9 @@ docs/TRACKER.md    work tracker
 handover/          temporary: poc/ (the proof of concept), design/ (static mockups), infra.md
 ```
 
-The lint configs sit at the root: `.editorconfig`, `.editorconfig-checker.json`, `.markdownlint-cli2.yaml`, `.yamllint.yaml`, `_typos.toml`, `.gitleaksignore`. Each skips `handover/` and `docs/BRIEF.md`. The app's are there too: `eslint.config.js`, `.prettierrc.json`, `tsconfig.json`, `svelte.config.js`, `vite.config.ts` (with Vitest's settings), `playwright.config.ts`, `.nvmrc`.
+The lint configs sit at the root: `.editorconfig`, `.editorconfig-checker.json`, `.markdownlint-cli2.yaml`, `.yamllint.yaml`, `_typos.toml`, `.gitleaksignore`. Each skips `handover/` and `docs/BRIEF.md`. The app's are there too: `eslint.config.js`, `.prettierrc.json`, `tsconfig.json`, `svelte.config.js`, `vite.config.ts` (with Vitest's settings), `playwright.config.ts`, `.nvmrc`. The infrastructure's: `.tflint.hcl`, `.checkov.yaml`, `.github/actionlint.yaml`.
 
-Planned, as the brief's "Repository and CI" section draws it: `src/engine/`, `src/worker/`, `src/game/`, `src/storage/`, `tests/engine/`, `infra/` (`bootstrap/`, `app/`).
+Planned, as the brief's "Repository and CI" section draws it: `src/engine/`, `src/worker/`, `src/game/`, `src/storage/`, `tests/engine/`, `infra/app/`.
 
 Keep this tree current when you add top-level folders.
 
@@ -81,7 +82,7 @@ The `gergodrazsdik.com` zone belongs to another repository, dg-dns. Nothing here
 
 Two OpenTofu roots, as in the maintainer's other repositories (`~/projects/hu-transit-mcp-remote` and `~/projects/weesite` are the models; read them, don't copy deployment values from them). [handover/infra.md](handover/infra.md) has what was learnt before the first line was written.
 
-- `infra/bootstrap`: run locally by the maintainer. Encrypted remote state, the resource group, the plan and apply identities (GitHub OIDC, no client secrets), and the GitHub environments, secrets and variables.
+- `infra/bootstrap`: run locally by the maintainer. Encrypted remote state, the resource group, the plan, apply and deploy identities (GitHub OIDC, no client secrets; ADR 0001), and the GitHub environments, secrets and variables. Its [README](infra/bootstrap/README.md) has the roles and the steps.
 - `infra/app`: the Static Web App and its custom domain. CI plans it on pull requests with a read-only identity and applies it on `main`.
 - Static checks on every pull request: `tofu fmt` and `validate`, TFLint, Checkov. A Checkov exception is an inline `#checkov:skip=<check>:<reason>` in the resource.
 - Tool versions are pinned, with a 7-day wait before taking a new release: actions to full SHAs (`pinact`), tools in a `setup-infra-tools` action, providers in `.terraform.lock.hcl`.
@@ -110,7 +111,9 @@ Use `just`; `just --list` describes every recipe.
 | `just screens` | Screenshots the app at 390×844, 844×390 and 1280×800, and each mockup at its own viewport, into `artifacts/screens/`. The app workflow attaches them to every pull request |
 | `just format` | Formats the app's code and config (Prettier) |
 
-`just lint` is `lint-repo` (the lint workflow) plus `lint-app` (ESLint, Prettier, svelte-check; the app workflow). Install the dependencies first with `pnpm install`. Still to come: the maintainer's `bootstrap-*` and `github-settings` recipes with the infrastructure.
+`just lint` is `lint-repo` (the lint workflow), `lint-app` (ESLint, Prettier, svelte-check; the app workflow) and `lint-infra` (`tofu fmt` and `validate`, TFLint, Checkov; the infra-static workflow). Install the dependencies first with `pnpm install`. `tofu` and `tflint` start plugins, so in the Claude sandbox `lint-infra` runs outside it.
+
+The maintainer's recipes, never run by agents: `bootstrap-first-run`, `bootstrap-plan`, `bootstrap-apply` and `bootstrap-migrate` ([infra/bootstrap/README.md](infra/bootstrap/README.md)). `github-settings` comes with T-0007.
 
 A missing linter is skipped locally with a message (`scripts/with-tool.sh`); CI sets `SIXES_REQUIRE_TOOLS=1`, which makes it a failure. Linter versions in CI are in `.github/workflows/lint.yml`: bump them together with the local tools.
 
