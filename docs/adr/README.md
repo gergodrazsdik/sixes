@@ -4,4 +4,4 @@ Decisions made after [the brief](../BRIEF.md). Where an ADR and the brief differ
 
 | ADR | Title | Status |
 | --- | --- | --- |
-| [0001](0001-static-web-app-and-deploys.md) | Where the Static Web App lives, and how deploys authenticate | proposed |
+| [0001](0001-static-web-app-and-deploys.md) | Where the Static Web App lives, and how deploys authenticate | accepted |

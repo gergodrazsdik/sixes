@@ -1,6 +1,6 @@
 # 0001: Where the Static Web App lives, and how deploys authenticate
 
-- Status: **proposed** (waiting for the maintainer's answers to Q-0001, Q-0002 and Q-0008)
+- Status: accepted (maintainer, 2026-12-08)
 - Date: 2026-12-08
 - Tracker: T-0003; answers Q-0001, Q-0002 and Q-0008; settles F-0001
 - Changes, if accepted: the brief's "Hosting" ("Provisioning") and "Repository and CI" (step 6, "Previews") sections, and milestone 1's "done when"
@@ -59,7 +59,9 @@ The apply identity could fetch the token too, but it has Contributor and RBAC Ad
 
 The branch policy is what protects the deploy identity: with option 2, only `main`'s runs can sign in as it. `infra-apply`, which changes Azure resources, keeps a reviewer as in hu-transit-mcp-remote.
 
-## Proposed decision
+## Decision outcome
+
+The maintainer accepted the proposal on 2026-12-08. On Q-0001, the question was which option is closest to Weesite. In layout, that is azurerm in `infra/app`. But Weesite grants its plan identity `listSecrets` only because the Container App holds Key Vault references ("policy: no-stored-secrets", in its `bootstrap/identities.tf`), and here `listSecrets` would return the real deploy token. azapi in `infra/app` keeps both Weesite's layout and that rule.
 
 - **Q-0001: C.** `infra/app` owns the Static Web App through azapi, and its custom domain through azurerm. No root reads the token, and no state holds it. The plan identity needs Reader only. The `eastus2` region and its location-policy waiver are as in F-0002.
 - **Q-0002: 2 and c.** Deploys fetch the token at deploy time as a dedicated deploy identity, federated to the `prod` environment only, and no token is stored in GitHub. Previews come from a trusted `workflow_run` workflow that deploys the pull request's built files. If c fails the check in T-0006, fall back to a (no previews) rather than b.
