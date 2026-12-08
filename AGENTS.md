@@ -30,7 +30,7 @@ package.json       pnpm (packageManager), scripts; pnpm-lock.yaml, pnpm-workspac
 justfile           the recipes (see Commands)
 lefthook.yml       git hooks: the lint checks on staged files, the commit message
 .claude/           settings.json: the Claude Code sandbox and deny rules
-.github/           workflows/ (lint, app, infra-static, infra-plan, infra-apply, drift), actions/setup-infra-tools, dependabot.yml
+.github/           workflows/ (lint, app, preview, infra-static, infra-plan, infra-apply, drift), actions/setup-infra-tools, dependabot.yml
 scripts/           helpers the recipes, hooks and workflows call
 docs/BRIEF.md      the design brief (exported; not edited by agents)
 docs/design.md     the Neon noir design

@@ -74,3 +74,9 @@ The maintainer accepted the proposal on 2026-12-08. On Q-0001, the question was 
 - T-0006 builds the `prod` deploy job and the `preview` workflow, and checks the two open points above first.
 - Milestone 1's "done when a pull request gets a preview URL" stands with option c and is dropped with option a.
 - A token reset (`az staticwebapp secrets reset-api-key`) needs no change anywhere: the next deploy fetches the new one.
+
+### Follow-up in T-0006 (2026-12-08)
+
+- **Named environments.** Microsoft's "named preview environments" page documents `deployment_environment`: the deploy goes to that environment, at `<default host name>-<name>.<location>.azurestaticapps.net`, whatever the event. The preview workflow uses `pr<number>`, and fails if the reported address doesn't carry that name. Whether a `workflow_run` deploy really lands there is confirmed on the first pull request after T-0006 merges.
+- **Closing.** The deploy action's `close` acts on the preview it made for a `pull_request` event, which a named environment isn't. The preview workflow deletes the environment with `az staticwebapp environment delete` on `pull_request_target` (closed), without a checkout. So the deploy identity's custom role also has `Microsoft.Web/staticSites/builds/read` and `builds/delete` (a bootstrap change).
+- **Dependabot.** Its pull requests get no preview: the preview workflow skips runs Dependabot triggered, which get no secrets.

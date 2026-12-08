@@ -21,11 +21,11 @@ The storage account, containers, Key Vault and keys have `prevent_destroy`: losi
 | --- | --- | --- |
 | `id-sixes-plan` | `environment:plan` (pull request plans, after approval), `ref:refs/heads/<default branch>` (the plan before an apply, drift) | Reader on `rg-sixes-prod`; Storage Blob Data Reader on the `prod` container; Key Vault Crypto User on the `prod` key |
 | `id-sixes-apply-prod` | `environment:infra-prod` | Contributor on `rg-sixes-prod`; Storage Blob Data Contributor on the `prod` container; Key Vault Crypto User on the `prod` key |
-| `id-sixes-deploy-prod` | `environment:prod`, `environment:preview` | A custom role on `rg-sixes-prod` with `Microsoft.Web/staticSites/read` and `listSecrets` only: it reads the deployment token for the deploy step. No state access |
+| `id-sixes-deploy-prod` | `environment:prod`, `environment:preview` | A custom role on `rg-sixes-prod` with `Microsoft.Web/staticSites/read`, `listSecrets`, and `builds/read` and `builds/delete`: it reads the deployment token for the deploy step, and deletes a closed pull request's preview environment. No state access |
 | the runner (you) | | Key Vault Crypto Officer on the state vault, Storage Blob Data Contributor on the `bootstrap` container |
 
 - **No identity needs `listSecrets` to plan or apply.** `infra/app` holds the Static Web App through azapi, whose reads list no secrets (ADR 0001). So the plan identity is a plain Reader, and no state holds the deployment token.
-- **The deploy identity can change nothing in Azure.** It only fetches the token, which the third-party deploy action then uses. The action never sees an Azure credential.
+- **The deploy identity can change almost nothing in Azure.** It fetches the token, which the third-party deploy action then uses, and deletes preview environments. The action never sees an Azure credential.
 - Subjects use GitHub's immutable format, `repo:<owner>@<owner-id>/<repo>@<repo-id>:...`, so a renamed or re-created repository doesn't inherit the trust.
 - The plan identity can't write the state, so plans run with `-lock=false`.
 - No state holds a secret, so there's no audit log of state reads (Weesite has one).
