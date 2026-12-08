@@ -9,7 +9,7 @@ A 6×6 no-guess sudoku game that runs entirely in the browser: Svelte 5 and Type
 Where the truth lives:
 
 - [docs/BRIEF.md](docs/BRIEF.md): the system design brief: scope, architecture, modules, data, hosting, quality bars and milestones. Read the relevant sections before any non-trivial work. It's exported from the design doc, and agents don't edit it.
-- `docs/adr/`: decisions made after the brief. Where an ADR and the brief differ, the ADR is current. There are none yet: the first one is `0001`, and it comes with a `README.md` that lists them.
+- [docs/adr/](docs/adr/README.md): decisions made after the brief. Where an ADR and the brief differ, the ADR is current. The README lists them with their status; a proposed ADR isn't a decision yet.
 - [docs/design.md](docs/design.md): the Neon noir design: tokens, components, cell and key states, screens and effects.
 - [docs/TRACKER.md](docs/TRACKER.md): what's open and next.
 - [handover/](handover/README.md): temporary. The proof of concept, the screen mockups and the infrastructure notes this project starts from. The last task of version 1.0 removes it (T-0028).
@@ -32,6 +32,7 @@ lefthook.yml       git hooks: the lint checks on staged files, the commit messag
 scripts/           helpers the recipes, hooks and workflows call
 docs/BRIEF.md      the design brief (exported; not edited by agents)
 docs/design.md     the Neon noir design
+docs/adr/          architecture decision records
 docs/TRACKER.md    work tracker
 handover/          temporary: poc/ (the proof of concept), design/ (static mockups), infra.md
 ```
