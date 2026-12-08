@@ -6,6 +6,12 @@
 # GH_TOKEN set to a token that can read pull requests. Previews are named environments `pr<n>`
 # (preview.yml); any other environment, production included, is left alone. A pull request
 # that can't be looked up is left alone too, with a warning.
+#
+# The delete goes straight to the REST API and doesn't wait: `az staticwebapp environment delete`
+# polls the operation through Microsoft.Web/locations/staticSitesOperationStatuses/read, a
+# subscription-level read the deploy identity doesn't have (its role covers rg-sixes-prod only).
+# An environment still being deleted may be listed again on the next run; a refused delete is a
+# warning, not a failure.
 set -euo pipefail
 
 if [ "$#" -ne 3 ]; then
@@ -26,6 +32,10 @@ if [ -z "$environments" ]; then
   exit 0
 fi
 
+# The API version infra/app manages the app with.
+api_version=2025-03-01
+site_id=$(az staticwebapp show --resource-group "$group" --name "$app" --query id --output tsv --only-show-errors)
+
 for environment in $environments; do
   number=${environment#pr}
   if ! state=$(gh api "repos/$repo/pulls/$number" --jq .state 2>/dev/null); then
@@ -36,7 +46,10 @@ for environment in $environments; do
     echo "$environment: pull request #$number is open; kept."
     continue
   fi
-  az staticwebapp environment delete --resource-group "$group" --name "$app" \
-    --environment-name "$environment" --yes --only-show-errors --output none
-  echo "$environment: pull request #$number is $state; deleted."
+  if az rest --method delete --only-show-errors --output none \
+    --url "https://management.azure.com$site_id/builds/$environment?api-version=$api_version"; then
+    echo "$environment: pull request #$number is $state; deleting."
+  else
+    echo "::warning::Azure refused to delete $environment (pull request #$number is $state); the next run tries again."
+  fi
 done
