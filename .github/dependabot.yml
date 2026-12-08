@@ -38,11 +38,11 @@ updates:
       npm-production:
         dependency-type: production
   # OpenTofu providers: the version constraints in versions.tf and each root's lock file. The lock
-  # files record registry.opentofu.org, which the terraform ecosystem doesn't read. infra/app joins
-  # with T-0005.
+  # files record registry.opentofu.org, which the terraform ecosystem doesn't read.
   - package-ecosystem: opentofu
     directories:
       - /infra/bootstrap
+      - /infra/app
     schedule:
       interval: weekly
     cooldown:

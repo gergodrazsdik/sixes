@@ -4,13 +4,12 @@ What's open and next. Agents keep it current; humans skim it. Rules are in [AGEN
 
 Legend: [ ] todo · [~] in progress · [x] done · [-] dropped · [!] blocked/needs a decision
 
-Next free IDs: T-0029, F-0006, Q-0010, MT-0003.
+Next free IDs: T-0029, F-0007, Q-0010, MT-0003.
 
 ## Now
 
 <!-- the next 3–5 items, in order; agents pick work from here -->
 
-1. T-0005 `infra/app` and the `infra-*` workflows
 1. T-0006 Deploys and previews (ADR 0001)
 1. T-0009 Engine port (can start as soon as T-0002 is in; it doesn't wait for the infrastructure)
 
@@ -33,7 +32,7 @@ Done when a pull request gets a preview URL and `main` deploys a placeholder pag
 - [x] T-0002 App scaffold: pnpm (pinned through `packageManager`), Node pinned (`.nvmrc`), Vite, Svelte 5, strict TypeScript, ESLint and Prettier with their Svelte plugins, `svelte-check`, Vitest with one test, `src/styles/` with the design tokens and self-hosted Chakra Petch, a placeholder page in the Neon noir look, `public/staticwebapp.config.json` (navigation fallback, cache and security headers), the `app` workflow (install, lint, type-check, test, build; no deploy yet), SPDX headers and `"license": "GPL-3.0-or-later"`. Recipes `dev`, `build`, `test`, `format`; also Playwright with the smoke test, `e2e` and `screens`. Done 2026-12-08; landed on `main` with [#4](https://github.com/gergodrazsdik/sixes/pull/4), which was stacked on it ([#5](https://github.com/gergodrazsdik/sixes/pull/5) records that)
 - [x] T-0003 ADR 0001, before any OpenTofu: which root owns the Static Web App (F-0001), how the deploy job gets its credential, and whether pull request previews stay (Q-0001, Q-0002, Q-0008). Start `docs/adr/README.md`. Done 2026-12-08, [#4](https://github.com/gergodrazsdik/sixes/pull/4)
 - [x] T-0004 `infra/bootstrap`, adapted from hu-transit-mcp-remote's: state storage and Key Vault key, `rg-sixes-prod`, plan, apply and deploy identities with GitHub OIDC (ADR 0001: the deploy identity has only `listSecrets` and the `prod` environment), GitHub environments, secrets and variables, the budget; `bootstrap-*` recipes; `infra-static` workflow with the `setup-infra-tools` action. Done 2026-12-08, [#7](https://github.com/gergodrazsdik/sixes/pull/7)
-- [ ] T-0005 `infra/app`: the Static Web App through azapi (Free, `eastus2`: F-0002; ADR 0001) and the custom domain behind a variable; `infra-plan` and `infra-apply` workflows; plan summaries with addresses and counts only
+- [x] T-0005 `infra/app`: the Static Web App through azapi (Free, `eastus2`: F-0002; ADR 0001) and the custom domain behind a variable; `infra-plan` and `infra-apply` workflows; plan summaries with addresses and counts only; and the `drift` workflow (Q-0009). Done 2026-12-08, [#8](https://github.com/gergodrazsdik/sixes/pull/8)
 - [ ] T-0006 Deploy: `main` to production on merge, with the token fetched by the deploy identity; pull request previews from a trusted `workflow_run` workflow, closed with the pull request. First check the two open points in ADR 0001 (the deploy action outside a `pull_request` event; Dependabot and `workflow_run`)
 - [ ] T-0007 `.github/rulesets/main.json` (pull requests only, squash, signed commits, linear history, required checks) and `scripts/github-settings.sh`, as in hu-transit-mcp-remote
 - [ ] T-0008 The custom domain `sixes.gergodrazsdik.com`: ask the `@dns` session for the record ([handover/infra.md](../handover/infra.md#the-custom-domain)), then turn the domain variable on
@@ -85,6 +84,7 @@ This is version 1.0.
 - [ ] F-0003 The zone's CAA records allow DigiCert only. Static Web Apps' managed certificates come from DigiCert, so no CAA change is needed; any other certificate authority would be refused
 - [ ] F-0004 The mockups in `handover/design/` were never rendered by their author. The first task that builds a screen checks its mockup in a browser and notes what was off. All sixteen render (`just screens`); seen so far: in `02-home-hu` "LEGJOBB IDŐK" wraps to two lines in its button (T-0022)
 - [ ] F-0005 Under the Content Security Policy (`style-src 'self'`), a static `style="…"` attribute in Svelte markup is refused; dynamic style attributes and the `style:` directive work, because Svelte sets them through the DOM. Checked in Chromium in T-0002; the smoke test fails on any violation
+- [ ] F-0006 How dg-dns gets the `sixes` CNAME is unsettled: [handover/infra.md](../handover/infra.md#the-custom-domain) asks for a static entry in `dns/records.auto.tfvars` (like `mta-sts`), while the machine rules say dg-dns reads Static Web Apps' records from their live resources, which dg-dns doesn't do yet (it reads only `container_apps`). Settle it with the `@dns` session in T-0008; `infra/app` outputs both the CNAME target and the app's resource group and name
 
 ## Questions
 
@@ -98,7 +98,7 @@ For the maintainer. An agent that reaches one asks before building on a guess.
 - [ ] Q-0006 Paused and Solved show "wrong digits", which the brief's `sixes.game` document doesn't list. Count them (found by Check), or drop the line?
 - [ ] Q-0007 Repository settings: pull requests "collaborators only" (agents still open them), issues on?
 - [x] Q-0008 Should production deploys wait for an approval in a `prod` environment, as in hu-transit-mcp-remote, or deploy on merge? Answered 2026-12-08 in ADR 0001: deploy on merge; `infra-apply` keeps its reviewer
-- [ ] Q-0009 Should Sixes have hu-transit-mcp-remote's weekly `drift` workflow? [handover/infra.md](../handover/infra.md) lists it among what to take; the brief's workflow list (lint, app, infra-static, infra-plan, infra-apply) doesn't have it. Decide with T-0005
+- [x] Q-0009 Should Sixes have hu-transit-mcp-remote's weekly `drift` workflow? [handover/infra.md](../handover/infra.md) lists it among what to take; the brief's workflow list (lint, app, infra-static, infra-plan, infra-apply) doesn't have it. Decide with T-0005. Answered 2026-12-08: yes, added with T-0005
 
 ## Maintenance
 
