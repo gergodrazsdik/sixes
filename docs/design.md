@@ -1,0 +1,157 @@
+# The Neon noir design
+
+How Sixes looks and why. The static mockups in [handover/design/](../handover/design/README.md) show every screen; this file is the specification they were drawn from, and it wins where a mockup and it differ.
+
+The mockups were generated from this specification and were not rendered and checked by their author. Treat sizes as intent: if a screen overflows or a label doesn't fit when you build it, fix it within these rules and say so in the pull request.
+
+## The idea
+
+A wet night city: a near-black ground with fine diagonal rain, thin luminous lines, and three neon colours that each mean one thing. There is one theme, and it is dark.
+
+| Colour | Means | Used for |
+| --- | --- | --- |
+| Cyan | structure, and anything you can press | grid lines, borders, buttons, links, progress |
+| Magenta | yours | the digits you entered, the selected cell, the level sign, the big titles |
+| Amber | time and help | the clock, the hint button and panel, the digit spotlight |
+
+Don't add a fourth accent. The six cell colours are the player's own marks, not part of the palette.
+
+## Tokens
+
+Define these as CSS custom properties in `src/styles/` and use nothing else.
+
+| Token | Value | Use |
+| --- | --- | --- |
+| `--ground` | `#0A0F14` | page background |
+| `--rain` | `repeating-linear-gradient(102deg, rgba(120, 200, 255, 0.055) 0, rgba(120, 200, 255, 0.055) 1px, transparent 1px, transparent 13px)` | laid over the ground on every screen |
+| `--panel` | `#101A22` | board, cards, panels, idle keys |
+| `--cyan` | `#38E1FF` | structure and controls |
+| `--magenta` | `#FF3D9A` | the player's digits, selection, signs |
+| `--amber` | `#FFB23E` | time, hints, spotlight |
+| `--text` | `#E6F4FF` | body text, clue digits |
+| `--muted` | `#8FB8C9` | secondary text, notes |
+| `--dim` | `#6C8898` | a digit key whose six are placed |
+| `--line` | `rgba(56, 225, 255, 0.5)` | control borders |
+| `--line-soft` | `rgba(56, 225, 255, 0.2)` | panel borders, thin grid lines |
+
+Measured contrast: `--text` on `--panel` 15:1 or better, `--muted` on `--ground` 9.0:1 and on `--panel` 8.3:1, `--cyan` on `--panel` 11.2:1, `--magenta` on `--ground` 5.9:1, `--dim` on `--ground` 5.1:1, `--ground` text on a cyan fill 12.3:1 and on an amber fill 10.7:1.
+
+**Type.** Chakra Petch (SIL Open Font License), self-hosted, weights 500, 600 and 700, falling back to `'Trebuchet MS', sans-serif`. Numbers that change use `font-variant-numeric: tabular-nums`. Labels and buttons are uppercase with `letter-spacing: 0.08em`; signs and big titles use `0.12em` to `0.18em`. Body text is sentence case, 14 to 16 px, line height 1.45.
+
+**Shape.** Corners are square everywhere: no border radius. Borders are 1 px, 1.5 px for emphasis, 2 px for signs. Depth comes from glow, never from drop shadows: `0 0 20px rgba(56, 225, 255, 0.3)` around the board, `0 0 18px rgba(56, 225, 255, 0.45)` around the primary button, and a matching `text-shadow` on neon text.
+
+**Spacing.** Phone screens have 20 to 24 px side padding and a 16 px gap between groups. Touch targets are at least 44 px.
+
+## Components
+
+- **Icon button:** 44×44, transparent, 1 px `--line` border, a cyan stroke icon (inline SVG, 2 to 2.6 px stroke, round caps).
+- **Level sign:** the level name in magenta, 700 weight, `0.18em` spacing, inside a 2 px magenta border, with a magenta glow outside and inside the box. It is a sign, not a button.
+- **Clock:** amber, 600 weight, 30 px, with a soft amber glow.
+- **Progress:** a 4 px track of `rgba(56, 225, 255, 0.16)` with a glowing cyan fill, and the count beside it (`12 / 26`).
+- **Primary button:** 60 px high, solid cyan, `--ground` text, 700 weight, uppercase, cyan glow. One per screen.
+- **Secondary button:** at least 52 px high, `--panel` fill, 1 px `--line` border, `--text` label, optional cyan icon.
+- **Panel:** `--panel` fill, 1 px `--line-soft` border.
+- **Tag "no hints":** cyan text and a cyan check in a 1 px cyan border, 11 px uppercase.
+- **Number tile** (level numbers): a square with a 1.5 px cyan border and a cyan digit; the chosen one is magenta with a glow.
+- **Segmented control:** 44 px high, 1 px `--line` border; the chosen segment is solid cyan with `--ground` text.
+- **Switch:** a 60×30 track with a 1.5 px cyan border and a square cyan knob. It needs a visible off state: design it with the pull request.
+
+## The board
+
+A 6×6 grid on `--panel` with a 1.5 px cyan border and the cyan glow. Thin lines between cells are 1 px `rgba(56, 225, 255, 0.2)`; the lines between the six 2×3 boxes are 1.5 px cyan (2 px on desktop). Cells are 57 px high on a phone.
+
+| What | How it looks |
+| --- | --- |
+| Clue | `--text`, 600 weight, 29 px |
+| Your digit | magenta, 500 weight, 29 px, magenta glow. On a coloured cell `#FF9CCB`, so it stays readable |
+| Notes | a 3×2 grid of small digits, 11.5 px, `--muted` (15 px on desktop). On a coloured or hint-target cell `#D2E4EC` |
+| Selected cell | fill `rgba(255, 61, 154, 0.2)`, inset 2 px magenta outline |
+| Row, column and box of the selected cell | fill `rgba(56, 225, 255, 0.07)` |
+| Digit spotlight | cells holding the spotlit digit get `rgba(255, 178, 62, 0.16)`; notes of that digit become amber blocks with `--ground` text, bold |
+| Several cells selected | each gets an inset 2 px cyan outline and `rgba(56, 225, 255, 0.16)` |
+| Hint: cells the step reads | inset 2 px amber outline, fill `rgba(255, 178, 62, 0.1)`; the candidate the step is about is an amber block |
+| Hint: cell the step changes | inset 2 px amber outline, fill `rgba(255, 178, 62, 0.3)`; a candidate it removes is struck through in `--text`, bold |
+| Coloured cell | its tint replaces the fill; outlines still apply on top |
+
+The spotlight follows the selected cell's digit, or the digit pressed while nothing is selected.
+
+**Cell colours.** Six, plus "no colour". The tint is 30% of the hue over `--panel`; the swatch in the picker is 62%, with a 1.5 px border in the hue.
+
+| Name | Hue | Cell tint | Swatch |
+| --- | --- | --- | --- |
+| Red | `#FF5A5A` | `#582D33` | `#A44245` |
+| Orange | `#FF9A3D` | `#58402A` | `#A46933` |
+| Yellow | `#FFE14D` | `#58562F` | `#A4953D` |
+| Green | `#4DFFA6` | `#225F4A` | `#36A874` |
+| Blue | `#4D7DFF` | `#223864` | `#3657AB` |
+| Purple | `#B07CFF` | `#403764` | `#7357AB` |
+
+On every tint, clue digits are at 6.7:1 or better, `#FF9CCB` at 3.9:1 or better (large text) and notes in `#D2E4EC` at 5.7:1 or better. The spoken label of a coloured cell names its colour.
+
+## Keys and tools
+
+**Digit keys**, a row of six on a phone (58 px high), 3×2 in landscape and on desktop (74 px high). Each shows the digit and how many are still to place.
+
+| State | How it looks |
+| --- | --- |
+| Idle | `--panel`, 1 px `rgba(56, 225, 255, 0.55)` border, cyan digit, caption `×2` in `--muted` |
+| Spotlit | fill `rgba(255, 178, 62, 0.12)`, 1.5 px amber border, amber digit and caption |
+| All six placed | no fill, 1 px `--line-soft` border, `--dim` digit, a check in place of the caption |
+| Notes mode, or several cells selected | caption reads `NOTE` |
+
+**Tools**, six in a row on a phone (56 px high), 3×2 in landscape (74 px), two columns of wide buttons on desktop (52 px, icon, label, and the shortcut in a small box at the right): Undo (Z), Erase (Del), Notes (N), Color, Check (C), Hint (H). Tools are outlined (1 px `rgba(56, 225, 255, 0.35)`, cyan icon, `--text` label, 10.5 px uppercase on a phone). **Hint is the one solid amber button.** A tool that is on (Notes, or Color while its popup is open) has a 1.5 px cyan border and `rgba(56, 225, 255, 0.16)` fill.
+
+**Colour popup.** Color opens a panel over the digit keys (`--panel`, 1.5 px cyan border, cyan glow): six swatches and "no colour", seven across on a phone; four across with a closing check button in landscape. Picking a colour paints the selected cells.
+
+**Selection bar.** With several cells selected, a bar appears under the tools: `rgba(56, 225, 255, 0.08)` fill, 1 px cyan border, "3 cells selected", one line of help, and a Clear button.
+
+**Hint panel.** `--panel`, 1 px amber border, soft amber glow. Heading "Hint · technique name" in amber, a `+01:00` tag at the right, then the explanation in `--text`. On a phone it sits under the tools; on desktop in the right column.
+
+## Screens
+
+Phone first (390×844), then landscape (844×390) and desktop (1280×800 and up). File names are in `handover/design/`.
+
+| Screen | Mockup | Notes |
+| --- | --- | --- |
+| Home | `01-home`, `02-home-hu` | offline tag, language button, settings; a 3×2 box of neon digit tiles; "SIXES" as a magenta sign; Continue card with progress; New game (primary); Best times and How to play. A faint skyline sits behind the top half, masked to fade out. The Hungarian one checks that longer words fit |
+| New game | `03-new-game` | five level cards with a number tile, one line on the trick the level needs, and the best time; the chosen card is magenta. Primary button starts the puzzle |
+| Play | `04-play` | home, level sign, clock, pause; progress; board; digit keys; tools; one footer line |
+| Play, cells selected | `05-…` | selection bar and the colour popup |
+| Play, hint | `06-play-hint` | hint panel in place of the footer |
+| Play, completion | `07-…` | one frame of a finished row's outline and of the digit key's |
+| Play, corner 3 | `08-…` | one frame of the firework |
+| Paused | `09-paused` | "PAUSED" and the clock in amber; the grid is hidden while the clock is stopped; Resume (primary), Start over, Copy link to this puzzle, Show solution, and a line saying that Show solution ends the game without a score |
+| Solved | `10-solved` | lit digit tiles; "SOLVED" sign; "New best on Hard"; time, hint penalty, final time; the techniques the solve needed; Next puzzle (primary), Change level, Best times, Copy link |
+| Best times | `11-best-times` | two totals; one row per level with best time and a "no hints" tag or the hint count; recent games |
+| Settings | `12-settings` | language (English, Magyar), animations switch, offline status and version, How to play, Source code |
+| How to play | `13-how-to-play` | the rule with a sample box, "no guessing", and one line per tool |
+| Play, landscape | `14-…`, `15-…` | board at the left at full height; the top bar, the keys (3×2), the tools (3×2) and the footer or selection bar at the right |
+| Play, desktop | `16-play-desktop-hint` | wordmark, level sign, clock and pause at the left of the top bar; Copy link, Best times and New game at the right; board at the left (up to 620 px); progress, keys, tools, hint panel and a shortcuts line at the right |
+
+On a phone, Copy link lives on Paused and Solved, so that six-letter level names fit the top bar; on desktop it is in the top bar.
+
+Tablet (600 to 1023 px) has no mockup: the brief's "Responsive layout" table says what it should do. Build it from the phone and desktop layouts and show screenshots.
+
+## Effects
+
+All effects draw on a canvas laid over the board (and one over the digit keys), never in the DOM. They are off when the system asks for reduced motion or the Animations setting is off; then a finished outline may still glow once without sparks.
+
+The proof of concept has the working code (`handover/poc/template.html`, `makeFx`), with these behaviours:
+
+- **Finished row, column, box or grid:** the region's outline glows once (about 0.8 s, 3 px line) and sheds small sparks outwards from its edge, about one per 28 px of perimeter and at least 12. When one digit finishes several regions they play in sequence, 0.62 s apart: rows and columns first, then the box, then the whole grid if the puzzle is solved. The whole-grid version is bigger: a 5 px line, 90 sparks, 1.35 times as long.
+- **A digit's sixth placement:** the same outline and sparks around that digit's key.
+- **A 3 placed in an empty corner cell:** eleven shells fly from the cell in a narrow cone (±0.2 rad) aimed at the centre of the grid, starting in three waves 0.13 s apart, and each bursts into sixteen sparks when it has gone 84% to 102% of the way to the centre.
+
+Colours here: outlines and their sparks in cyan with amber and `--text` glints; the whole-grid outline may use amber; firework shells cycle amber, magenta and cyan.
+
+## Not drawn yet
+
+These states have no mockup. Propose each in its pull request with a screenshot (tracker Q-0003 and Q-0004):
+
+- Check: how a wrong digit is marked. The brief requires more than colour: strike it through.
+- Generating a puzzle: the progress state while the worker searches, which can take a moment at Hard and Master on a phone.
+- "Link copied" feedback.
+- The long-press cue before a touch drag starts selecting (about 400 ms).
+- The keyboard focus ring. It must be visible on every control and distinct from the magenta selection.
+- The switch's off state, and disabled Undo.
+- A share link from an older generator version, and the first-run state of Home (no game to continue) and Best times (nothing solved).
