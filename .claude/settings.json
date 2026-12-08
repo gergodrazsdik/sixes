@@ -11,7 +11,23 @@
         "registry.opentofu.org",
         "get.opentofu.org"
       ]
-    }
+    },
+    "excludedCommands": [
+      "pnpm install",
+      "pnpm install *",
+      "pnpm add *",
+      "pnpm remove *",
+      "pnpm update",
+      "pnpm update *",
+      "pnpm run dev",
+      "pnpm run dev *",
+      "pnpm run preview",
+      "pnpm run preview *",
+      "just dev",
+      "just hooks",
+      "lefthook install",
+      "git rebase *"
+    ]
   },
   "permissions": {
     "deny": [
