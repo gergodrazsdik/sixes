@@ -30,6 +30,17 @@ pre-commit:
     - name: zizmor
       glob: ".github/workflows/*.{yml,yaml}"
       run: scripts/with-tool.sh zizmor --offline --no-progress {staged_files}
+    - name: prettier
+      glob: "*.{ts,js,svelte,css,json,html}"
+      exclude:
+        - "handover/**"
+        - "pnpm-lock.yaml"
+      run: scripts/with-tool.sh pnpm exec prettier --check {staged_files}
+    - name: eslint
+      glob: "*.{ts,js,svelte}"
+      exclude:
+        - "handover/**"
+      run: scripts/with-tool.sh pnpm exec eslint {staged_files}
     - name: gitleaks
       run: scripts/with-tool.sh gitleaks git --pre-commit --staged --redact --no-banner
 

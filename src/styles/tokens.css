@@ -1,0 +1,28 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later */
+/* The Neon noir tokens (docs/design.md, "Tokens"). Use these, and nothing else. */
+:root {
+  --ground: #0a0f14;
+  --rain: repeating-linear-gradient(
+    102deg,
+    rgba(120, 200, 255, 0.055) 0,
+    rgba(120, 200, 255, 0.055) 1px,
+    transparent 1px,
+    transparent 13px
+  );
+  --panel: #101a22;
+  --cyan: #38e1ff;
+  --magenta: #ff3d9a;
+  --amber: #ffb23e;
+  --text: #e6f4ff;
+  --muted: #8fb8c9;
+  --dim: #6c8898;
+  --line: rgba(56, 225, 255, 0.5);
+  --line-soft: rgba(56, 225, 255, 0.2);
+
+  /* Type and shape (docs/design.md, "Type" and "Shape") */
+  --font: "Chakra Petch", "Trebuchet MS", sans-serif;
+  --tracking-label: 0.08em;
+  --tracking-sign: 0.18em;
+  --glow-board: 0 0 20px rgba(56, 225, 255, 0.3);
+  --glow-primary: 0 0 18px rgba(56, 225, 255, 0.45);
+}

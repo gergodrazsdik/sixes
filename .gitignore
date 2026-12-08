@@ -36,3 +36,6 @@ blob-report/
 .vscode/
 *.swp
 .DS_Store
+
+# Screenshots (just screens) and other local output
+artifacts/

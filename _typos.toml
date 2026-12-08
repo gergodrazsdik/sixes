@@ -4,5 +4,9 @@
 # (TRACKER.md, T-0001 and T-0028).
 extend-exclude = ["LICENSE", "handover/", "docs/BRIEF.md"]
 
+[default]
+# Unicode code points and ranges (src/styles/fonts.css: U+0100-02BA) are hex, not words.
+extend-ignore-re = ["U\\+[0-9A-Fa-f]+(-[0-9A-Fa-f]+)?"]
+
 [default.extend-words]
 # Project vocabulary that is not a typo.
