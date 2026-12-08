@@ -4,13 +4,12 @@ What's open and next. Agents keep it current; humans skim it. Rules are in [AGEN
 
 Legend: [ ] todo · [~] in progress · [x] done · [-] dropped · [!] blocked/needs a decision
 
-Next free IDs: T-0029, F-0006, Q-0010, MT-0002.
+Next free IDs: T-0029, F-0006, Q-0010, MT-0003.
 
 ## Now
 
 <!-- the next 3–5 items, in order; agents pick work from here -->
 
-1. T-0004 `infra/bootstrap` (the maintainer runs it; the identities follow ADR 0001)
 1. T-0005 `infra/app` and the `infra-*` workflows
 1. T-0006 Deploys and previews (ADR 0001)
 1. T-0009 Engine port (can start as soon as T-0002 is in; it doesn't wait for the infrastructure)
@@ -33,7 +32,7 @@ Done when a pull request gets a preview URL and `main` deploys a placeholder pag
 - [x] T-0001 Repository tooling, modelled on `~/projects/hu-transit-mcp-remote`: `.editorconfig`, `.gitignore`, lint configs (markdownlint-cli2, yamllint, typos, editorconfig-checker), `justfile` (`lint`, `hooks`, `doctor`, `claude` as the session `sixes`), `lefthook.yml` with the commit-message check, `.claude/settings.json` (sandbox, deny rules), the `lint` workflow with pinned actions and tool versions, `dependabot.yml`. Exclude `handover/` and `docs/BRIEF.md` from the linters. Fill the Commands table in AGENTS.md. Done 2026-12-08, [#2](https://github.com/gergodrazsdik/sixes/pull/2)
 - [x] T-0002 App scaffold: pnpm (pinned through `packageManager`), Node pinned (`.nvmrc`), Vite, Svelte 5, strict TypeScript, ESLint and Prettier with their Svelte plugins, `svelte-check`, Vitest with one test, `src/styles/` with the design tokens and self-hosted Chakra Petch, a placeholder page in the Neon noir look, `public/staticwebapp.config.json` (navigation fallback, cache and security headers), the `app` workflow (install, lint, type-check, test, build; no deploy yet), SPDX headers and `"license": "GPL-3.0-or-later"`. Recipes `dev`, `build`, `test`, `format`; also Playwright with the smoke test, `e2e` and `screens`. Done 2026-12-08; landed on `main` with [#4](https://github.com/gergodrazsdik/sixes/pull/4), which was stacked on it ([#5](https://github.com/gergodrazsdik/sixes/pull/5) records that)
 - [x] T-0003 ADR 0001, before any OpenTofu: which root owns the Static Web App (F-0001), how the deploy job gets its credential, and whether pull request previews stay (Q-0001, Q-0002, Q-0008). Start `docs/adr/README.md`. Done 2026-12-08, [#4](https://github.com/gergodrazsdik/sixes/pull/4)
-- [ ] T-0004 `infra/bootstrap`, adapted from hu-transit-mcp-remote's: state storage and Key Vault key, `rg-sixes-prod`, plan, apply and deploy identities with GitHub OIDC (ADR 0001: the deploy identity has only `listSecrets` and the `prod` environment), GitHub environments, secrets and variables, the budget; `bootstrap-*` recipes; `infra-static` workflow with the `setup-infra-tools` action
+- [x] T-0004 `infra/bootstrap`, adapted from hu-transit-mcp-remote's: state storage and Key Vault key, `rg-sixes-prod`, plan, apply and deploy identities with GitHub OIDC (ADR 0001: the deploy identity has only `listSecrets` and the `prod` environment), GitHub environments, secrets and variables, the budget; `bootstrap-*` recipes; `infra-static` workflow with the `setup-infra-tools` action. Done 2026-12-08, [#7](https://github.com/gergodrazsdik/sixes/pull/7)
 - [ ] T-0005 `infra/app`: the Static Web App through azapi (Free, `eastus2`: F-0002; ADR 0001) and the custom domain behind a variable; `infra-plan` and `infra-apply` workflows; plan summaries with addresses and counts only
 - [ ] T-0006 Deploy: `main` to production on merge, with the token fetched by the deploy identity; pull request previews from a trusted `workflow_run` workflow, closed with the pull request. First check the two open points in ADR 0001 (the deploy action outside a `pull_request` event; Dependabot and `workflow_run`)
 - [ ] T-0007 `.github/rulesets/main.json` (pull requests only, squash, signed commits, linear history, required checks) and `scripts/github-settings.sh`, as in hu-transit-mcp-remote
@@ -106,3 +105,4 @@ For the maintainer. An agent that reaches one asks before building on a guess.
 Upkeep rather than new work: tool and package updates, recurring checks, dated deadlines.
 
 - [ ] MT-0001 TypeScript is held at 6.0: svelte-check (`^5 || ^6`) and typescript-eslint (`<6.1.0`) don't support 7.0, which has no compiler API yet. Move to 7 when both do; Dependabot ignores TypeScript majors until then
+- [ ] MT-0002 CI runs OpenTofu 1.13.10 (`setup-infra-tools` pins its checksum, verified as in hu-transit-mcp-remote); this machine has 1.13.11. Move CI to 1.13.11 or later with a newly verified checksum, together with hu-transit-mcp-remote

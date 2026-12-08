@@ -41,6 +41,9 @@ pre-commit:
       exclude:
         - "handover/**"
       run: scripts/with-tool.sh pnpm exec eslint {staged_files}
+    - name: tofu fmt
+      glob: "*.{tf,tofu}"
+      run: scripts/with-tool.sh tofu fmt -check {staged_files}
     - name: gitleaks
       run: scripts/with-tool.sh gitleaks git --pre-commit --staged --redact --no-banner
 

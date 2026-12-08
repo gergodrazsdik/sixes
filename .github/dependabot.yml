@@ -1,7 +1,6 @@
 ---
 # New releases wait 7 days before Dependabot proposes them, major versions too.
-# Adapted from hu-transit-mcp-remote (MIT-0); the npm entry as fazon's. The OpenTofu providers
-# join with T-0004.
+# Adapted from hu-transit-mcp-remote (MIT-0); the npm entry as fazon's.
 version: 2
 updates:
   # The workflows (/ reads .github/workflows) and the composite actions, which / alone doesn't read.
@@ -38,3 +37,19 @@ updates:
         dependency-type: development
       npm-production:
         dependency-type: production
+  # OpenTofu providers: the version constraints in versions.tf and each root's lock file. The lock
+  # files record registry.opentofu.org, which the terraform ecosystem doesn't read. infra/app joins
+  # with T-0005.
+  - package-ecosystem: opentofu
+    directories:
+      - /infra/bootstrap
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+    commit-message:
+      prefix: build
+      include: scope
+    groups:
+      opentofu-providers:
+        patterns: ["*"]
