@@ -1,0 +1,38 @@
+# Secrets and local settings (AGENTS.md, "Local overrides")
+.env
+.env.*
+.envrc
+.direnv/
+CLAUDE.local.md
+.claude/settings.local.json
+local.just
+lefthook-local.yml
+
+# OpenTofu
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfplan
+*.auto.tfvars
+!*.auto.tfvars.example
+first_run_override.tf
+migrate_override.tf
+crash.log
+
+# Node and the app build
+node_modules/
+dist/
+coverage/
+*.tsbuildinfo
+.vite/
+
+# Playwright
+test-results/
+playwright-report/
+blob-report/
+
+# Editors and systems
+.idea/
+.vscode/
+*.swp
+.DS_Store

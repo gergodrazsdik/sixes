@@ -1,0 +1,3 @@
+{
+  "Exclude": ["^handover/", "^docs/BRIEF\\.md$", "^LICENSE$"]
+}

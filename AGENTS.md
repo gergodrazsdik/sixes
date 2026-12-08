@@ -20,13 +20,20 @@ Where the truth lives:
 
 ```text
 AGENTS.md CLAUDE.md README.md LICENSE
+justfile           the recipes (see Commands)
+lefthook.yml       git hooks: the lint checks on staged files, the commit message
+.claude/           settings.json: the Claude Code sandbox and deny rules
+.github/           workflows/ (lint), dependabot.yml
+scripts/           helpers the recipes, hooks and workflows call
 docs/BRIEF.md      the design brief (exported; not edited by agents)
 docs/design.md     the Neon noir design
 docs/TRACKER.md    work tracker
 handover/          temporary: poc/ (the proof of concept), design/ (static mockups), infra.md
 ```
 
-Planned, as the brief's "Repository and CI" section draws it: `src/` (`engine/`, `worker/`, `game/`, `storage/`, `i18n/`, `ui/`, `styles/`), `tests/` (`engine/`, `e2e/`), `infra/` (`bootstrap/`, `app/`), `public/`, `.github/`, `scripts/`, `justfile`, `lefthook.yml` and the lint configs.
+The lint configs sit at the root: `.editorconfig`, `.editorconfig-checker.json`, `.markdownlint-cli2.yaml`, `.yamllint.yaml`, `_typos.toml`, `.gitleaksignore`. Each skips `handover/` and `docs/BRIEF.md`.
+
+Planned, as the brief's "Repository and CI" section draws it: `src/` (`engine/`, `worker/`, `game/`, `storage/`, `i18n/`, `ui/`, `styles/`), `tests/` (`engine/`, `e2e/`), `infra/` (`bootstrap/`, `app/`), `public/`.
 
 Keep this tree current when you add top-level folders.
 
@@ -82,7 +89,18 @@ Two OpenTofu roots, as in the maintainer's other repositories (`~/projects/hu-tr
 
 ## Commands
 
-Use `just`; `just --list` describes every recipe. T-0001 and T-0002 add them, and fill this table in the same pull requests: `dev`, `build`, `test`, `e2e`, `lint` (every check CI runs), `format`, `screens`, `hooks`, `doctor`, `claude`, and the maintainer's `bootstrap-*` and `github-settings` recipes when the infrastructure arrives.
+Use `just`; `just --list` describes every recipe.
+
+| Recipe | What it does |
+| --- | --- |
+| `just doctor` | Checks that the tools are installed and prints install hints |
+| `just hooks` | Installs the git hooks (`lefthook.yml`) |
+| `just lint` | Every check CI runs: `lint-docs` (markdownlint, yamllint, typos, editorconfig-checker), `lint-workflows` (actionlint, zizmor, pinact), `lint-scripts` (ShellCheck), `secrets` (gitleaks on the history and the tree) |
+| `just claude` | Starts Claude Code as the session `sixes` |
+
+Still to come: `dev`, `build`, `test`, `e2e`, `format` and `screens` (T-0002), and the maintainer's `bootstrap-*` and `github-settings` recipes with the infrastructure.
+
+A missing linter is skipped locally with a message (`scripts/with-tool.sh`); CI sets `SIXES_REQUIRE_TOOLS=1`, which makes it a failure. Linter versions in CI are in `.github/workflows/lint.yml`: bump them together with the local tools.
 
 Run `just lint` before every commit. The hooks (lefthook) run the same checks on staged files, plus gitleaks and the Conventional Commits header.
 

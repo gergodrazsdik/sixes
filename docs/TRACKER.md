@@ -4,13 +4,12 @@ What's open and next. Agents keep it current; humans skim it. Rules are in [AGEN
 
 Legend: [ ] todo · [~] in progress · [x] done · [-] dropped · [!] blocked/needs a decision
 
-Next free IDs: T-0029, F-0005, Q-0009, MT-0001.
+Next free IDs: T-0029, F-0005, Q-0010, MT-0001.
 
 ## Now
 
 <!-- the next 3–5 items, in order; agents pick work from here -->
 
-1. T-0001 Repository tooling
 1. T-0002 App scaffold with a placeholder page
 1. T-0003 ADR 0001: where the Static Web App lives and how deploys authenticate (answers Q-0001 and Q-0002; needs the maintainer)
 1. T-0009 Engine port (can start as soon as T-0002 is in; it doesn't wait for the infrastructure)
@@ -30,7 +29,7 @@ Things only the maintainer does. Agents prepare them and say when one is due.
 
 Done when a pull request gets a preview URL and `main` deploys a placeholder page.
 
-- [ ] T-0001 Repository tooling, modelled on `~/projects/hu-transit-mcp-remote`: `.editorconfig`, `.gitignore`, lint configs (markdownlint-cli2, yamllint, typos, editorconfig-checker), `justfile` (`lint`, `hooks`, `doctor`, `claude` as the session `sixes`), `lefthook.yml` with the commit-message check, `.claude/settings.json` (sandbox, deny rules), the `lint` workflow with pinned actions and tool versions, `dependabot.yml`. Exclude `handover/` and `docs/BRIEF.md` from the linters. Fill the Commands table in AGENTS.md
+- [x] T-0001 Repository tooling, modelled on `~/projects/hu-transit-mcp-remote`: `.editorconfig`, `.gitignore`, lint configs (markdownlint-cli2, yamllint, typos, editorconfig-checker), `justfile` (`lint`, `hooks`, `doctor`, `claude` as the session `sixes`), `lefthook.yml` with the commit-message check, `.claude/settings.json` (sandbox, deny rules), the `lint` workflow with pinned actions and tool versions, `dependabot.yml`. Exclude `handover/` and `docs/BRIEF.md` from the linters. Fill the Commands table in AGENTS.md. Done 2026-12-08
 - [ ] T-0002 App scaffold: pnpm (pinned through `packageManager`), Node pinned (`.nvmrc`), Vite, Svelte 5, strict TypeScript, ESLint and Prettier with their Svelte plugins, `svelte-check`, Vitest with one test, `src/styles/` with the design tokens and self-hosted Chakra Petch, a placeholder page in the Neon noir look, `public/staticwebapp.config.json` (navigation fallback, cache and security headers), the `app` workflow (install, lint, type-check, test, build; no deploy yet), SPDX headers and `"license": "GPL-3.0-or-later"`. Recipes `dev`, `build`, `test`, `format`
 - [ ] T-0003 ADR 0001, before any OpenTofu: which root owns the Static Web App (F-0001), how the deploy job gets its credential, and whether pull request previews stay (Q-0001, Q-0002, Q-0008). Start `docs/adr/README.md`
 - [ ] T-0004 `infra/bootstrap`, adapted from hu-transit-mcp-remote's: state storage and Key Vault key, `rg-sixes-prod`, plan and apply identities with GitHub OIDC, GitHub environments, secrets and variables, the budget; `bootstrap-*` recipes; `infra-static` workflow with the `setup-infra-tools` action
@@ -98,6 +97,7 @@ For the maintainer. An agent that reaches one asks before building on a guess.
 - [ ] Q-0006 Paused and Solved show "wrong digits", which the brief's `sixes.game` document doesn't list. Count them (found by Check), or drop the line?
 - [ ] Q-0007 Repository settings: pull requests "collaborators only" (agents still open them), issues on?
 - [ ] Q-0008 Should production deploys wait for an approval in a `prod` environment, as in hu-transit-mcp-remote, or deploy on merge?
+- [ ] Q-0009 Should Sixes have hu-transit-mcp-remote's weekly `drift` workflow? [handover/infra.md](../handover/infra.md) lists it among what to take; the brief's workflow list (lint, app, infra-static, infra-plan, infra-apply) doesn't have it. Decide with T-0005
 
 ## Maintenance
 

@@ -1,0 +1,7 @@
+# False positives: the proof of concept's localStorage key name (the LS_KEY constant).
+# The history scan (gitleaks git):
+c152c445a4fe5c6e6e291a4ba95a05c6bf559f0dbc48006cd27c740d7247b2b5:handover/poc/template.html:generic-api-key:245
+c152c445a4fe5c6e6e291a4ba95a05c6bf559f0dbc48006cd27c740d7247b2b5:handover/poc/index.html:generic-api-key:632
+# The working-tree scan (gitleaks dir); handover/ goes in T-0028, and these lines with it:
+handover/poc/template.html:generic-api-key:245
+handover/poc/index.html:generic-api-key:632
