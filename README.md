@@ -2,7 +2,9 @@
 
 Sixes is a 6×6 no-guess sudoku game that runs entirely in the browser. Every puzzle has exactly one solution and can be solved by logic alone, at five levels from Easy to Master. There is no backend and no account: puzzles are generated on the device, and scores stay on it.
 
-It will live at <https://sixes.gergodrazsdik.com>. **Status: before the first milestone.** The repository holds the design and the plan, and no game code yet.
+It will live at <https://sixes.gergodrazsdik.com>. **Status: milestone 1, pipeline first.** The repository holds the design, the plan, the tooling and a placeholder page; no game code yet.
+
+To run it: Node 26 (`.nvmrc`) and pnpm (`packageManager` in `package.json`), then `pnpm install` and `just dev`. `just --list` shows the other recipes.
 
 - [docs/BRIEF.md](docs/BRIEF.md): the system design brief
 - [docs/design.md](docs/design.md): the Neon noir design
@@ -18,3 +20,5 @@ This is a personal project. Issues are welcome; pull requests from outside are n
 Copyright © 2026 Gergő Drazsdik.
 
 Sixes is free software: you can redistribute it and/or modify it under the terms of the GNU General Public License as published by the Free Software Foundation, either version 3 of the License, or (at your option) any later version. It is distributed in the hope that it will be useful, but without any warranty. See [LICENSE](LICENSE).
+
+The Chakra Petch typeface (Copyright 2018 The Chakra Petch Project Authors) is under the SIL Open Font License 1.1 and comes from [Fontsource](https://fontsource.org/fonts/chakra-petch); the copyright and licence travel in the font files.

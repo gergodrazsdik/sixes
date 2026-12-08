@@ -4,13 +4,12 @@ What's open and next. Agents keep it current; humans skim it. Rules are in [AGEN
 
 Legend: [ ] todo · [~] in progress · [x] done · [-] dropped · [!] blocked/needs a decision
 
-Next free IDs: T-0029, F-0005, Q-0010, MT-0001.
+Next free IDs: T-0029, F-0006, Q-0010, MT-0002.
 
 ## Now
 
 <!-- the next 3–5 items, in order; agents pick work from here -->
 
-1. T-0002 App scaffold with a placeholder page
 1. T-0003 ADR 0001: where the Static Web App lives and how deploys authenticate (answers Q-0001 and Q-0002; needs the maintainer)
 1. T-0009 Engine port (can start as soon as T-0002 is in; it doesn't wait for the infrastructure)
 
@@ -30,7 +29,7 @@ Things only the maintainer does. Agents prepare them and say when one is due.
 Done when a pull request gets a preview URL and `main` deploys a placeholder page.
 
 - [x] T-0001 Repository tooling, modelled on `~/projects/hu-transit-mcp-remote`: `.editorconfig`, `.gitignore`, lint configs (markdownlint-cli2, yamllint, typos, editorconfig-checker), `justfile` (`lint`, `hooks`, `doctor`, `claude` as the session `sixes`), `lefthook.yml` with the commit-message check, `.claude/settings.json` (sandbox, deny rules), the `lint` workflow with pinned actions and tool versions, `dependabot.yml`. Exclude `handover/` and `docs/BRIEF.md` from the linters. Fill the Commands table in AGENTS.md. Done 2026-12-08, [#2](https://github.com/gergodrazsdik/sixes/pull/2)
-- [ ] T-0002 App scaffold: pnpm (pinned through `packageManager`), Node pinned (`.nvmrc`), Vite, Svelte 5, strict TypeScript, ESLint and Prettier with their Svelte plugins, `svelte-check`, Vitest with one test, `src/styles/` with the design tokens and self-hosted Chakra Petch, a placeholder page in the Neon noir look, `public/staticwebapp.config.json` (navigation fallback, cache and security headers), the `app` workflow (install, lint, type-check, test, build; no deploy yet), SPDX headers and `"license": "GPL-3.0-or-later"`. Recipes `dev`, `build`, `test`, `format`
+- [x] T-0002 App scaffold: pnpm (pinned through `packageManager`), Node pinned (`.nvmrc`), Vite, Svelte 5, strict TypeScript, ESLint and Prettier with their Svelte plugins, `svelte-check`, Vitest with one test, `src/styles/` with the design tokens and self-hosted Chakra Petch, a placeholder page in the Neon noir look, `public/staticwebapp.config.json` (navigation fallback, cache and security headers), the `app` workflow (install, lint, type-check, test, build; no deploy yet), SPDX headers and `"license": "GPL-3.0-or-later"`. Recipes `dev`, `build`, `test`, `format`; also Playwright with the smoke test, `e2e` and `screens`. Done 2026-12-08
 - [ ] T-0003 ADR 0001, before any OpenTofu: which root owns the Static Web App (F-0001), how the deploy job gets its credential, and whether pull request previews stay (Q-0001, Q-0002, Q-0008). Start `docs/adr/README.md`
 - [ ] T-0004 `infra/bootstrap`, adapted from hu-transit-mcp-remote's: state storage and Key Vault key, `rg-sixes-prod`, plan and apply identities with GitHub OIDC, GitHub environments, secrets and variables, the budget; `bootstrap-*` recipes; `infra-static` workflow with the `setup-infra-tools` action
 - [ ] T-0005 `infra/app`: the Static Web App (Free, `eastus2`: F-0002) and the custom domain behind a variable; `infra-plan` and `infra-apply` workflows; plan summaries with addresses and counts only
@@ -83,7 +82,8 @@ This is version 1.0.
 - [ ] F-0001 azurerm reads a Static Web App's deployment token on every refresh, so a root that holds the app needs `listSecrets` for whoever plans it, and its state holds the token. dg-dns kept its Static Web App in the bootstrap for that reason (its `bootstrap/mta_sts.tf`). Decide in T-0003
 - [ ] F-0002 Static Web Apps exist in five regions only (centralus, eastus2, westus2, westeurope, eastasia), and westeurope refused this subscription on 2026-12-02 ("not accepting new customers"); dg-dns uses `eastus2`. The region holds metadata only: content is served from the edge everywhere
 - [ ] F-0003 The zone's CAA records allow DigiCert only. Static Web Apps' managed certificates come from DigiCert, so no CAA change is needed; any other certificate authority would be refused
-- [ ] F-0004 The mockups in `handover/design/` were never rendered by their author. The first task that builds a screen checks its mockup in a browser and notes what was off
+- [ ] F-0004 The mockups in `handover/design/` were never rendered by their author. The first task that builds a screen checks its mockup in a browser and notes what was off. All sixteen render (`just screens`); seen so far: in `02-home-hu` "LEGJOBB IDŐK" wraps to two lines in its button (T-0022)
+- [ ] F-0005 Under the Content Security Policy (`style-src 'self'`), a static `style="…"` attribute in Svelte markup is refused; dynamic style attributes and the `style:` directive work, because Svelte sets them through the DOM. Checked in Chromium in T-0002; the smoke test fails on any violation
 
 ## Questions
 
@@ -101,4 +101,6 @@ For the maintainer. An agent that reaches one asks before building on a guess.
 
 ## Maintenance
 
-Upkeep rather than new work: tool and package updates, recurring checks, dated deadlines. Nothing yet.
+Upkeep rather than new work: tool and package updates, recurring checks, dated deadlines.
+
+- [ ] MT-0001 TypeScript is held at 6.0: svelte-check (`^5 || ^6`) and typescript-eslint (`<6.1.0`) don't support 7.0, which has no compiler API yet. Move to 7 when both do; Dependabot ignores TypeScript majors until then

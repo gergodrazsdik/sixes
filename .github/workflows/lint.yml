@@ -1,5 +1,5 @@
 ---
-# The repository checks: `just lint` with every tool installed. Adapted from hu-transit-mcp-remote (MIT-0).
+# The repository checks: `just lint-repo` with every tool installed (the app's are in app.yml). Adapted from hu-transit-mcp-remote (MIT-0).
 name: lint
 
 on:
@@ -43,7 +43,7 @@ jobs:
           cache: false
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
-          node-version: "26"
+          node-version-file: .nvmrc
       - name: Install linters
         run: |
           pipx install "rust-just==${JUST_VERSION}"
@@ -58,7 +58,7 @@ jobs:
       # Exact version, like the pipx and go installs above; no lockfile for one CLI.
       - name: Install markdownlint-cli2
         run: npm install -g "markdownlint-cli2@${MARKDOWNLINT_CLI2_VERSION}"  # zizmor: ignore[adhoc-packages]
-      - name: just lint
+      - name: just lint-repo
         env:
           GITHUB_TOKEN: ${{ github.token }} # pinact resolves the pinned SHAs (read-only)
-        run: just lint
+        run: just lint-repo
