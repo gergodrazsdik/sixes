@@ -117,15 +117,19 @@ resource "azurerm_role_assignment" "apply_state_key" {
 # azurerm and azapi wait for a long-running Static Web Apps operation (creating the custom domain,
 # for one) by reading its status at /subscriptions/<id>/providers/Microsoft.Web/locations/<region>/
 # staticSitesOperationStatuses/<operation>: subscription scope, outside the resource group. Without
-# this the first custom domain apply created the domain and then failed (tracker F-0010). The role
-# reads operation statuses and nothing else.
+# this the first custom domain apply created the domain and then failed (tracker F-0010).
+#
+# Azure checks that action but doesn't list it, so a role can't name it ("does not match any of
+# the actions supported by the providers"). A wildcard can: Microsoft.Web/locations/*/read is
+# accepted because it matches a listed action (deletedSites/Read, the metadata of deleted web
+# apps), and it matches the operation-status read when Azure checks a request. Read-only.
 resource "azurerm_role_definition" "apply_operation_status" {
   name        = "${local.workload}-apply-static-web-app-operations-${var.name_suffix}"
   scope       = "/subscriptions/${var.subscription_id}"
-  description = "Sixes apply identity: read the status of Static Web Apps operations, which azurerm and azapi poll at subscription scope."
+  description = "Sixes apply identity: read the status of Static Web Apps operations (and other Microsoft.Web location reads), which azurerm and azapi poll at subscription scope."
 
   permissions {
-    actions = ["Microsoft.Web/locations/staticSitesOperationStatuses/read"]
+    actions = ["Microsoft.Web/locations/*/read"]
   }
 
   assignable_scopes = ["/subscriptions/${var.subscription_id}"]
