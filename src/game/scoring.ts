@@ -31,6 +31,10 @@ export function dayBefore(day: string): string {
   return `${String(date.getUTCFullYear())}-${pad(date.getUTCMonth() + 1)}-${pad(date.getUTCDate())}`;
 }
 
+/** The streak's days while it lasts: a puzzle solved today or yesterday keeps it; else 0. */
+export const liveStreak = (streak: Scores["streak"], day: string): number =>
+  streak.last === day || streak.last === dayBefore(day) ? streak.days : 0;
+
 /** A solved puzzle, before it's recorded. */
 export interface Solve {
   readonly level: Level;

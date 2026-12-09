@@ -1,11 +1,10 @@
 <!-- SPDX-License-Identifier: GPL-3.0-or-later -->
 <!--
   The app: the view for the address (router.svelte.ts). The play view is made again for every
-  navigation, so a new address means a new game. Home and Best times are the placeholder until
-  T-0022 and T-0023.
+  navigation, so a new address means a new game. Best times is Home until T-0023.
 -->
 <script lang="ts">
-  import App from "./App.svelte";
+  import Home from "./home/Home.svelte";
   import ComponentSheet from "./ComponentSheet.svelte";
   import PlayScreen from "./play/PlayScreen.svelte";
   import { followLink, router } from "./router.svelte";
@@ -17,10 +16,12 @@
 
 {#if route.view === "play"}
   {#key route.visit}
-    <PlayScreen params={route.params} />
+    <PlayScreen params={route.params} nav={route.state} />
   {/key}
 {:else if route.view === "components"}
   <ComponentSheet />
 {:else}
-  <App />
+  {#key route.visit}
+    <Home />
+  {/key}
 {/if}

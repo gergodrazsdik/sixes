@@ -1,7 +1,15 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // The score rule, best times, recent games and the day streak.
 import { describe, expect, it } from "vitest";
-import { RECENT_LIMIT, dayBefore, finalTime, localDay, recordSolve, type Solve } from "../../src/game/scoring";
+import {
+  RECENT_LIMIT,
+  dayBefore,
+  finalTime,
+  liveStreak,
+  localDay,
+  recordSolve,
+  type Solve,
+} from "../../src/game/scoring";
 import { emptyScores, type Scores } from "../../src/storage";
 
 const solve = (change: Partial<Solve> = {}): Solve => ({
@@ -24,6 +32,14 @@ it("gives local days, and the day before across months and years", () => {
   expect(dayBefore("2026-03-01")).toBe("2026-02-28");
   expect(dayBefore("2028-03-01")).toBe("2028-02-29");
   expect(dayBefore("2027-01-01")).toBe("2026-12-31");
+});
+
+it("keeps a streak while its last day is today or yesterday", () => {
+  const streak = { days: 4, last: "2026-12-08" };
+  expect(liveStreak(streak, "2026-12-08")).toBe(4);
+  expect(liveStreak(streak, "2026-12-09")).toBe(4);
+  expect(liveStreak(streak, "2026-12-10")).toBe(0);
+  expect(liveStreak({ days: 0, last: null }, "2026-12-09")).toBe(0);
 });
 
 describe("recording a solve", () => {

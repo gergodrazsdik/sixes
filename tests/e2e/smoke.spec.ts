@@ -1,13 +1,9 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // The browser smoke test, against the production build served with the Static Web App's headers.
-// The placeholder page, the play screen, and saving; Home, New game and the other screens join with
-// milestone 4.
+// Home, New game, the play screen, saving and routing; the other screens join with milestone 4.
 import { expect, test, type Locator, type Page } from "@playwright/test";
 
-test("the placeholder loads from its own origin only, in Chakra Petch, without CSP violations", async ({
-  page,
-  baseURL,
-}) => {
+test("Home loads from its own origin only, in Chakra Petch, without CSP violations", async ({ page, baseURL }) => {
   const foreign: string[] = [];
   page.on("request", (request) => {
     if (!baseURL || !request.url().startsWith(baseURL)) foreign.push(request.url());
@@ -65,7 +61,7 @@ test.describe("in Hungarian", () => {
   test("the page follows the browser language", async ({ page }) => {
     await page.goto("/");
     await expect(page.locator("html")).toHaveAttribute("lang", "hu");
-    await expect(page.getByRole("heading", { level: 2 }).first()).toHaveText("Építés alatt");
+    await expect(page.getByRole("button", { name: "Új játék" })).toBeVisible();
   });
 });
 
@@ -426,5 +422,80 @@ test.describe("routing and share links", () => {
     await page.getByRole("link", { name: "New Hard puzzle" }).click();
     await expect(page).toHaveURL(/\/play\?level=hard&seed=\d+&g=1$/);
     await expect(page.getByRole("grid")).toBeVisible();
+  });
+});
+
+test.describe("Home and New game", () => {
+  test("a first visit has nothing to continue; New game starts the chosen level", async ({ page }) => {
+    await page.goto("/");
+    await expect(page.getByRole("link", { name: /^Continue/ })).toHaveCount(0);
+    await page.getByRole("button", { name: "New game" }).click();
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText("New game");
+    await expect(page.getByRole("button", { name: /^Easy/ })).toHaveAttribute("aria-pressed", "true");
+
+    // Back goes home; forward again, and pick Hard.
+    await page.getByRole("button", { name: "Back" }).click();
+    await expect(page).toHaveURL(/\/$/);
+    await page.getByRole("button", { name: "New game" }).click();
+    await page.getByRole("button", { name: /^Hard/ }).click();
+    await expect(page.getByRole("button", { name: /^Hard/ })).toHaveAttribute("aria-pressed", "true");
+    await page.getByRole("button", { name: "Start Hard puzzle" }).click();
+    await expect(page).toHaveURL(/\/play\?level=hard&seed=\d+&g=1$/);
+    await expect(page.getByRole("grid")).toBeVisible();
+
+    // Back from the game goes home, not to New game.
+    await page.goBack();
+    await expect(page).toHaveURL(/\/$/);
+  });
+
+  test("Continue shows the game in progress and resumes it", async ({ page }) => {
+    await page.goto("/play?level=easy&seed=0");
+    await page.getByRole("gridcell", { name: "Row 1, column 2, empty" }).click();
+    await page.keyboard.press("4");
+    await page.getByRole("link", { name: "Home" }).click();
+    const resume = page.getByRole("link", { name: /^Continue/ });
+    await expect(resume).toContainText(/Easy · 00:0\d · 1 of 20 filled/);
+    await resume.click();
+    await expect(page).toHaveURL(/\/play\?level=easy&seed=0&g=1$/);
+    await expect(page.getByRole("gridcell", { name: "Row 1, column 2, your 4" })).toBeVisible();
+  });
+
+  test("the language button switches the language, and it stays chosen", async ({ page }) => {
+    await page.goto("/");
+    await page.getByRole("button", { name: "Language: English. Switch to Magyar" }).click();
+    await expect(page.locator("html")).toHaveAttribute("lang", "hu");
+    await expect(page.getByRole("button", { name: "Új játék" })).toBeVisible();
+    await page.reload();
+    await expect(page.getByRole("button", { name: "Új játék" })).toBeVisible();
+    await page.getByRole("button", { name: "Nyelv: magyar. Váltás erre: English" }).click();
+    await expect(page.getByRole("button", { name: "New game" })).toBeVisible();
+  });
+
+  test("a streak shows while it lasts", async ({ page }) => {
+    const day = (offset: number): string => {
+      const date = new Date();
+      date.setDate(date.getDate() + offset);
+      return date.toLocaleDateString("sv");
+    };
+    const scores = (last: string): string =>
+      JSON.stringify({ schema: 1, levels: {}, recent: [], streak: { days: 3, last } });
+    await page.goto("/");
+    await page.evaluate(
+      (value) => {
+        localStorage.setItem("sixes.scores", value);
+      },
+      scores(day(-1)),
+    );
+    await page.reload();
+    await expect(page.getByText("3 days in a row")).toBeVisible();
+    await page.evaluate(
+      (value) => {
+        localStorage.setItem("sixes.scores", value);
+      },
+      scores(day(-2)),
+    );
+    await page.reload();
+    await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+    await expect(page.getByText("days in a row")).toHaveCount(0);
   });
 });

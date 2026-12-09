@@ -36,6 +36,47 @@ for (const page of pages) {
   }
 }
 
+// Home as 01 and 02 draw it: a game in progress to continue, and (proposed, Q-0005) a streak. Then
+// New game (03) with a best time on three levels, in English and Hungarian.
+test("home and new game", async ({ browser }) => {
+  for (const locale of ["en-GB", "hu-HU"]) {
+    const context = await browser.newContext({ viewport: viewports[0], deviceScaleFactor: 2, locale });
+    const tab = await context.newPage();
+    const scores = {
+      schema: 1,
+      levels: {
+        easy: { solved: 14, clean: 9, totalTime: 1372, best: { time: 72, hints: 0 } },
+        medium: { solved: 12, clean: 8, totalTime: 2412, best: { time: 168, hints: 0 } },
+        hard: { solved: 8, clean: 3, totalTime: 2776, best: { time: 312, hints: 1 } },
+        expert: { solved: 3, clean: 1, totalTime: 2280, best: { time: 675, hints: 2 } },
+      },
+      recent: [],
+      streak: { days: 3, last: new Date().toLocaleDateString("sv") },
+    };
+    await tab.addInitScript((value) => {
+      if (!localStorage.getItem("sixes.scores")) localStorage.setItem("sixes.scores", value);
+    }, JSON.stringify(scores));
+    await tab.goto("/play?level=hard&seed=1");
+    await tab.locator("[role=grid]").waitFor();
+    for (const [row, col, digit] of [
+      [0, 0, "5"],
+      [2, 0, "2"],
+    ] as const) {
+      await tab.locator(".row").nth(row).locator(".cell").nth(col).click();
+      await tab.keyboard.press(digit);
+    }
+    await tab.getByRole("link", { name: locale === "hu-HU" ? "Kezdőlap" : "Home" }).click();
+    await tab.locator("h1").waitFor();
+    await tab.evaluate(() => document.fonts.ready);
+    const suffix = locale === "hu-HU" ? "-hu" : "";
+    await tab.screenshot({ path: `${out}/app-home-continue${suffix}.png`, fullPage: true });
+    await tab.getByRole("button", { name: locale === "hu-HU" ? "Új játék" : "New game" }).click();
+    await tab.locator("h1").waitFor();
+    await tab.screenshot({ path: `${out}/app-new-game${suffix}.png`, fullPage: true });
+    await context.close();
+  }
+});
+
 // The keyboard focus ring (design.md, "Control states"), on the link.
 test("home with keyboard focus", async ({ browser }) => {
   const context = await browser.newContext({ viewport: viewports[0], deviceScaleFactor: 2 });

@@ -11,42 +11,53 @@
   import { onMount } from "svelte";
   import type { Level } from "../../engine";
   import { Game, savedGame } from "../../game/game.svelte";
-  import { puzzleLink, readLink } from "../../game/link";
+  import { isLevel, puzzleLink, readLink } from "../../game/link";
   import { progress } from "../../game/position";
-  import { catalogues, fill } from "../../i18n/messages";
-  import { browserStorage, openDocuments } from "../../storage";
+  import { fill } from "../../i18n/messages";
   import Clock from "../components/Clock.svelte";
   import IconButton from "../components/IconButton.svelte";
   import LevelSign from "../components/LevelSign.svelte";
   import Progress from "../components/Progress.svelte";
   import Button from "../components/Button.svelte";
   import { engine } from "../engine";
-  import { useLanguage } from "../locale";
-  import { router } from "../router.svelte";
+  import { docs } from "../docs";
+  import { locale } from "../locale.svelte";
+  import { router, type NavState } from "../router.svelte";
   import Board from "./Board.svelte";
   import ColorPopup from "./ColorPopup.svelte";
   import MarksPanel from "./MarksPanel.svelte";
+  import NewGame from "./NewGame.svelte";
   import DigitKeys from "./DigitKeys.svelte";
   import SelectionBar from "./SelectionBar.svelte";
   import Tools from "./Tools.svelte";
 
-  const language = useLanguage();
-  const m = catalogues[language];
-  const docs = openDocuments(browserStorage());
+  const m = $derived(locale.m);
+  const language = $derived(locale.language);
 
   interface Props {
     /** The address's query: what to play. */
     params: URLSearchParams;
+    /** The history entry's state: New game is a state of this view. */
+    nav: NavState;
   }
 
-  const { params }: Props = $props();
+  const { params, nav }: Props = $props();
   // The view is made again for every visit (Root.svelte), so the address is read once.
   // svelte-ignore state_referenced_locally
   const asked = readLink(params);
+  // svelte-ignore state_referenced_locally
+  const askedForNew = nav.newGame === true;
   const wanted = asked.kind === "puzzle" ? asked : undefined;
-  const resumed = asked.kind === "puzzle" || asked.kind === "none" ? savedGame(docs, wanted) : null;
+  const saved = asked.kind === "puzzle" || asked.kind === "none" ? savedGame(docs, wanted) : null;
+  /** New game: asked for, or the address names nothing and there's no game to resume. */
+  const choosing = asked.kind === "none" && (askedForNew || !saved);
+  const resumed = choosing ? null : saved;
   /** A link from another generator version: its puzzle can't be made here. */
   const stale = asked.kind === "other-version";
+  const scores = docs.scores.read();
+  /** The level New game starts on: the game in progress's, or the last one solved. */
+  const lastLevel = scores.recent[0]?.level ?? null;
+  const startLevel: Level = saved?.puzzle.level ?? (isLevel(lastLevel) ? lastLevel : "easy");
 
   let game = $state<Game | null>(null);
   const play = $derived(game?.play ?? null);
@@ -66,7 +77,7 @@
       if (!next.play.solved && document.visibilityState === "visible") next.clock.start();
     };
     if (resumed) begin(new Game(resumed.puzzle, docs, resumed));
-    else if (!stale) {
+    else if (!stale && !choosing) {
       const seed = wanted?.seed ?? crypto.getRandomValues(new Uint32Array(1))[0] ?? 0;
       void engine()
         .generate(level, seed, (n) => (attempts = n))
@@ -140,55 +151,69 @@
 <svelte:window {onkeydown} {onclick} onpagehide={() => game?.save()} />
 <svelte:document {onvisibilitychange} />
 
-<main>
-  <div class="bar">
-    <IconButton icon="back" label={m["nav.home"]} href="/" />
-    <LevelSign label={m[`level.${level}`]} />
-    <Clock seconds={shown} label={m["clock.label"]} />
-    <IconButton icon="pause" label={m["nav.pause"]} stroke={2.6} disabled />
-  </div>
-  <Progress value={counts.filled} total={counts.total} label={m["progress.label"]} />
-
-  {#if play}
-    <Board {play} {m} />
-    <!-- The colour popup lies over the keys, so nothing below them moves. -->
-    <div class="keypad">
-      <div class="key-row" inert={play.colorOpen}><DigitKeys {play} {m} /></div>
-      {#if play.colorOpen}<ColorPopup {play} {m} />{/if}
+{#if choosing}
+  <NewGame
+    {m}
+    {scores}
+    level={startLevel}
+    onback={() => {
+      router.back();
+    }}
+    onstart={(chosen) => {
+      router.go(`/play?level=${chosen}`, { replace: true });
+    }}
+  />
+{:else}
+  <main>
+    <div class="bar">
+      <IconButton icon="back" label={m["nav.home"]} href="/" />
+      <LevelSign label={m[`level.${level}`]} />
+      <Clock seconds={shown} label={m["clock.label"]} />
+      <IconButton icon="pause" label={m["nav.pause"]} stroke={2.6} disabled />
     </div>
-    <Tools {play} {m} onhint={hint} />
-  {:else if stale}
-    <!-- Proposed: a link from another generator version, in the board's place. -->
-    <section class="stale" aria-labelledby="stale-title">
-      <h2 id="stale-title">{m["link.staleTitle"]}</h2>
-      <p>{m["link.staleText"]}</p>
-      <Button variant="primary" href="/play?level={level}">
-        {fill(m["link.newPuzzle"], { level: m[`level.${level}`] })}
-      </Button>
-    </section>
-  {:else}
-    <!-- The board's place while the worker makes the puzzle (design.md, "Generating a puzzle"). -->
-    <div class="making" role="status">
-      <span class="scan" aria-hidden="true"></span>
-      <span class="making-text">
-        <span class="making-title">{m["play.generating"]}</span>
-        <span class="making-count">{attempts ? fill(m["play.attempts"], { attempts }) : ""}</span>
-      </span>
-    </div>
-  {/if}
+    <Progress value={counts.filled} total={counts.total} label={m["progress.label"]} />
 
-  {#if stale}
-    <!-- The stale link's panel says it all. -->
-  {:else if play && (play.marks || play.solved)}
-    <MarksPanel {play} {m} {language} seconds={shown} />
-  {:else if play?.several}
-    <SelectionBar {play} {m} />
-  {:else if play?.colorOpen && play.selected === null}
-    <p class="footer">{m["colors.selectFirst"]}</p>
-  {:else}
-    <p class="footer">{m["play.footer"]}</p>
-  {/if}
-</main>
+    {#if play}
+      <Board {play} {m} />
+      <!-- The colour popup lies over the keys, so nothing below them moves. -->
+      <div class="keypad">
+        <div class="key-row" inert={play.colorOpen}><DigitKeys {play} {m} /></div>
+        {#if play.colorOpen}<ColorPopup {play} {m} />{/if}
+      </div>
+      <Tools {play} {m} onhint={hint} />
+    {:else if stale}
+      <!-- Proposed: a link from another generator version, in the board's place. -->
+      <section class="stale" aria-labelledby="stale-title">
+        <h2 id="stale-title">{m["link.staleTitle"]}</h2>
+        <p>{m["link.staleText"]}</p>
+        <Button variant="primary" href="/play?level={level}">
+          {fill(m["link.newPuzzle"], { level: m[`levelIn.${level}`] })}
+        </Button>
+      </section>
+    {:else}
+      <!-- The board's place while the worker makes the puzzle (design.md, "Generating a puzzle"). -->
+      <div class="making" role="status">
+        <span class="scan" aria-hidden="true"></span>
+        <span class="making-text">
+          <span class="making-title">{m["play.generating"]}</span>
+          <span class="making-count">{attempts ? fill(m["play.attempts"], { attempts }) : ""}</span>
+        </span>
+      </div>
+    {/if}
+
+    {#if stale}
+      <!-- The stale link's panel says it all. -->
+    {:else if play && (play.marks || play.solved)}
+      <MarksPanel {play} {m} {language} seconds={shown} />
+    {:else if play?.several}
+      <SelectionBar {play} {m} />
+    {:else if play?.colorOpen && play.selected === null}
+      <p class="footer">{m["colors.selectFirst"]}</p>
+    {:else}
+      <p class="footer">{m["play.footer"]}</p>
+    {/if}
+  </main>
+{/if}
 
 <style>
   main {

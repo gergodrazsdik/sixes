@@ -10,7 +10,6 @@ Next free IDs: T-0029, F-0011, Q-0012, MT-0003.
 
 <!-- the next 3–5 items, in order; agents pick work from here -->
 
-1. T-0022 Home and New game
 1. T-0023 Paused, Solved, Best times, Settings and How to play
 
 ## Maintainer steps
@@ -72,7 +71,7 @@ Done when a solved puzzle shows up in best times after a reload.
 
 - [x] T-0020 `src/game/` and `src/storage/`: game state as runes in plain modules, the clock, scoring, the three versioned localStorage documents with migrations and failure handling. Done 2026-12-09, [#36](https://github.com/gergodrazsdik/sixes/pull/36)
 - [x] T-0021 Routing (`/`, `/play`, `/scores`) through the History API, and share links with level, seed and generator version. Done 2026-12-09, [#37](https://github.com/gergodrazsdik/sixes/pull/37)
-- [ ] T-0022 Home and New game; Home shows the day streak (Q-0005)
+- [x] T-0022 Home and New game; Home shows the day streak (Q-0005). Done 2026-12-09
 - [ ] T-0023 Paused, Solved, Best times, Settings and How to play
 
 ### Milestone 5: polish and release

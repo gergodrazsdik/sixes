@@ -175,4 +175,5 @@ These states have no mockup. Propose each in its pull request with a screenshot 
 
 - "Link copied" feedback.
 - The switch's off state.
-- A share link from an older generator version (proposed with T-0021: a panel in the board's place, with a button for a new puzzle of the same level), and the first-run state of Home (no game to continue) and Best times (nothing solved).
+- A share link from an older generator version (proposed with T-0021: a panel in the board's place, with a button for a new puzzle of the same level), and the first-run state of Home (no game to continue; proposed with T-0022: the Continue card is left out) and Best times (nothing solved).
+- The day streak on Home (Q-0005; proposed with T-0022): under the tagline, a tag like the offline one (`--ground`, 1 px `--line-soft` border, `--muted` 12 px uppercase) saying "3 days in a row", from two days on and while the last solve was today or yesterday.
