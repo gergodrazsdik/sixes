@@ -28,6 +28,8 @@
   import ColorPopup from "./ColorPopup.svelte";
   import MarksPanel from "./MarksPanel.svelte";
   import NewGame from "./NewGame.svelte";
+  import Scan from "./Scan.svelte";
+  import { sweepAt } from "./scan";
   import Paused from "./Paused.svelte";
   import Solved from "./Solved.svelte";
   import DigitKeys from "./DigitKeys.svelte";
@@ -66,6 +68,9 @@
   const play = $derived(game?.play ?? null);
   const level: Level = resumed?.puzzle.level ?? (asked.kind === "none" ? "easy" : asked.level);
   let attempts = $state(0);
+  /** The generating board, and how far into its scan's sweep it was when the puzzle came. */
+  let making: HTMLElement | undefined = $state();
+  let sweepFrom = $state(0);
   const counts = $derived(play ? progress(play.position) : { filled: 0, total: 0 });
 
   /** Paused: the clock stops and the grid is hidden. */
@@ -154,6 +159,8 @@
       void engine()
         .generate(level, seed, (n) => (attempts = n))
         .then((puzzle) => {
+          // The board finishes the sweep the generating board was in.
+          sweepFrom = sweepAt(making);
           begin(new Game(puzzle, docs));
         });
     }
@@ -277,7 +284,7 @@
     <Progress value={counts.filled} total={counts.total} label={m["progress.label"]} />
 
     {#if play}
-      <Board {play} {m} />
+      <Board {play} {m} {sweepFrom} />
       <!-- The colour popup lies over the keys, so nothing below them moves. -->
       <div class="keypad">
         <div class="key-row" inert={play.colorOpen}><DigitKeys {play} {m} /></div>
@@ -295,8 +302,8 @@
       </section>
     {:else}
       <!-- The board's place while the worker makes the puzzle (design.md, "Generating a puzzle"). -->
-      <div class="making" role="status">
-        <span class="scan" aria-hidden="true"></span>
+      <div bind:this={making} class="making" role="status">
+        <Scan />
         <span class="making-text">
           <span class="making-title">{m["play.generating"]}</span>
           <span class="making-count">{attempts ? fill(m["play.attempts"], { attempts }) : ""}</span>
@@ -343,11 +350,11 @@
     justify-content: space-between;
   }
 
-  /* The empty board's lines, faint: thin cell lines, then the 2×3 boxes. */
   .keypad {
     position: relative;
   }
 
+  /* The empty board's lines, faint: thin cell lines, then the 2×3 boxes. */
   .making {
     position: relative;
     display: flex;
@@ -368,48 +375,6 @@
       calc(100% / 6) 100%,
       100% calc(100% / 6);
     border: 1.5px solid var(--line-soft);
-  }
-
-  /* A cyan line with a fading trail sweeps down the board, as if scanning it. */
-  .scan {
-    position: absolute;
-    inset: 0;
-    animation: scan 2.2s cubic-bezier(0.45, 0, 0.55, 1) infinite;
-    pointer-events: none;
-  }
-
-  .scan::before {
-    position: absolute;
-    inset: auto 0 100%;
-    height: 22%;
-    background: linear-gradient(to bottom, transparent, rgba(56, 225, 255, 0.1));
-    content: "";
-  }
-
-  .scan::after {
-    position: absolute;
-    inset: -1px 0 auto;
-    height: 2px;
-    background: var(--cyan);
-    box-shadow: 0 0 14px 2px rgba(56, 225, 255, 0.55);
-    content: "";
-  }
-
-  @keyframes scan {
-    0% {
-      opacity: 0;
-      transform: translateY(0);
-    }
-
-    10%,
-    85% {
-      opacity: 1;
-    }
-
-    100% {
-      opacity: 0;
-      transform: translateY(100%);
-    }
   }
 
   /* The text sits on its own plate, above the lines and the scan. */

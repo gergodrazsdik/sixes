@@ -17,6 +17,9 @@
   Effects (design.md, "Effects"): a canvas over the board plays what each placed digit finished,
   rows and columns first, then the box, then the whole grid, and the firework for a 3 in an empty
   corner. A player's digit grows in as it's placed, as in the proof of concept.
+
+  As it appears, the board finishes the generating board's scan, or sweeps once if there was none
+  (proposed with T-0030).
 -->
 <script lang="ts">
   import { colorAt, hasNote, isClue, noteDigits, sees, valueAt } from "../../game/position";
@@ -24,14 +27,23 @@
   import { fill, type Catalogue } from "../../i18n/messages";
   import { colorName } from "./colors";
   import { createEffects, type Effects } from "./effects";
+  import Scan from "./Scan.svelte";
   import { prefs } from "../prefs.svelte";
 
   interface Props {
     play: Play;
     m: Catalogue;
+    /**
+     * Milliseconds into the scan's sweep to start the board's one sweep from: where the generating
+     * board's was when the puzzle came, or 0 for a whole sweep.
+     */
+    sweepFrom?: number;
   }
 
-  const { play, m }: Props = $props();
+  const { play, m, sweepFrom = 0 }: Props = $props();
+
+  /** The board sweeps once as it appears; not with motion reduced or off. */
+  let sweeping = $state(!prefs.still);
 
   const SIX = [0, 1, 2, 3, 4, 5];
   /** How long a finger rests on a cell before the board starts selecting. */
@@ -320,6 +332,15 @@
       </div>
     {/each}
   </div>
+  {#if sweeping}
+    <Scan
+      once
+      from={sweepFrom}
+      onend={() => {
+        sweeping = false;
+      }}
+    />
+  {/if}
   <canvas bind:this={fxCanvas} class="fx" aria-hidden="true"></canvas>
 </div>
 
