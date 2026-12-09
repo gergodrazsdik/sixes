@@ -10,7 +10,6 @@ Next free IDs: T-0029, F-0011, Q-0011, MT-0003.
 
 <!-- the next 3–5 items, in order; agents pick work from here -->
 
-1. T-0017 Hints and Check: the hint panel, the penalty, wrong-digit marking (Q-0003)
 1. T-0018 The effects canvas
 
 ## Maintainer steps
@@ -62,7 +61,7 @@ Done when nothing the proof of concept does is missing.
 - [x] T-0014 Board and keys: select, digits, notes, erase, undo, digit spotlight, keyboard play (arrows, 1–6, N, Z, H, C, Del, Esc), spoken cell labels. Done 2026-12-09, [#24](https://github.com/gergodrazsdik/sixes/pull/24); H and C come with T-0017 and T-0016
 - [x] T-0015 Several cells: mouse drag, Ctrl-click and Shift-arrows on desktop; long-press then drag on touch (new: the proof of concept has no touch multi-select); the selection bar; a digit notes itself in each cell. Done 2026-12-09, [#26](https://github.com/gergodrazsdik/sixes/pull/26)
 - [x] T-0016 Cell colours and the colour popup. Done 2026-12-09, [#27](https://github.com/gergodrazsdik/sixes/pull/27)
-- [ ] T-0017 Hints and Check: hint steps from the engine, the hint panel, the 1-minute penalty, wrong-digit marking (Q-0003)
+- [x] T-0017 Hints and Check: hint steps from the engine, the hint panel, the 1-minute penalty, wrong-digit marking (Q-0003). Done 2026-12-09, [#30](https://github.com/gergodrazsdik/sixes/pull/30)
 - [ ] T-0018 The effects canvas, ported from `makeFx`: region outlines in sequence, the digit key outline, the corner firework as docs/design.md specifies it (agreed 2026-12-09: trail, smoke, depth); reduced motion and the setting
 - [x] T-0019 `src/i18n/`: the English catalogue, hint sentence templates, and the test that every key exists in every catalogue. Done 2026-12-09, [#29](https://github.com/gergodrazsdik/sixes/pull/29)
 
@@ -104,7 +103,7 @@ For the maintainer. An agent that reaches one asks before building on a guess.
 
 - [x] Q-0001 Does `infra/app` own the Static Web App, with a narrow `listSecrets` role for the plan identity, or does the bootstrap own it and `infra/app` hold only what's left (F-0001)? Answered 2026-12-08 in ADR 0001: `infra/app`, through azapi, so no identity needs `listSecrets`
 - [x] Q-0002 How does the deploy job authenticate: the deployment token as a GitHub secret written by OpenTofu, or fetched at deploy time by the apply identity? Pull request previews need it in pull request runs, where Dependabot gets no secrets. Answered 2026-12-08 in ADR 0001: fetched at deploy time by a deploy identity (`prod` only); previews from a trusted `workflow_run` workflow
-- [ ] Q-0003 How is a wrong digit marked after Check? The brief asks for more than colour (struck through)
+- [ ] Q-0003 How is a wrong digit marked after Check? The brief asks for more than colour (struck through). Proposed in [#30](https://github.com/gergodrazsdik/sixes/pull/30): struck through in red after Check; a repeated digit red at once
 - [ ] Q-0004 The states the design doesn't draw (docs/design.md, "Not drawn yet"): propose each with a screenshot. Agreed 2026-12-09 and in design.md: the focus ring, and hover, pressed and disabled for buttons ([#21](https://github.com/gergodrazsdik/sixes/pull/21)), and generating a puzzle, with a neon animation ([#25](https://github.com/gergodrazsdik/sixes/pull/25)). Proposed: the long-press cue ([#26](https://github.com/gergodrazsdik/sixes/pull/26)). Still open: the rest of design.md's "Not drawn yet"
 - [ ] Q-0005 The brief stores a day streak in `sixes.scores`, and no screen shows it. Show it on Home or Best times, or drop it?
 - [ ] Q-0006 Paused and Solved show "wrong digits", which the brief's `sixes.game` document doesn't list. Count them (found by Check), or drop the line?

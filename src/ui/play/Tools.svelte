@@ -1,8 +1,8 @@
 <!-- SPDX-License-Identifier: GPL-3.0-or-later -->
 <!--
   The tools (docs/design.md, "Keys and tools"): Undo, Erase, Notes, Color, Check, Hint. Outlined;
-  Hint is the one solid amber button; Notes and Color show when they're on. Check and Hint are
-  T-0017: disabled until then.
+  Hint is the one solid amber button; Notes and Color show when they're on. Hint asks the engine
+  worker, which the screen owns, so it comes in as `onhint`.
 -->
 <script lang="ts">
   import type { Play } from "../../game/play.svelte";
@@ -12,9 +12,10 @@
   interface Props {
     play: Play;
     m: Catalogue;
+    onhint: () => void;
   }
 
-  const { play, m }: Props = $props();
+  const { play, m, onhint }: Props = $props();
 </script>
 
 <div class="tools" role="group" aria-label={m["tools.label"]}>
@@ -59,10 +60,16 @@
   >
     <Icon name="color" size={20} />{m["tool.color"]}
   </button>
-  <button class="tool" type="button" disabled>
+  <button
+    class="tool"
+    type="button"
+    onclick={() => {
+      play.check();
+    }}
+  >
     <Icon name="check" size={20} />{m["tool.check"]}
   </button>
-  <button class="tool hint" type="button" disabled>
+  <button class="tool hint" type="button" disabled={play.solved} onclick={onhint}>
     <Icon name="hint" size={20} />{m["tool.hint"]}
   </button>
 </div>

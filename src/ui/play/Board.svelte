@@ -8,6 +8,11 @@
   Cmd-click), or Shift with the arrows (PlayScreen). On touch a tap selects one cell and a swipe
   scrolls the page; a long press (400 ms, with a cue filling the cell) starts selecting, and the
   drag that follows adds the cells it crosses.
+
+  Hint and Check (design.md, "The board"): a hint's cells in amber, the cells it reads outlined and
+  the cells it changes filled, with the candidates it's about as amber blocks and the ones it removes
+  struck through (where the player has noted them). Wrong digits after Check are struck through;
+  a digit that repeats one its row, column or box already has is red at once (proposed, Q-0003).
 -->
 <script lang="ts">
   import { colorAt, hasNote, isClue, noteDigits, sees, valueAt } from "../../game/position";
@@ -39,6 +44,45 @@
   /** The cell that takes the tab stop: the selected one, else the first. */
   const tabCell = $derived(play.selected ?? 0);
 
+  /** What the current hint shows on each cell. */
+  interface HintLook {
+    /** A cell the steps read: outlined. */
+    readonly read: readonly boolean[];
+    /** A cell the steps change (the digit's cell, or one candidates go from): filled. */
+    readonly changed: readonly boolean[];
+    /** The candidates a step is about (amber blocks), as a mask: bit d-1 for digit d. */
+    readonly lit: readonly number[];
+    /** The candidates a step removes (struck through), as a mask. */
+    readonly struck: readonly number[];
+  }
+
+  const hintLook = $derived.by((): HintLook | null => {
+    const marks = play.marks;
+    if (marks?.kind !== "hint") return null;
+    const read = Array.from({ length: 36 }, () => false);
+    const changed = read.slice();
+    const lit = Array.from({ length: 36 }, () => 0);
+    const struck = lit.slice();
+    for (const step of marks.steps) {
+      if ("place" in step) {
+        changed[step.place[0]] = true;
+        continue;
+      }
+      for (const cell of step.cells) {
+        read[cell] = true;
+        for (const digit of step.digits) lit[cell] = (lit[cell] ?? 0) | (1 << (digit - 1));
+      }
+      for (const [cell, digit] of step.elims) {
+        changed[cell] = true;
+        struck[cell] = (struck[cell] ?? 0) | (1 << (digit - 1));
+      }
+    }
+    return { read: read.map((r, cell) => r && !changed[cell]), changed, lit, struck };
+  });
+  const has = (mask: number | undefined, digit: number): boolean => ((mask ?? 0) & (1 << (digit - 1))) !== 0;
+  const wrong = $derived(play.marks?.kind === "check" ? play.marks.wrong : []);
+  const clashes = $derived(play.clashes);
+
   function label(cell: number): string {
     const p = play.position;
     const digit = valueAt(p, cell);
@@ -49,11 +93,12 @@
         ? fill(m["cell.notes"], { digits: notes.join(" ") })
         : m["cell.empty"];
     const color = colorName(colorAt(p, cell));
-    return fill(m["board.cell"], {
-      row: Math.floor(cell / 6) + 1,
-      col: (cell % 6) + 1,
-      content: color ? fill(m["cell.colored"], { content, color: m[`color.${color}`] }) : content,
-    });
+    const marked = [
+      color ? m[`color.${color}`] : null,
+      wrong.includes(cell) ? m["cell.wrong"] : clashes[cell] ? m["cell.clash"] : null,
+      hintLook?.changed[cell] || hintLook?.read[cell] ? m["cell.hint"] : null,
+    ].reduce<string>((text, mark) => (mark ? fill(m["cell.marked"], { content: text, mark }) : text), content);
+    return fill(m["board.cell"], { row: Math.floor(cell / 6) + 1, col: (cell % 6) + 1, content: marked });
   }
 
   function cellAt(x: number, y: number): number | null {
@@ -184,6 +229,10 @@
           class:chosen={chosen && play.several}
           class:pressing={pressing === cell}
           class:tinted={color !== null}
+          class:hint-read={hintLook?.read[cell]}
+          class:hint-changed={hintLook?.changed[cell]}
+          class:wrong={wrong.includes(cell)}
+          class:clash={clashes[cell] && !wrong.includes(cell)}
           style:--tint={color ? `var(--paint-${color}-tint)` : null}
           class:box-right={col === 2}
           class:box-bottom={row === 1 || row === 3}
@@ -206,7 +255,13 @@
               {#each SIX as i (i)}
                 {@const d = i + 1}
                 {@const noted = hasNote(play.position, cell, d)}
-                <span class="note" class:lit={noted && play.spotlight === d}>{noted ? d : ""}</span>
+                <span
+                  class="note"
+                  class:lit={noted && (play.spotlight === d || has(hintLook?.lit[cell], d))}
+                  class:struck={noted && has(hintLook?.struck[cell], d)}
+                >
+                  {noted ? d : ""}
+                </span>
               {/each}
             </span>
           {/if}
@@ -307,6 +362,38 @@
 
   .tinted .note {
     color: var(--on-tint-note);
+  }
+
+  /* A hint: the cells it reads, then the cells it changes (design.md, "The board"). */
+  .hint-read {
+    background: rgba(255, 178, 62, 0.1);
+    box-shadow: inset 0 0 0 2px var(--amber);
+  }
+
+  .hint-changed {
+    background: rgba(255, 178, 62, 0.3);
+    box-shadow: inset 0 0 0 2px var(--amber);
+  }
+
+  .hint-changed .note {
+    color: var(--on-tint-note);
+  }
+
+  .note.struck {
+    color: var(--text);
+    font-weight: 700;
+    text-decoration: line-through 2px;
+  }
+
+  /* Proposed (Q-0003): a wrong digit after Check is struck through in red; a repeated one is red. */
+  .wrong .digit,
+  .clash .digit {
+    color: var(--paint-red);
+    text-shadow: 0 0 10px rgba(255, 90, 90, 0.6);
+  }
+
+  .wrong .digit {
+    text-decoration: line-through 3px;
   }
 
   /* The focus ring, inside the cell: outside it would cover the neighbours. */

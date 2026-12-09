@@ -8,22 +8,25 @@
 <script lang="ts">
   import { onMount } from "svelte";
   import { LEVELS, isSeed, type Level } from "../../engine";
-  import { Play } from "../../game/play.svelte";
+  import { HINT_PENALTY_S, Play } from "../../game/play.svelte";
   import { progress } from "../../game/position";
-  import { fill } from "../../i18n/messages";
+  import { catalogues, fill } from "../../i18n/messages";
   import { createEngineClient } from "../../worker/client";
   import Clock from "../components/Clock.svelte";
   import IconButton from "../components/IconButton.svelte";
   import LevelSign from "../components/LevelSign.svelte";
   import Progress from "../components/Progress.svelte";
-  import { useCatalogue } from "../locale";
+  import { useLanguage } from "../locale";
   import Board from "./Board.svelte";
   import ColorPopup from "./ColorPopup.svelte";
+  import MarksPanel from "./MarksPanel.svelte";
   import DigitKeys from "./DigitKeys.svelte";
   import SelectionBar from "./SelectionBar.svelte";
   import Tools from "./Tools.svelte";
 
-  const m = useCatalogue();
+  const language = useLanguage();
+  const m = catalogues[language];
+  const engine = createEngineClient();
 
   const params = new URLSearchParams(location.search);
   const isLevel = (value: string | null): value is Level => value !== null && Object.hasOwn(LEVELS, value);
@@ -41,12 +44,15 @@
   onMount(() => {
     let timer: ReturnType<typeof setInterval> | undefined;
     // A simple clock for now: the game's clock, with pause and saving, is T-0020.
-    void createEngineClient()
+    void engine
       .generate(level, seed, (n) => (attempts = n))
       .then((puzzle) => {
         play = new Play(puzzle);
         const start = performance.now();
-        timer = setInterval(() => (elapsed = Math.floor((performance.now() - start) / 1000)), 1000);
+        // The clock stops once the puzzle is solved.
+        timer = setInterval(() => {
+          if (!play?.solved) elapsed = Math.floor((performance.now() - start) / 1000);
+        }, 1000);
       });
     return () => {
       clearInterval(timer);
@@ -60,7 +66,17 @@
     ArrowRight: [0, 1],
   };
 
-  /** The proof of concept's keys: 1–6, Delete/Backspace/0, arrows (Shift adds cells), N, Z or U, Ctrl+Z, Esc. */
+  /** The time on the clock: what the puzzle has taken, plus a minute per hint. */
+  const shown = $derived(elapsed + (play?.hints ?? 0) * HINT_PENALTY_S);
+
+  function hint(): void {
+    void play?.hint((grid) => engine.hint(grid));
+  }
+
+  /**
+   * The proof of concept's keys, and design.md's: 1–6, Delete/Backspace/0, arrows (Shift adds
+   * cells), N, Z or U, Ctrl+Z, H for Hint, C for Check, Esc.
+   */
   function onkeydown(event: KeyboardEvent): void {
     if (!play || event.altKey || event.metaKey) return;
     const key = event.key;
@@ -74,6 +90,8 @@
       play.move(rows, cols, event.shiftKey);
     } else if (key === "n" || key === "N") play.toggleNotes();
     else if (key === "z" || key === "Z" || key === "u" || key === "U") play.undo();
+    else if (key === "h" || key === "H") hint();
+    else if (key === "c" || key === "C") play.check();
     else if (key === "Escape") play.escape();
     else return;
     event.preventDefault();
@@ -93,7 +111,7 @@
   <div class="bar">
     <IconButton icon="back" label={m["nav.home"]} href="/" />
     <LevelSign label={m[`level.${level}`]} />
-    <Clock seconds={elapsed} label={m["clock.label"]} />
+    <Clock seconds={shown} label={m["clock.label"]} />
     <IconButton icon="pause" label={m["nav.pause"]} stroke={2.6} disabled />
   </div>
   <Progress value={counts.filled} total={counts.total} label={m["progress.label"]} />
@@ -105,7 +123,7 @@
       <div class="key-row" inert={play.colorOpen}><DigitKeys {play} {m} /></div>
       {#if play.colorOpen}<ColorPopup {play} {m} />{/if}
     </div>
-    <Tools {play} {m} />
+    <Tools {play} {m} onhint={hint} />
   {:else}
     <!-- The board's place while the worker makes the puzzle (design.md, "Generating a puzzle"). -->
     <div class="making" role="status">
@@ -117,7 +135,9 @@
     </div>
   {/if}
 
-  {#if play?.several}
+  {#if play && (play.marks || play.solved)}
+    <MarksPanel {play} {m} {language} seconds={shown} />
+  {:else if play?.several}
     <SelectionBar {play} {m} />
   {:else if play?.colorOpen && play.selected === null}
     <p class="footer">{m["colors.selectFirst"]}</p>

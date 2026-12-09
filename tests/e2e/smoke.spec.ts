@@ -222,3 +222,44 @@ test.describe("several cells", () => {
     });
   });
 });
+
+test.describe("Check and Hint", () => {
+  // Easy, seed 0. The solution's row 1 is 6 4 2 3 1 5.
+  test("Check strikes a wrong digit; Hint first points at it, then explains a step and costs a minute", async ({
+    page,
+  }) => {
+    await page.goto("/play?level=easy&seed=0");
+    await expect(page.getByRole("grid")).toBeVisible();
+    const panel = page.locator("section[role=status]");
+
+    await page.getByRole("gridcell", { name: "Row 1, column 2, empty" }).click();
+    await page.keyboard.press("2");
+    await page.getByRole("button", { name: "Check" }).click();
+    await expect(page.getByRole("gridcell", { name: "Row 1, column 2, your 2, wrong" })).toBeVisible();
+    await expect(panel).toContainText("1 digit is wrong.");
+
+    // Hint with a mistake on the board: the mistake, for free.
+    await page.getByRole("gridcell", { name: "Row 2, column 1, empty" }).click();
+    await page.keyboard.press("h");
+    await expect(panel).toContainText("Erase the mistake, then ask for a hint again.");
+    await expect(page.getByRole("gridcell", { name: "Row 1, column 2, your 2, wrong" })).toHaveAttribute(
+      "aria-selected",
+      "true",
+    );
+    await expect(page.getByRole("timer")).toHaveText(/^00:0/);
+
+    // Erase it and ask again: a hint, a minute on the clock, the cell to fill selected.
+    await page.keyboard.press("Delete");
+    await page.getByRole("button", { name: "Hint" }).click();
+    await expect(panel).toContainText(/^Hint · /);
+    await expect(panel).toContainText("+01:00");
+    await expect(page.getByRole("timer")).toHaveText(/^01:0/);
+    await expect(page.locator("[role=gridcell][aria-selected=true]")).toHaveAccessibleName(/in the hint$/);
+
+    // The next move clears the hint.
+    await page.keyboard.press("Escape");
+    await page.getByRole("gridcell", { name: "Row 1, column 3, empty" }).click();
+    await page.keyboard.press("2");
+    await expect(panel).toHaveCount(0);
+  });
+});

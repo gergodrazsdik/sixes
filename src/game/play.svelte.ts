@@ -1,13 +1,25 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // The game being played, as reactive state: the position, the selection (one cell or several), the
-// digit spotlight, notes mode, the colour popup and undo. The rules are in position.ts; this keeps track of them for the screen.
+// digit spotlight, notes mode, the colour popup, undo, and the marks Hint and Check leave. The rules are in position.ts; this keeps track of them for the screen.
 // The clock, scoring and saving join with T-0020.
 
-import type { Puzzle } from "../engine";
-import { enterDigit, erase, paint, startPosition, valueAt, type Position } from "./position";
+import type { Grid, Puzzle, Step } from "../engine";
+import { enterDigit, erase, isClue, paint, sees, startPosition, valueAt, type Position } from "./position";
 
 /** Undo steps kept, as in the proof of concept. */
 export const HISTORY_LIMIT = 150;
+
+/** What a hint costs on the clock (docs/BRIEF.md, "Score rule"). */
+export const HINT_PENALTY_S = 60;
+
+/**
+ * What Hint or Check left on the board, until the next move. A hint is the engine's steps up to
+ * the next digit, for the position it was asked for. Check marks the wrong digits; Hint does the
+ * same, free, instead of giving a hint while there are any.
+ */
+export type Marks =
+  | { readonly kind: "hint"; readonly steps: readonly Step[]; readonly position: Position }
+  | { readonly kind: "check"; readonly wrong: readonly number[]; readonly left: number; readonly fromHint: boolean };
 
 export class Play {
   readonly puzzle: Puzzle;
@@ -24,6 +36,10 @@ export class Play {
   /** The colour popup is open over the digit keys. */
   colorOpen = $state(false);
   canUndo = $state(false);
+  /** Hint's or Check's marks, cleared by the next move. */
+  marks = $state.raw<Marks | null>(null);
+  /** Hints given; each adds HINT_PENALTY_S to the time. */
+  hints = $state(0);
   #history: Position[] = [];
 
   constructor(puzzle: Puzzle) {
@@ -44,6 +60,67 @@ export class Play {
     if (this.selected === null) return this.spotDigit;
     if (this.several) return null;
     return valueAt(this.position, this.selected) || null;
+  }
+
+  /** Every digit is in place. */
+  get solved(): boolean {
+    return this.position.values.every((v, i) => v === this.puzzle.solution[i]);
+  }
+
+  /** Per cell: the player's digit there repeats one its row, column or box already has. */
+  get clashes(): readonly boolean[] {
+    const p = this.position;
+    return Array.from({ length: 36 }, (_, a) => {
+      const v = valueAt(p, a);
+      if (!v || isClue(p, a)) return false;
+      for (let b = 0; b < 36; b++) if (valueAt(p, b) === v && sees(a, b)) return true;
+      return false;
+    });
+  }
+
+  /** How many cells are still empty. */
+  get left(): number {
+    return this.position.values.filter((v) => v === 0).length;
+  }
+
+  /** The player's digits that differ from the solution. */
+  #wrong(): number[] {
+    const out: number[] = [];
+    this.position.values.forEach((v, cell) => {
+      if (v && v !== this.puzzle.solution[cell]) out.push(cell);
+    });
+    return out;
+  }
+
+  /** Check: mark the wrong digits, or say that all are right so far. */
+  check(): void {
+    this.marks = { kind: "check", wrong: this.#wrong(), left: this.left, fromHint: false };
+  }
+
+  /**
+   * Hint. With wrong digits on the board, mark them and select the first, and charge nothing.
+   * Otherwise ask the engine (`ask`, the worker) for the steps up to the next digit, show them,
+   * select the cell they fill, and count the hint. Asking again for the same position does nothing.
+   */
+  async hint(ask: (grid: Grid) => Promise<Step[] | null>): Promise<void> {
+    if (this.solved) return;
+    const shown = this.marks;
+    if (shown?.kind === "hint" && shown.position === this.position) return;
+    const wrong = this.#wrong();
+    const first = wrong[0];
+    if (first !== undefined) {
+      this.marks = { kind: "check", wrong, left: this.left, fromHint: true };
+      this.select(first);
+      return;
+    }
+    const position = this.position;
+    const steps = await ask(position.values);
+    // Nothing to give, or the board changed while the worker thought: that hint is stale.
+    if (!steps?.length || this.position !== position) return;
+    this.hints += 1;
+    this.marks = { kind: "hint", steps, position };
+    const last = steps.at(-1);
+    if (last && "place" in last) this.select(last.place[0]);
   }
 
   isChosen(cell: number): boolean {
@@ -113,12 +190,13 @@ export class Play {
       this.spotDigit = this.spotDigit === digit ? null : digit;
       return;
     }
-    this.#apply(enterDigit(this.position, this.chosen, digit, this.notesMode));
+    // A solved board is finished: digits and Erase do nothing, as in the proof of concept.
+    if (!this.solved) this.#apply(enterDigit(this.position, this.chosen, digit, this.notesMode));
   }
 
   /** Clear the selected cells' digits and notes. */
   erase(): void {
-    if (this.selected !== null) this.#apply(erase(this.position, this.chosen));
+    if (this.selected !== null && !this.solved) this.#apply(erase(this.position, this.chosen));
   }
 
   toggleNotes(): void {
@@ -144,11 +222,13 @@ export class Play {
     const previous = this.#history.pop();
     if (!previous) return;
     this.position = previous;
+    this.marks = null;
     this.canUndo = this.#history.length > 0;
   }
 
   #apply(next: Position): void {
     if (next === this.position) return;
+    this.marks = null;
     this.#history.push(this.position);
     if (this.#history.length > HISTORY_LIMIT) this.#history.shift();
     this.position = next;
