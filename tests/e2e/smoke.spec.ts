@@ -165,6 +165,29 @@ test.describe("several cells", () => {
     await expect(selected(page)).toHaveCount(1);
   });
 
+  test("are painted from the colour popup, and the colour is spoken", async ({ page }) => {
+    await page.goto("/play?level=easy&seed=0");
+    await expect(page.getByRole("grid")).toBeVisible();
+    const color = page.getByRole("button", { name: "Color", exact: true });
+
+    await cell(page, 1, 2).click();
+    await cell(page, 1, 1, "clue 6").click({ modifiers: ["Control"] });
+    await color.click();
+    await expect(color).toHaveAttribute("aria-pressed", "true");
+    await page.getByRole("group", { name: "Cell color" }).getByRole("button", { name: "green", exact: true }).click();
+    await expect(cell(page, 1, 2, "empty, green")).toBeVisible();
+    await expect(cell(page, 1, 1, "clue 6, green")).toBeVisible();
+    await expect(page.getByText("Pick a color, or close it and tap a digit to note it in each.")).toBeVisible();
+
+    // The digit keys are under the popup; Esc closes it, and undo takes the colour back.
+    await expect(page.locator(".key-row")).toHaveAttribute("inert");
+    await page.keyboard.press("Escape");
+    await expect(color).toHaveAttribute("aria-pressed", "false");
+    await expect(page.locator(".key-row")).not.toHaveAttribute("inert");
+    await page.getByRole("button", { name: "Undo" }).click();
+    await expect(cell(page, 1, 2)).toBeVisible();
+  });
+
   test.describe("on touch", () => {
     test.use({ hasTouch: true });
 
