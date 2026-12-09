@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // The browser smoke test, against the production build served with the Static Web App's headers.
-// For now it covers the placeholder page; the game's flow joins it with milestones 3 and 4.
+// The placeholder page, the play screen, and saving; Home, New game and the other screens join with
+// milestone 4.
 import { expect, test, type Locator, type Page } from "@playwright/test";
 
 test("the placeholder loads from its own origin only, in Chakra Petch, without CSP violations", async ({
@@ -319,5 +320,76 @@ test.describe("effects", () => {
       await page.waitForTimeout(400);
       expect(await lit(page)).toBe(0);
     });
+  });
+});
+
+test.describe("saving", () => {
+  // Easy, seed 0: the clues and the solution.
+  const PUZZLE = "600005005040306500050003001036063250";
+  const SOLUTION = "642315135642316524254163521436463251";
+  const errors = (page: Page): string[] => {
+    const seen: string[] = [];
+    page.on("console", (message) => {
+      if (message.type() === "error") seen.push(message.text());
+    });
+    page.on("pageerror", (error) => seen.push(error.message));
+    return seen;
+  };
+
+  test("a game resumes after a reload, and a solve records the score and forgets the game", async ({ page }) => {
+    const seen = errors(page);
+    await page.goto("/play?level=easy&seed=0");
+    await page.getByRole("gridcell", { name: "Row 1, column 2, empty" }).click();
+    await page.keyboard.press("4");
+    await expect(page.getByRole("timer")).toHaveText("00:02");
+
+    await page.reload();
+    await expect(page.getByRole("gridcell", { name: "Row 1, column 2, your 4" })).toBeVisible();
+    await expect(page.getByRole("button", { name: "Undo" })).toBeEnabled();
+    await expect(page.getByRole("timer")).toHaveText(/^00:0[2-9]$/);
+
+    // Without a puzzle in the address, the saved game is the one played.
+    await page.goto("/play");
+    await expect(page.getByRole("gridcell", { name: "Row 1, column 2, your 4" })).toBeVisible();
+
+    const cells = page.getByRole("gridcell");
+    for (let cell = 2; cell < 36; cell++) {
+      if (PUZZLE[cell] !== "0") continue;
+      await cells.nth(cell).click();
+      await page.keyboard.press(SOLUTION[cell] ?? "0");
+    }
+    await expect(page.locator("section[role=status]")).toContainText("Solved in");
+    const stored = await page.evaluate(() => ({
+      game: localStorage.getItem("sixes.game"),
+      scores: localStorage.getItem("sixes.scores"),
+    }));
+    expect(stored.game).toBeNull();
+    const scores = JSON.parse(stored.scores ?? "{}") as { schema: number; levels: Record<string, { solved: number }> };
+    expect(scores.schema).toBe(1);
+    expect(scores.levels.easy?.solved).toBe(1);
+
+    // The score is there after a reload; the next visit starts a new game.
+    await page.reload();
+    await expect(page.getByRole("gridcell", { name: "Row 1, column 2, empty" })).toBeVisible();
+    expect(await page.evaluate(() => localStorage.getItem("sixes.scores"))).toBe(stored.scores);
+    expect(seen).toEqual([]);
+  });
+
+  test("the game is playable when storage throws", async ({ page }) => {
+    const seen = errors(page);
+    await page.addInitScript(() => {
+      const refuse = (): never => {
+        throw new DOMException("refused", "SecurityError");
+      };
+      Storage.prototype.getItem = refuse;
+      Storage.prototype.setItem = refuse;
+      Storage.prototype.removeItem = refuse;
+    });
+    await page.goto("/play?level=easy&seed=0");
+    await page.getByRole("gridcell", { name: "Row 1, column 2, empty" }).click();
+    await page.keyboard.press("4");
+    await expect(page.getByRole("gridcell", { name: "Row 1, column 2, your 4" })).toBeVisible();
+    await expect(page.getByRole("timer")).toHaveText("00:01");
+    expect(seen).toEqual([]);
   });
 });

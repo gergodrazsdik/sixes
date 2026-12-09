@@ -56,6 +56,16 @@ export default defineConfig(
     },
   },
   {
+    // docs/BRIEF.md, "Frontend": storage depends on nothing.
+    files: ["src/storage/**/*.ts"],
+    rules: {
+      "no-restricted-imports": [
+        "error",
+        { patterns: [{ regex: "^(?!\\./)", message: "Storage imports only from src/storage itself." }] },
+      ],
+    },
+  },
+  {
     // AGENTS.md: no `any`, no non-null assertions.
     rules: {
       "@typescript-eslint/no-explicit-any": "error",

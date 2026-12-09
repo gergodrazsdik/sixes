@@ -7,7 +7,8 @@
   a screen reader reads what appears.
 -->
 <script lang="ts">
-  import { HINT_PENALTY_S, type Play } from "../../game/play.svelte";
+  import type { Play } from "../../game/play.svelte";
+  import { HINT_PENALTY_S } from "../../game/scoring";
   import { describeStep, techName } from "../../i18n/hints";
   import { fill, type Catalogue, type Language } from "../../i18n/messages";
   import { formatClock } from "../time";
