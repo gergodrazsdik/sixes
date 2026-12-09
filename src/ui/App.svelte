@@ -213,13 +213,6 @@
     border-color: var(--cyan);
   }
 
-  /* Proposed focus ring (design.md, "Not drawn yet"; tracker Q-0004): --text, offset from the
-    control, so it differs from the cyan borders and the magenta selection. */
-  .secondary:focus-visible {
-    outline: 2px solid var(--text);
-    outline-offset: 3px;
-  }
-
   .footer {
     margin: auto 0 0;
     padding-top: 16px;

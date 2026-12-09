@@ -18,6 +18,8 @@
   --dim: #6c8898;
   --line: rgba(56, 225, 255, 0.5);
   --line-soft: rgba(56, 225, 255, 0.2);
+  /* The fill of a control that is on, or of several selected cells (docs/design.md). */
+  --cyan-fill: rgba(56, 225, 255, 0.16);
 
   /* Type and shape (docs/design.md, "Type" and "Shape") */
   --font: "Chakra Petch", "Trebuchet MS", sans-serif;

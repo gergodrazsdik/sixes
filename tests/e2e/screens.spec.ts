@@ -15,7 +15,10 @@ const viewports = [
   { name: "desktop", width: 1280, height: 800 },
 ] as const;
 
-const pages = [{ name: "home", path: "/" }] as const;
+const pages = [
+  { name: "home", path: "/" },
+  { name: "components", path: "/components" },
+] as const;
 
 for (const page of pages) {
   for (const viewport of viewports) {
@@ -38,6 +41,41 @@ test("home with keyboard focus", async ({ browser }) => {
   await tab.evaluate(() => document.fonts.ready);
   await tab.keyboard.press("Tab");
   await tab.screenshot({ path: `${out}/app-home-phone-focus.png`, fullPage: true });
+  await context.close();
+});
+
+// The component sheet in Hungarian, where labels run longest (02-home-hu wraps one).
+test("components in Hungarian at phone", async ({ browser }) => {
+  const context = await browser.newContext({ viewport: viewports[0], deviceScaleFactor: 2, locale: "hu-HU" });
+  const tab = await context.newPage();
+  await tab.goto("/components");
+  await tab.evaluate(() => document.fonts.ready);
+  await tab.screenshot({ path: `${out}/app-components-phone-hu.png`, fullPage: true });
+  await context.close();
+});
+
+// The states the design doesn't draw (Q-0004), on the first secondary button: hover, pressed, focus.
+test("components: hover, pressed and focus", async ({ browser }) => {
+  const context = await browser.newContext({ viewport: viewports[0], deviceScaleFactor: 2 });
+  const tab = await context.newPage();
+  await tab.goto("/components");
+  await tab.evaluate(() => document.fonts.ready);
+  const button = tab.locator("main button:not([disabled])").filter({ hasText: /\w/ }).nth(1);
+  const shoot = (state: string) =>
+    tab.screenshot({ path: `${out}/app-components-${state}.png`, clip: { x: 0, y: 470, width: 390, height: 260 } });
+  await button.hover();
+  await shoot("hover");
+  await tab.mouse.down();
+  await shoot("pressed");
+  await tab.mouse.up();
+  await tab.mouse.move(0, 0);
+  // Keyboard focus, as a player would reach it: the ring shows for :focus-visible only.
+  await tab.reload();
+  await tab.evaluate(() => document.fonts.ready);
+  for (let i = 0; i < 20 && !(await button.evaluate((el) => el === document.activeElement)); i++) {
+    await tab.keyboard.press("Tab");
+  }
+  await shoot("focus");
   await context.close();
 });
 
