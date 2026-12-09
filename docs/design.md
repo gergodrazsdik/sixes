@@ -56,6 +56,15 @@ Measured contrast: `--text` on `--panel` 15:1 or better, `--muted` on `--ground`
 - **Segmented control:** 44 px high, 1 px `--line` border; the chosen segment is solid cyan with `--ground` text.
 - **Switch:** a 60×30 track with a 1.5 px cyan border and a square cyan knob. It needs a visible off state: design it with the pull request.
 
+**Control states** (agreed 2026-12-09, from the proposals in #21; tracker Q-0004):
+
+| State | How it looks |
+| --- | --- |
+| Keyboard focus | A 2 px `--text` outline, 3 px outside the control, on every control. It shows for keyboard focus only (`:focus-visible`), and differs from the cyan lines and the magenta selection |
+| Hover | Secondary and icon buttons: the line goes from `--line` to full `--cyan` |
+| Pressed | Secondary and icon buttons: the `rgba(56, 225, 255, 0.16)` fill of a control that's on (`--cyan-fill`). The primary button drops its glow |
+| Disabled | A `--line-soft` line, `--dim` text and icon, no fill and no glow, like a digit key whose six are placed. Disabled Undo is this |
+
 ## The board
 
 A 6×6 grid on `--panel` with a 1.5 px cyan border and the cyan glow. Thin lines between cells are 1 px `rgba(56, 225, 255, 0.2)`; the lines between the six 2×3 boxes are 1.5 px cyan (2 px on desktop). Cells are 57 px high on a phone.
@@ -152,6 +161,5 @@ These states have no mockup. Propose each in its pull request with a screenshot 
 - Generating a puzzle: the progress state while the worker searches, which can take a moment at Hard and Master on a phone.
 - "Link copied" feedback.
 - The long-press cue before a touch drag starts selecting (about 400 ms).
-- The keyboard focus ring. It must be visible on every control and distinct from the magenta selection.
-- The switch's off state, and disabled Undo.
+- The switch's off state.
 - A share link from an older generator version, and the first-run state of Home (no game to continue) and Best times (nothing solved).

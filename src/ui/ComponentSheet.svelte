@@ -1,8 +1,8 @@
 <!-- SPDX-License-Identifier: GPL-3.0-or-later -->
 <!--
   The component sheet at /components (not linked): every base component from docs/design.md with the
-  app's real labels, as the mockups place them, plus the states the design doesn't draw (disabled
-  here; hover, pressed and focus in `just screens`). For checking the look against the mockups.
+  app's real labels, as the mockups place them, plus the control states (disabled here; hover,
+  pressed and focus in `just screens`). For checking the look against the mockups.
 -->
 <script lang="ts">
   import { catalogues, pickLanguage, type MessageKey } from "../i18n/messages";
@@ -69,7 +69,7 @@
     </Button>
   </div>
 
-  <!-- Disabled: not drawn in the design; proposed (Q-0004). -->
+  <!-- Disabled (docs/design.md, "Control states"). -->
   <Button variant="primary" disabled>{m["action.newGame"]}</Button>
   <div class="pair">
     <Button disabled>

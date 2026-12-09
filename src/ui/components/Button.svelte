@@ -2,7 +2,7 @@
 <!--
   The primary button (one per screen: 60 px, solid cyan, glow) and the secondary button (52 px,
   panel fill, cyan line), docs/design.md "Components". A link with `href`, else a button.
-  Hover, pressed and disabled aren't drawn in the design: proposed here (tracker Q-0004).
+  Hover, pressed and disabled: docs/design.md, "Control states".
 -->
 <script lang="ts">
   import type { Snippet } from "svelte";
@@ -73,7 +73,7 @@
     color: var(--cyan);
   }
 
-  /* Proposed (Q-0004): hover brings the line to full cyan; pressing fills it like a tool that's on. */
+  /* docs/design.md, "Control states": hover brings the line to full cyan; pressing fills it like a tool that's on. */
   .secondary:hover {
     border-color: var(--cyan);
   }
@@ -82,12 +82,12 @@
     background: var(--cyan-fill);
   }
 
-  /* Proposed (Q-0004): pressing the primary button drops its glow. */
+  /* Pressing the primary button drops its glow. */
   .primary:active {
     box-shadow: none;
   }
 
-  /* Proposed (Q-0004): disabled is the faint line and the dim text of a finished digit key. */
+  /* Disabled is the faint line and the dim text of a finished digit key. */
   .button:disabled {
     background: transparent;
     border: 1px solid var(--line-soft);

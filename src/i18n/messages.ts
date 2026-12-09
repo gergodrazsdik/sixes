@@ -56,7 +56,7 @@ const hu: Catalogue = {
   "nav.settings": "Beállítások",
   "action.newGame": "Új játék",
   "action.continue": "Folytatás",
-  "action.bestTimes": "Legjobb idők",
+  "action.bestTimes": "Toplista",
   "action.howToPlay": "Szabályok",
   "action.undo": "Visszavonás",
   "level.easy": "Könnyű",
