@@ -393,3 +393,38 @@ test.describe("saving", () => {
     expect(seen).toEqual([]);
   });
 });
+
+test.describe("routing and share links", () => {
+  test("links move between views without reloading, and the address is the puzzle's link", async ({ page }) => {
+    await page.goto("/play?level=easy&seed=0");
+    await expect(page).toHaveURL(/\/play\?level=easy&seed=0&g=1$/);
+    await page.getByRole("gridcell", { name: "Row 1, column 2, empty" }).click();
+    await page.keyboard.press("4");
+    await page.evaluate(() => {
+      document.body.dataset.visit = "same";
+    });
+
+    await page.getByRole("link", { name: "Home" }).click();
+    await expect(page).toHaveURL(/\/$/);
+    await expect(page.locator("body")).toHaveAttribute("data-visit", "same");
+
+    await page.goBack();
+    await expect(page.getByRole("gridcell", { name: "Row 1, column 2, your 4" })).toBeVisible();
+    await expect(page.locator("body")).toHaveAttribute("data-visit", "same");
+  });
+
+  test("a level alone gets a new puzzle, and its link", async ({ page }) => {
+    await page.goto("/play?level=medium");
+    await expect(page).toHaveURL(/\/play\?level=medium&seed=\d+&g=1$/);
+    await expect(page.getByRole("grid")).toBeVisible();
+  });
+
+  test("a link from another generator version says it can't be made, and offers a new puzzle", async ({ page }) => {
+    await page.goto("/play?level=hard&seed=5&g=999");
+    await expect(page.getByRole("heading", { name: "An older puzzle link" })).toBeVisible();
+    await expect(page.getByRole("grid")).toHaveCount(0);
+    await page.getByRole("link", { name: "New Hard puzzle" }).click();
+    await expect(page).toHaveURL(/\/play\?level=hard&seed=\d+&g=1$/);
+    await expect(page.getByRole("grid")).toBeVisible();
+  });
+});

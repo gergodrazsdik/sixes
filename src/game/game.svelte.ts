@@ -4,7 +4,7 @@
 // score and forgets the game (docs/BRIEF.md, "Data and persistence").
 
 import { untrack } from "svelte";
-import type { Level, Puzzle } from "../engine";
+import { GENERATOR_VERSION, type Level, type Puzzle } from "../engine";
 import type { Documents } from "../storage";
 import { Clock } from "./clock.svelte";
 import { Play } from "./play.svelte";
@@ -109,11 +109,12 @@ export class Game {
 
 /**
  * The saved game to resume, if there is one and it makes sense. With `want`, only a game of that
- * level and seed (a puzzle's link).
+ * level and seed made by this generator version (a puzzle's link).
  */
 export function savedGame(docs: Documents, want?: { readonly level: Level; readonly seed: number }): Restored | null {
   const saved = docs.game.read();
   if (!saved) return null;
-  if (want && (saved.level !== want.level || saved.seed !== want.seed)) return null;
+  if (want && (saved.level !== want.level || saved.seed !== want.seed || saved.version !== GENERATOR_VERSION))
+    return null;
   return restore(saved);
 }
