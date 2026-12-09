@@ -7,3 +7,5 @@ export { MAX_TIER, TECH_TIER, type Elimination, type Placement, type Step, type 
 export { hint, rate, solve, type SolveResult, type TechCounts } from "./solver";
 export { countSolutions } from "./count";
 export { LEVELS, attempt, type Attempt, type Level, type LevelRule, type Random } from "./generator";
+export { MAX_SEED, isSeed, mulberry32 } from "./random";
+export { GENERATOR_VERSION, MAX_ATTEMPTS, generate, type Puzzle } from "./generate";
