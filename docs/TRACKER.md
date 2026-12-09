@@ -10,7 +10,6 @@ Next free IDs: T-0029, F-0011, Q-0010, MT-0003.
 
 <!-- the next 3–5 items, in order; agents pick work from here -->
 
-1. T-0010 Seeded randomness and `generate(level, seed)`, with the generator version
 1. T-0011 Engine tests: technique fixtures, per-level batches, hint playthroughs, the recorded seed list
 1. T-0012 `src/worker/`: the worker and its typed message protocol
 
@@ -49,7 +48,7 @@ Done when a pull request gets a preview URL and `main` deploys a placeholder pag
 Done when the generator tests pass for all five levels.
 
 - [x] T-0009 Port `handover/poc/engine.js` to TypeScript modules in `src/engine/`: grid model, the thirteen techniques in their six tiers, solver, grader, `hint`, brute-force solution counter. Same results as the proof of concept for the same random stream. Done 2026-12-09, [#17](https://github.com/gergodrazsdik/sixes/pull/17); `tests/engine/poc-parity.test.ts` checks it
-- [ ] T-0010 Seeded randomness (one specified generator, mulberry32 unless there's a reason) and `generate(level, seed)`; the generator version constant
+- [x] T-0010 Seeded randomness (one specified generator, mulberry32 unless there's a reason) and `generate(level, seed)`; the generator version constant. Done 2026-12-09, [#18](https://github.com/gergodrazsdik/sixes/pull/18)
 - [ ] T-0011 Engine tests (BRIEF.md, "Quality"): a fixed position per technique, per-level batches, hint playthroughs, and the recorded seed list. `handover/poc/engine-check.js` is the script the proof of concept was verified with
 - [ ] T-0012 `src/worker/`: the worker entry, the typed message protocol, and generating the next puzzle while the current one is played
 
