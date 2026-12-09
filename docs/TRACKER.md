@@ -73,7 +73,7 @@ Done when a solved puzzle shows up in best times after a reload.
 
 - [x] T-0020 `src/game/` and `src/storage/`: game state as runes in plain modules, the clock, scoring, the three versioned localStorage documents with migrations and failure handling. Done 2026-12-09, [#36](https://github.com/gergodrazsdik/sixes/pull/36)
 - [ ] T-0021 Routing (`/`, `/play`, `/scores`) through the History API, and share links with level, seed and generator version
-- [ ] T-0022 Home and New game
+- [ ] T-0022 Home and New game; Home shows the day streak (Q-0005)
 - [ ] T-0023 Paused, Solved, Best times, Settings and How to play
 
 ### Milestone 5: polish and release
@@ -107,7 +107,7 @@ For the maintainer. An agent that reaches one asks before building on a guess.
 - [x] Q-0002 How does the deploy job authenticate: the deployment token as a GitHub secret written by OpenTofu, or fetched at deploy time by the apply identity? Pull request previews need it in pull request runs, where Dependabot gets no secrets. Answered 2026-12-08 in ADR 0001: fetched at deploy time by a deploy identity (`prod` only); previews from a trusted `workflow_run` workflow
 - [x] Q-0003 How is a wrong digit marked after Check? The brief asks for more than colour (struck through). Proposed in [#30](https://github.com/gergodrazsdik/sixes/pull/30): struck through in red after Check; a repeated digit red at once. Answered 2026-12-09: the strike is hard to see in Chakra Petch at that size; a red cell and digit that flashes instead, and the repeated digit stays ([#33](https://github.com/gergodrazsdik/sixes/pull/33))
 - [ ] Q-0004 The states the design doesn't draw (docs/design.md, "Not drawn yet"): propose each with a screenshot. Agreed 2026-12-09 and in design.md: the focus ring, and hover, pressed and disabled for buttons ([#21](https://github.com/gergodrazsdik/sixes/pull/21)), generating a puzzle, with a neon animation ([#25](https://github.com/gergodrazsdik/sixes/pull/25)), and the long-press cue ([#26](https://github.com/gergodrazsdik/sixes/pull/26)) and the Check and Solved panels ([#30](https://github.com/gergodrazsdik/sixes/pull/30)). Still open: the rest of design.md's "Not drawn yet"
-- [ ] Q-0005 The brief stores a day streak in `sixes.scores`, and no screen shows it. Show it on Home or Best times, or drop it?
+- [x] Q-0005 The brief stores a day streak in `sixes.scores`, and no screen shows it. Show it on Home or Best times, or drop it? Answered 2026-12-09: on Home (T-0022); stored since [#36](https://github.com/gergodrazsdik/sixes/pull/36)
 - [ ] Q-0006 Paused and Solved show "wrong digits", which the brief's `sixes.game` document doesn't list. Count them (found by Check), or drop the line?
 - [x] Q-0007 Repository settings: pull requests "collaborators only" (agents still open them), issues on? Answered 2026-12-09: issues on (wiki and projects off), pull requests from collaborators only, both set by `just github-settings`
 - [x] Q-0008 Should production deploys wait for an approval in a `prod` environment, as in hu-transit-mcp-remote, or deploy on merge? Answered 2026-12-08 in ADR 0001: deploy on merge; `infra-apply` keeps its reviewer
