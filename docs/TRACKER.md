@@ -10,7 +10,10 @@ Next free IDs: T-0029, F-0011, Q-0011, MT-0003.
 
 <!-- the next 3–5 items, in order; agents pick work from here -->
 
-1. T-0018 The effects canvas
+1. T-0020 `src/game/` and `src/storage/`: the clock, scoring, saving the game
+1. T-0021 Routing and share links
+1. T-0022 Home and New game
+1. T-0023 Paused, Solved, Best times, Settings and How to play
 
 ## Maintainer steps
 
@@ -62,7 +65,7 @@ Done when nothing the proof of concept does is missing.
 - [x] T-0015 Several cells: mouse drag, Ctrl-click and Shift-arrows on desktop; long-press then drag on touch (new: the proof of concept has no touch multi-select); the selection bar; a digit notes itself in each cell. Done 2026-12-09, [#26](https://github.com/gergodrazsdik/sixes/pull/26)
 - [x] T-0016 Cell colours and the colour popup. Done 2026-12-09, [#27](https://github.com/gergodrazsdik/sixes/pull/27)
 - [x] T-0017 Hints and Check: hint steps from the engine, the hint panel, the 1-minute penalty, wrong-digit marking (Q-0003). Done 2026-12-09, [#30](https://github.com/gergodrazsdik/sixes/pull/30)
-- [ ] T-0018 The effects canvas, ported from `makeFx`: region outlines in sequence, the digit key outline, the corner firework as docs/design.md specifies it (agreed 2026-12-09: trail, smoke, depth); reduced motion and the setting
+- [x] T-0018 The effects canvas, ported from `makeFx`: region outlines in sequence, the digit key outline, the corner firework as docs/design.md specifies it (agreed 2026-12-09: trail, smoke, depth); reduced motion and the setting. Done 2026-12-09, [#31](https://github.com/gergodrazsdik/sixes/pull/31)
 - [x] T-0019 `src/i18n/`: the English catalogue, hint sentence templates, and the test that every key exists in every catalogue. Done 2026-12-09, [#29](https://github.com/gergodrazsdik/sixes/pull/29)
 
 ### Milestone 4: game shell
