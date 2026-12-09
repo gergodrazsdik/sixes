@@ -20,8 +20,8 @@ Where the truth lives:
 
 ```text
 AGENTS.md CLAUDE.md README.md LICENSE
-src/               the app: main.ts, engine/ (the pure puzzle engine), worker/ (the engine's Web Worker and its client), ui/ (Svelte screens; ui/components/ the base components), styles/ (tokens, font, base), i18n/ (catalogues)
-tests/             e2e/ (Playwright: smoke test, screenshots), engine/, worker/, ui/, i18n/ and site/ (Vitest)
+src/               the app: main.ts, engine/ (the pure puzzle engine), worker/ (the engine's Web Worker and its client), game/ (the position and the game being played), ui/ (Svelte screens; ui/components/ the base components, ui/play/ the play screen), styles/ (tokens, font, base), i18n/ (catalogues)
+tests/             e2e/ (Playwright: smoke test, screenshots), engine/, worker/, game/, ui/, i18n/ and site/ (Vitest)
 public/            copied into the build as is: staticwebapp.config.json
 infra/bootstrap/   OpenTofu root the maintainer runs locally: state, identities, GitHub environments (README.md)
 infra/app/         OpenTofu root CI plans and applies: the Static Web App and its custom domain (README.md)
@@ -41,7 +41,7 @@ handover/          temporary: poc/ (the proof of concept), design/ (static mocku
 
 The lint configs sit at the root: `.editorconfig`, `.editorconfig-checker.json`, `.markdownlint-cli2.yaml`, `.yamllint.yaml`, `_typos.toml`, `.gitleaksignore`. Each skips `handover/` and `docs/BRIEF.md`. The app's are there too: `eslint.config.js`, `.prettierrc.json`, `tsconfig.json`, `svelte.config.js`, `vite.config.ts` (with Vitest's settings), `playwright.config.ts`, `.nvmrc`. The infrastructure's: `.tflint.hcl`, `.checkov.yaml`, `.github/actionlint.yaml`.
 
-Planned, as the brief's "Repository and CI" section draws it: `src/game/`, `src/storage/`.
+Planned, as the brief's "Repository and CI" section draws it: `src/storage/`.
 
 Keep this tree current when you add top-level folders.
 

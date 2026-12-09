@@ -34,6 +34,26 @@ const en = {
   "tag.noHints": "no hints",
   "clock.label": "Time",
   "progress.label": "Cells filled",
+  "board.label": "Sudoku board",
+  "board.cell": "Row {row}, column {col}, {content}",
+  "cell.clue": "clue {digit}",
+  "cell.yours": "your {digit}",
+  "cell.notes": "notes {digits}",
+  "cell.empty": "empty",
+  "keys.label": "Digits",
+  "key.left": "Digit {digit}, {left} left",
+  "key.allPlaced": "Digit {digit}, all placed",
+  "key.note": "Note",
+  "tools.label": "Tools",
+  "tool.undo": "Undo",
+  "tool.erase": "Erase",
+  "tool.notes": "Notes",
+  "tool.color": "Color",
+  "tool.check": "Check",
+  "tool.hint": "Hint",
+  "play.footer": "One solution · no guessing · hint +1 min",
+  "play.generating": "Making a puzzle",
+  "play.attempts": "{attempts} tries",
 } as const;
 
 export type MessageKey = keyof typeof en;
@@ -67,6 +87,26 @@ const hu: Catalogue = {
   "tag.noHints": "tipp nélkül",
   "clock.label": "Idő",
   "progress.label": "Kitöltött mezők",
+  "board.label": "Sudoku tábla",
+  "board.cell": "{row}. sor, {col}. oszlop, {content}",
+  "cell.clue": "adott {digit}",
+  "cell.yours": "saját {digit}",
+  "cell.notes": "jegyzetek: {digits}",
+  "cell.empty": "üres",
+  "keys.label": "Számok",
+  "key.left": "{digit}, még {left} hiányzik",
+  "key.allPlaced": "{digit}, mind a hat a helyén",
+  "key.note": "Jegyz.",
+  "tools.label": "Eszközök",
+  "tool.undo": "Vissza",
+  "tool.erase": "Törlés",
+  "tool.notes": "Jegyzet",
+  "tool.color": "Szín",
+  "tool.check": "Hibák",
+  "tool.hint": "Tipp",
+  "play.footer": "Egy megoldás · nincs találgatás · tipp +1 perc",
+  "play.generating": "Feladvány készül",
+  "play.attempts": "{attempts} próbálkozás",
 };
 
 export const catalogues: Readonly<Record<Language, Catalogue>> = { en, hu };
@@ -79,4 +119,12 @@ export function pickLanguage(preferred: readonly string[]): Language {
     if (match) return match;
   }
   return "en";
+}
+
+/** A message with its {placeholders} filled in; a placeholder without a value is left as it is. */
+export function fill(template: string, values: Readonly<Record<string, string | number>>): string {
+  return template.replace(/\{(\w+)\}/g, (match, name: string) => {
+    const value = values[name];
+    return value === undefined ? match : String(value);
+  });
 }

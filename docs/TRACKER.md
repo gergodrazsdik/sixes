@@ -4,15 +4,15 @@ What's open and next. Agents keep it current; humans skim it. Rules are in [AGEN
 
 Legend: [ ] todo · [~] in progress · [x] done · [-] dropped · [!] blocked/needs a decision
 
-Next free IDs: T-0029, F-0011, Q-0010, MT-0003.
+Next free IDs: T-0029, F-0011, Q-0011, MT-0003.
 
 ## Now
 
 <!-- the next 3–5 items, in order; agents pick work from here -->
 
-1. T-0014 Board and keys: select, digits, notes, erase, undo, spotlight, keyboard play, spoken cell labels
 1. T-0015 Selecting several cells: mouse, keyboard and touch (long-press, then drag)
 1. T-0016 Cell colours and the colour popup
+1. T-0017 Hints and Check: the hint panel, the penalty, wrong-digit marking (Q-0003)
 
 ## Maintainer steps
 
@@ -60,7 +60,7 @@ Done when the generator tests pass for all five levels.
 Done when nothing the proof of concept does is missing.
 
 - [x] T-0013 Base components from docs/design.md: buttons, level sign, clock, progress, panel, tags. Done 2026-12-09, [#21](https://github.com/gergodrazsdik/sixes/pull/21); the component sheet is at `/components`
-- [ ] T-0014 Board and keys: select, digits, notes, erase, undo, digit spotlight, keyboard play (arrows, 1–6, N, Z, H, C, Del, Esc), spoken cell labels
+- [x] T-0014 Board and keys: select, digits, notes, erase, undo, digit spotlight, keyboard play (arrows, 1–6, N, Z, H, C, Del, Esc), spoken cell labels. Done 2026-12-09, [#24](https://github.com/gergodrazsdik/sixes/pull/24); H and C come with T-0017 and T-0016
 - [ ] T-0015 Several cells: mouse drag, Ctrl-click and Shift-arrows on desktop; long-press then drag on touch (new: the proof of concept has no touch multi-select); the selection bar; a digit notes itself in each cell
 - [ ] T-0016 Cell colours and the colour popup
 - [ ] T-0017 Hints and Check: hint steps from the engine, the hint panel, the 1-minute penalty, wrong-digit marking (Q-0003)
@@ -106,12 +106,13 @@ For the maintainer. An agent that reaches one asks before building on a guess.
 - [x] Q-0001 Does `infra/app` own the Static Web App, with a narrow `listSecrets` role for the plan identity, or does the bootstrap own it and `infra/app` hold only what's left (F-0001)? Answered 2026-12-08 in ADR 0001: `infra/app`, through azapi, so no identity needs `listSecrets`
 - [x] Q-0002 How does the deploy job authenticate: the deployment token as a GitHub secret written by OpenTofu, or fetched at deploy time by the apply identity? Pull request previews need it in pull request runs, where Dependabot gets no secrets. Answered 2026-12-08 in ADR 0001: fetched at deploy time by a deploy identity (`prod` only); previews from a trusted `workflow_run` workflow
 - [ ] Q-0003 How is a wrong digit marked after Check? The brief asks for more than colour (struck through)
-- [ ] Q-0004 The states the design doesn't draw (docs/design.md, "Not drawn yet"): propose each with a screenshot. Agreed 2026-12-09 and in design.md: the focus ring, and hover, pressed and disabled for buttons ([#21](https://github.com/gergodrazsdik/sixes/pull/21)). Still open: the rest of design.md's "Not drawn yet"
+- [ ] Q-0004 The states the design doesn't draw (docs/design.md, "Not drawn yet"): propose each with a screenshot. Agreed 2026-12-09 and in design.md: the focus ring, and hover, pressed and disabled for buttons ([#21](https://github.com/gergodrazsdik/sixes/pull/21)). Proposed 2026-12-09: generating a puzzle ([#24](https://github.com/gergodrazsdik/sixes/pull/24)). Still open: the rest of design.md's "Not drawn yet"
 - [ ] Q-0005 The brief stores a day streak in `sixes.scores`, and no screen shows it. Show it on Home or Best times, or drop it?
 - [ ] Q-0006 Paused and Solved show "wrong digits", which the brief's `sixes.game` document doesn't list. Count them (found by Check), or drop the line?
 - [x] Q-0007 Repository settings: pull requests "collaborators only" (agents still open them), issues on? Answered 2026-12-09: issues on (wiki and projects off), pull requests from collaborators only, both set by `just github-settings`
 - [x] Q-0008 Should production deploys wait for an approval in a `prod` environment, as in hu-transit-mcp-remote, or deploy on merge? Answered 2026-12-08 in ADR 0001: deploy on merge; `infra-apply` keeps its reviewer
 - [x] Q-0009 Should Sixes have hu-transit-mcp-remote's weekly `drift` workflow? [handover/infra.md](../handover/infra.md) lists it among what to take; the brief's workflow list (lint, app, infra-static, infra-plan, infra-apply) doesn't have it. Decide with T-0005. Answered 2026-12-08: yes, added with T-0005
+- [ ] Q-0010 The Hungarian tool labels: "Visszavonás" and "Ellenőriz" don't fit a tool button on a phone. Proposed in [#24](https://github.com/gergodrazsdik/sixes/pull/24): "Vissza" for Undo and "Hibák" for Check
 
 ## Maintenance
 

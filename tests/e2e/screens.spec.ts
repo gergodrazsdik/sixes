@@ -18,6 +18,8 @@ const viewports = [
 const pages = [
   { name: "home", path: "/" },
   { name: "components", path: "/components" },
+  // Hard, seed 1: the board waits for the engine worker.
+  { name: "play", path: "/play?level=hard&seed=1", ready: "[role=grid]" },
 ] as const;
 
 for (const page of pages) {
@@ -26,6 +28,7 @@ for (const page of pages) {
       const context = await browser.newContext({ viewport, deviceScaleFactor: 2 });
       const tab = await context.newPage();
       await tab.goto(page.path);
+      if ("ready" in page) await tab.locator(page.ready).waitFor();
       await tab.evaluate(() => document.fonts.ready);
       await tab.screenshot({ path: `${out}/app-${page.name}-${viewport.name}.png`, fullPage: true });
       await context.close();
@@ -41,6 +44,65 @@ test("home with keyboard focus", async ({ browser }) => {
   await tab.evaluate(() => document.fonts.ready);
   await tab.keyboard.press("Tab");
   await tab.screenshot({ path: `${out}/app-home-phone-focus.png`, fullPage: true });
+  await context.close();
+});
+
+// The play screen in use, as 04-play draws it: notes in a few cells, digits placed, a cell selected
+// with its digit spotlit, Notes on and Undo enabled.
+test("play in use", async ({ browser }) => {
+  const context = await browser.newContext({ viewport: viewports[0], deviceScaleFactor: 2 });
+  const tab = await context.newPage();
+  await tab.goto("/play?level=hard&seed=1");
+  const cell = (row: number, col: number) => tab.locator(".row").nth(row).locator(".cell").nth(col);
+  await cell(0, 0).waitFor();
+  await tab.evaluate(() => document.fonts.ready);
+  // Hard, seed 1's empty cells (tests/engine/recorded-seeds.json): notes into two, digits into two.
+  await cell(0, 1).click();
+  await tab.keyboard.press("n");
+  for (const d of ["2", "5"]) await tab.keyboard.press(d);
+  await cell(1, 1).click();
+  for (const d of ["2", "3"]) await tab.keyboard.press(d);
+  await tab.keyboard.press("n");
+  await cell(0, 0).click();
+  await tab.keyboard.press("5");
+  await cell(2, 0).click();
+  await tab.keyboard.press("2");
+  await tab.keyboard.press("n");
+  await tab.screenshot({ path: `${out}/app-play-in-use.png`, fullPage: true });
+  // Hungarian, for the longer labels (Törlés, Jegyzet, Jegyz.)
+  const hu = await browser.newContext({ viewport: viewports[0], deviceScaleFactor: 2, locale: "hu-HU" });
+  const huTab = await hu.newPage();
+  await huTab.goto("/play?level=hard&seed=1");
+  await huTab.locator("[role=grid]").waitFor();
+  await huTab.keyboard.press("n");
+  await huTab.evaluate(() => document.fonts.ready);
+  await huTab.screenshot({ path: `${out}/app-play-hu.png`, fullPage: true });
+  await hu.close();
+  await context.close();
+});
+
+// The proposed generating state (design.md, "Not drawn yet"): a stand-in worker that only reports
+// its attempts, so the board's place is held while the shot is taken.
+test("play while the puzzle is made", async ({ browser }) => {
+  const context = await browser.newContext({ viewport: viewports[0], deviceScaleFactor: 2 });
+  await context.addInitScript(() => {
+    class SlowWorker extends EventTarget {
+      postMessage(request: { id: number }): void {
+        setTimeout(() => {
+          this.dispatchEvent(new MessageEvent("message", { data: { id: request.id, kind: "progress", attempts: 37 } }));
+        });
+      }
+      terminate(): void {
+        /* nothing runs */
+      }
+    }
+    Object.defineProperty(window, "Worker", { value: SlowWorker });
+  });
+  const tab = await context.newPage();
+  await tab.goto("/play?level=master&seed=1");
+  await tab.getByRole("status").getByText("37").waitFor();
+  await tab.evaluate(() => document.fonts.ready);
+  await tab.screenshot({ path: `${out}/app-play-generating.png`, fullPage: true });
   await context.close();
 });
 
