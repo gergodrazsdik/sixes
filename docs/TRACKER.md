@@ -64,7 +64,7 @@ Done when nothing the proof of concept does is missing.
 - [ ] T-0015 Several cells: mouse drag, Ctrl-click and Shift-arrows on desktop; long-press then drag on touch (new: the proof of concept has no touch multi-select); the selection bar; a digit notes itself in each cell
 - [ ] T-0016 Cell colours and the colour popup
 - [ ] T-0017 Hints and Check: hint steps from the engine, the hint panel, the 1-minute penalty, wrong-digit marking (Q-0003)
-- [ ] T-0018 The effects canvas, ported from `makeFx`: region outlines in sequence, the digit key outline, the corner firework; reduced motion and the setting
+- [ ] T-0018 The effects canvas, ported from `makeFx`: region outlines in sequence, the digit key outline, the corner firework as docs/design.md specifies it (agreed 2026-12-09: trail, smoke, depth); reduced motion and the setting
 - [ ] T-0019 `src/i18n/`: the English catalogue, hint sentence templates, and the test that every key exists in every catalogue
 
 ### Milestone 4: game shell
