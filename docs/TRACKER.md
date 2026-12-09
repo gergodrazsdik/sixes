@@ -46,14 +46,14 @@ Done when a pull request gets a preview URL and `main` deploys a placeholder pag
 
 ### Milestone 2: engine port
 
-Done 2026-12-09: the generator tests pass for all five levels, and the engine runs in its worker.
+Done 2026-12-09 (#17 to #20): the generator tests pass for all five levels, and the engine runs in its worker.
 
 Done when the generator tests pass for all five levels.
 
 - [x] T-0009 Port `handover/poc/engine.js` to TypeScript modules in `src/engine/`: grid model, the thirteen techniques in their six tiers, solver, grader, `hint`, brute-force solution counter. Same results as the proof of concept for the same random stream. Done 2026-12-09, [#17](https://github.com/gergodrazsdik/sixes/pull/17); `tests/engine/poc-parity.test.ts` checks it
 - [x] T-0010 Seeded randomness (one specified generator, mulberry32 unless there's a reason) and `generate(level, seed)`; the generator version constant. Done 2026-12-09, [#18](https://github.com/gergodrazsdik/sixes/pull/18)
 - [x] T-0011 Engine tests (BRIEF.md, "Quality"): a fixed position per technique, per-level batches, hint playthroughs, and the recorded seed list. `handover/poc/engine-check.js` is the script the proof of concept was verified with. Done 2026-12-09, [#19](https://github.com/gergodrazsdik/sixes/pull/19)
-- [x] T-0012 `src/worker/`: the worker entry, the typed message protocol, and generating the next puzzle while the current one is played. Done 2026-12-09
+- [x] T-0012 `src/worker/`: the worker entry, the typed message protocol, and generating the next puzzle while the current one is played. Done 2026-12-09, [#20](https://github.com/gergodrazsdik/sixes/pull/20)
 
 ### Milestone 3: play screen
 
