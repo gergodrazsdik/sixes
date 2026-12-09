@@ -26,10 +26,24 @@
       "just dev",
       "just hooks",
       "lefthook install",
-      "git rebase *"
+      "git rebase *",
+      "gh run list",
+      "gh run list *",
+      "gh run view *",
+      "gh run watch *",
+      "gh run download *",
+      "gh run rerun *"
     ]
   },
   "permissions": {
+    "allow": [
+      "Bash(gh run list)",
+      "Bash(gh run list *)",
+      "Bash(gh run view *)",
+      "Bash(gh run watch *)",
+      "Bash(gh run download *)",
+      "Bash(gh run rerun *)"
+    ],
     "deny": [
       "Read(**/.env)",
       "Read(**/.env.*)",

@@ -52,7 +52,7 @@ Keep this tree current when you add top-level folders.
 - **Never merge.** The maintainer squash-merges on GitHub once the checks pass.
 - Commits on a branch are signed (the machine's default) and small. Never disable signing and never pass `--no-verify`. Write the message to a file outside the repository and run `git commit -F <file>` as its own call.
 - One tracker task per pull request. Propose before starting anything larger.
-- Ask before any GitHub write other than pushing your branch and creating or editing your own pull requests (comments, reviews, closing, labels, settings, force pushes outside your own branch).
+- Ask before any GitHub write other than pushing your branch and creating or editing your own pull requests, and re-running failed jobs of their checks (comments, reviews, closing, labels, settings, force pushes outside your own branch).
 - **Maintainer only, never agents:** `tofu apply`, the bootstrap's apply and migrate, `az login`, any Azure write, repository settings, rulesets and secrets. `tofu plan` only when the maintainer asks.
 
 ## The repository is public
