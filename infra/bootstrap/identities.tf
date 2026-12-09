@@ -114,6 +114,31 @@ resource "azurerm_role_assignment" "apply_state_key" {
   description          = "Apply: encrypt and decrypt the prod state and plan files."
 }
 
+# azurerm and azapi wait for a long-running Static Web Apps operation (creating the custom domain,
+# for one) by reading its status at /subscriptions/<id>/providers/Microsoft.Web/locations/<region>/
+# staticSitesOperationStatuses/<operation>: subscription scope, outside the resource group. Without
+# this the first custom domain apply created the domain and then failed (tracker F-0010). The role
+# reads operation statuses and nothing else.
+resource "azurerm_role_definition" "apply_operation_status" {
+  name        = "${local.workload}-apply-static-web-app-operations-${var.name_suffix}"
+  scope       = "/subscriptions/${var.subscription_id}"
+  description = "Sixes apply identity: read the status of Static Web Apps operations, which azurerm and azapi poll at subscription scope."
+
+  permissions {
+    actions = ["Microsoft.Web/locations/staticSitesOperationStatuses/read"]
+  }
+
+  assignable_scopes = ["/subscriptions/${var.subscription_id}"]
+}
+
+resource "azurerm_role_assignment" "apply_operation_status" {
+  scope              = "/subscriptions/${var.subscription_id}"
+  role_definition_id = azurerm_role_definition.apply_operation_status.role_definition_resource_id
+  principal_id       = azurerm_user_assigned_identity.apply.principal_id
+  principal_type     = "ServicePrincipal"
+  description        = "Apply: wait for Static Web Apps operations to finish."
+}
+
 # Deploy identity (ADR 0001): reads the deployment token at deploy time, so no copy of it is
 # stored in GitHub or in any state. It has no state access; in Azure it can only delete preview
 # environments (below).

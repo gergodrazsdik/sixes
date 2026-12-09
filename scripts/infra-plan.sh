@@ -61,6 +61,7 @@ checkov --file "$out/prod.plan.json" --framework terraform_plan ${skips:+--skip-
 
 scripts/plan-summary.sh "$out/prod.plan.json" "infra/app" >"$out/prod.summary.md"
 
-changes=$(jq '[.resource_changes[]? | select(.change.actions != ["no-op"] and .change.actions != ["read"])] | length' "$out/prod.plan.json")
+# An import counts as a change: its actions are ["no-op"], but the apply must run to record it.
+changes=$(jq '[.resource_changes[]? | select((.change.actions != ["no-op"] and .change.actions != ["read"]) or .change.importing != null)] | length' "$out/prod.plan.json")
 echo "state=present"
 echo "changes=$changes"
