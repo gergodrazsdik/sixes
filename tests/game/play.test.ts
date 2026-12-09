@@ -249,6 +249,39 @@ describe("celebrations", () => {
     });
   });
 
+  /** PUZZLE with another solution, and these cells empty. */
+  const withSolution = (solution: string, empty: readonly number[]): Play => {
+    const digits = Uint8Array.from(solution.split(/(?=\d)/), Number);
+    return new Play({
+      ...PUZZLE,
+      solution: digits,
+      puzzle: digits.map((d, c) => (empty.includes(c) ? 0 : d)),
+    });
+  };
+
+  it("say which finished row reads 1 to 6 in order", () => {
+    // Row 1 is 1 2 3 4 5 6; no column is in order.
+    const play = withSolution("123456456123231564564231312645645312", [0, 5, 6, 11]);
+    place(play, 0, 1);
+    expect(play.celebration?.lines).toEqual([]);
+    place(play, 5, 6);
+    expect(play.celebration).toMatchObject({ lines: [[0, 1, 2, 3, 4, 5]], inOrder: [[0, 1, 2, 3, 4, 5]] });
+    place(play, 11, 3);
+    // Column 6 is 6 3 4 1 5 2.
+    expect(play.celebration).toMatchObject({ lines: [[5, 11, 17, 23, 29, 35]], inOrder: [] });
+    place(play, 6, 4);
+    // Row 2 (4 5 6 1 2 3) and column 1 (1 4 2 5 3 6) finish, neither in order.
+    expect(play.celebration?.lines).toHaveLength(2);
+    expect(play.celebration?.inOrder).toEqual([]);
+  });
+
+  it("say which finished column reads 1 to 6 in order, top to bottom", () => {
+    // Column 1 is 1 2 3 4 5 6.
+    const play = withSolution("134256256134312465465312521643643521", [30]);
+    place(play, 30, 6);
+    expect(play.celebration).toMatchObject({ inOrder: [[0, 6, 12, 18, 24, 30]], solved: true });
+  });
+
   it("set off the firework for a 3 in an empty corner, and not for notes or a clue", () => {
     const play = start();
     place(play, 35, 3);

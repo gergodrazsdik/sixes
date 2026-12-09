@@ -315,6 +315,55 @@ test("play effects", async ({ browser }) => {
   rmSync(`${out}/video`, { recursive: true, force: true });
 });
 
+// A row and a column that read 1 to 6 in order (proposed with T-0029): frames of their digits
+// lighting up one after another, and a video.
+test("play effects: in order", async ({ browser }) => {
+  test.setTimeout(30_000);
+  const context = await browser.newContext({
+    viewport: viewports[0],
+    deviceScaleFactor: 2,
+    recordVideo: { dir: `${out}/video`, size: viewports[0] },
+  });
+  const tab = await context.newPage();
+  const cells = tab.locator("[role=gridcell]");
+  const place = async (cell: number, digit: string): Promise<void> => {
+    await cells.nth(cell).click();
+    await tab.keyboard.press(digit);
+  };
+  // Easy 273: row 2 is 1 2 3 4 5 6, with 2, 4 and 6 empty. Easy 171: column 2, with 4 and 5 empty.
+  for (const [seed, steps, name] of [
+    [
+      273,
+      [
+        [7, "2"],
+        [9, "4"],
+        [11, "6"],
+      ],
+      "row",
+    ],
+    [
+      171,
+      [
+        [19, "4"],
+        [25, "5"],
+      ],
+      "column",
+    ],
+  ] as const) {
+    await tab.goto(`/play?level=easy&seed=${String(seed)}`);
+    await tab.locator("[role=grid]").waitFor();
+    await tab.evaluate(() => document.fonts.ready);
+    for (const [cell, digit] of steps) await place(cell, digit);
+    await tab.waitForTimeout(330);
+    await tab.screenshot({ path: `${out}/app-play-effects-in-order-${name}.png` });
+    await tab.waitForTimeout(1500);
+  }
+  const video = tab.video();
+  await context.close();
+  await video?.saveAs(`${out}/app-play-effects-in-order.webm`);
+  rmSync(`${out}/video`, { recursive: true, force: true });
+});
+
 // The component sheet in Hungarian, where labels run longest (02-home-hu wraps one).
 test("components in Hungarian at phone", async ({ browser }) => {
   const context = await browser.newContext({ viewport: viewports[0], deviceScaleFactor: 2, locale: "hu-HU" });

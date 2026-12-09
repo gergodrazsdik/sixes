@@ -220,7 +220,14 @@
     let at = 0;
     for (const [stage, group] of [c.lines, c.boxes, c.solved ? [ALL_CELLS] : []].entries()) {
       if (!group.length) continue;
-      for (const cells of group) fx.outline(els(cells), at, stage === 2);
+      for (const cells of group) {
+        fx.outline(els(cells), at, stage === 2);
+        if (c.inOrder.includes(cells))
+          fx.count(
+            els(cells).flatMap((el) => el.querySelector(".digit") ?? []),
+            at,
+          );
+      }
       at += STAGE_GAP_S;
     }
     const from = cellEls[c.cell];
