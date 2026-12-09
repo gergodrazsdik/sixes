@@ -51,6 +51,9 @@ const en = {
   "tool.check": "Check",
   "tool.hint": "Hint",
   "play.footer": "One solution · no guessing · hint +1 min",
+  "selection.count": "{count} cells selected",
+  "selection.help": "Tap a digit to note it in each.",
+  "selection.clear": "Clear",
   "play.generating": "Making a puzzle",
   "play.attempts": "{attempts} tries",
 } as const;
@@ -103,6 +106,9 @@ const hu: Catalogue = {
   "tool.check": "Hibák",
   "tool.hint": "Tipp",
   "play.footer": "Egy megoldás · nincs találgatás · tipp +1 perc",
+  "selection.count": "{count} cella kijelölve",
+  "selection.help": "Koppints egy számra: mindegyik cellába jegyzetként kerül.",
+  "selection.clear": "Mégse",
   "play.generating": "Feladvány készül",
   "play.attempts": "{attempts} próbálkozás",
 };

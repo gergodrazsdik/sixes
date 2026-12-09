@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// The game being played, as reactive state: the position, the selection, the digit spotlight,
-// notes mode and undo. The rules are in position.ts; this keeps track of them for the screen.
+// The game being played, as reactive state: the position, the selection (one cell or several), the
+// digit spotlight, notes mode and undo. The rules are in position.ts; this keeps track of them for the screen.
 // The clock, scoring and saving join with T-0020.
 
 import type { Puzzle } from "../engine";
@@ -13,8 +13,10 @@ export class Play {
   readonly puzzle: Puzzle;
   /** The current position. Replaced, never changed in place, so old ones can be undone to. */
   position = $state.raw<Position>() as Position;
-  /** The selected cell, or null. */
+  /** The cursor: the selected cell, or the last one reached in a selection of several. Null when none. */
   selected = $state<number | null>(null);
+  /** Every selected cell, in the order they were picked. Empty when nothing is selected. */
+  chosen = $state.raw<readonly number[]>([]);
   /** The digit spotlit while nothing is selected (a digit key pressed with no cell selected). */
   spotDigit = $state<number | null>(null);
   /** Digits go in as notes. */
@@ -27,45 +29,94 @@ export class Play {
     this.position = startPosition(puzzle.puzzle);
   }
 
-  /** The digit in the spotlight: the selected cell's digit, or the one picked with nothing selected. */
+  /** More than one cell is selected. */
+  get several(): boolean {
+    return this.chosen.length > 1;
+  }
+
+  /**
+   * The digit in the spotlight: the selected cell's digit, or the one picked with nothing selected.
+   * None while several cells are selected.
+   */
   get spotlight(): number | null {
     if (this.selected === null) return this.spotDigit;
+    if (this.several) return null;
     return valueAt(this.position, this.selected) || null;
   }
 
+  isChosen(cell: number): boolean {
+    return this.chosen.includes(cell);
+  }
+
+  /** Select one cell, dropping any other. */
   select(cell: number): void {
     this.selected = cell;
+    this.chosen = [cell];
     this.spotDigit = null;
   }
 
-  /** Drop the selection and the spotlight (Esc, or a click on the page). */
+  /** Add a cell to the selection (a drag, or Shift with an arrow) and move the cursor to it. */
+  extend(cell: number): void {
+    if (this.selected === null) {
+      this.select(cell);
+      return;
+    }
+    if (!this.isChosen(cell)) this.chosen = [...this.chosen, cell];
+    this.selected = cell;
+  }
+
+  /** Ctrl-click: add the cell, or take it out if it's selected and not the only one. */
+  toggle(cell: number): void {
+    if (this.selected === null) {
+      this.select(cell);
+      return;
+    }
+    if (!this.isChosen(cell)) {
+      this.extend(cell);
+      return;
+    }
+    if (!this.several) return;
+    this.chosen = this.chosen.filter((c) => c !== cell);
+    if (this.selected === cell) this.selected = this.chosen.at(-1) ?? null;
+  }
+
+  /** Drop the selection and the spotlight (Esc, Clear, or a click on the page). */
   clear(): void {
     this.selected = null;
+    this.chosen = [];
     this.spotDigit = null;
   }
 
-  /** Move the selection by rows and columns, stopping at the edges; from nothing, select the first cell. */
-  move(rows: number, cols: number): void {
+  /**
+   * Move the cursor by rows and columns, wrapping at the edges as in the proof of concept; from
+   * nothing, select the first cell. With `extend` (Shift), the cells passed join the selection.
+   */
+  move(rows: number, cols: number, extend = false): void {
     if (this.selected === null) {
       this.select(0);
       return;
     }
-    const row = Math.min(5, Math.max(0, Math.floor(this.selected / 6) + rows));
-    const col = Math.min(5, Math.max(0, (this.selected % 6) + cols));
-    this.select(row * 6 + col);
+    const row = (Math.floor(this.selected / 6) + rows + 6) % 6;
+    const col = ((this.selected % 6) + cols + 6) % 6;
+    if (extend) this.extend(row * 6 + col);
+    else this.select(row * 6 + col);
   }
 
-  /** A digit key: into the selected cell, or, with nothing selected, the spotlight on and off. */
+  /**
+   * A digit key: into the selected cell; with several cells, a note in each (or out of each, if all
+   * have it); with nothing selected, the spotlight on and off.
+   */
   press(digit: number): void {
     if (this.selected === null) {
       this.spotDigit = this.spotDigit === digit ? null : digit;
       return;
     }
-    this.#apply(enterDigit(this.position, [this.selected], digit, this.notesMode));
+    this.#apply(enterDigit(this.position, this.chosen, digit, this.notesMode));
   }
 
+  /** Clear the selected cells' digits and notes. */
   erase(): void {
-    if (this.selected !== null) this.#apply(erase(this.position, [this.selected]));
+    if (this.selected !== null) this.#apply(erase(this.position, this.chosen));
   }
 
   toggleNotes(): void {
