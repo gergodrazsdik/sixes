@@ -112,7 +112,7 @@ For the maintainer. An agent that reaches one asks before building on a guess.
 - [x] Q-0007 Repository settings: pull requests "collaborators only" (agents still open them), issues on? Answered 2026-12-09: issues on (wiki and projects off), pull requests from collaborators only, both set by `just github-settings`
 - [x] Q-0008 Should production deploys wait for an approval in a `prod` environment, as in hu-transit-mcp-remote, or deploy on merge? Answered 2026-12-08 in ADR 0001: deploy on merge; `infra-apply` keeps its reviewer
 - [x] Q-0009 Should Sixes have hu-transit-mcp-remote's weekly `drift` workflow? [handover/infra.md](../handover/infra.md) lists it among what to take; the brief's workflow list (lint, app, infra-static, infra-plan, infra-apply) doesn't have it. Decide with T-0005. Answered 2026-12-08: yes, added with T-0005
-- [x] Q-0010 The Hungarian tool labels: "Visszavonás" and "Ellenőriz" don't fit a tool button on a phone. Proposed in [#24](https://github.com/gergodrazsdik/sixes/pull/24): "Vissza" for Undo and "Hibák" for Check. Answered 2026-12-09: yes, and "Jelöl" for Notes, since "Jegyzet" sits too close to the border ([#25](https://github.com/gergodrazsdik/sixes/pull/25))
+- [x] Q-0010 The Hungarian tool labels: "Visszavonás" and "Ellenőriz" don't fit a tool button on a phone. Proposed in [#24](https://github.com/gergodrazsdik/sixes/pull/24): "Vissza" for Undo and "Hibák" for Check. Answered 2026-12-09: yes, and "Jelöl" for Notes, since "Jegyzet" sits too close to the border, and the digit keys drop their notes-mode caption in both languages ([#25](https://github.com/gergodrazsdik/sixes/pull/25))
 
 ## Maintenance
 

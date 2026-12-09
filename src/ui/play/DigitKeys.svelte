@@ -1,7 +1,7 @@
 <!-- SPDX-License-Identifier: GPL-3.0-or-later -->
 <!--
   The digit keys (docs/design.md, "Keys and tools"): each shows its digit and how many are still to
-  place; spotlit in amber, finished with a check, and "Note" in notes mode.
+  place; spotlit in amber, finished with a check. Notes mode doesn't change them: the Notes tool shows it.
 -->
 <script lang="ts">
   import { countOf } from "../../game/position";
@@ -33,9 +33,7 @@
       }}
     >
       {digit}
-      {#if play.notesMode}
-        <span class="caption">{m["key.note"]}</span>
-      {:else if left <= 0}
+      {#if left <= 0}
         <Icon name="check" size={12} stroke={3} />
       {:else}
         <span class="caption">×{left}</span>

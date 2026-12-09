@@ -69,7 +69,7 @@ test("play in use", async ({ browser }) => {
   await tab.keyboard.press("2");
   await tab.keyboard.press("n");
   await tab.screenshot({ path: `${out}/app-play-in-use.png`, fullPage: true });
-  // Hungarian, for the longer labels (Törlés, Jelöl, Jegyz.)
+  // Hungarian, for the longer labels (Törlés, Jelöl)
   const hu = await browser.newContext({ viewport: viewports[0], deviceScaleFactor: 2, locale: "hu-HU" });
   const huTab = await hu.newPage();
   await huTab.goto("/play?level=hard&seed=1");

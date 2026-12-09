@@ -106,7 +106,8 @@ On every tint, clue digits are at 6.7:1 or better, `#FF9CCB` at 3.9:1 or better 
 | Idle | `--panel`, 1 px `rgba(56, 225, 255, 0.55)` border, cyan digit, caption `×2` in `--muted` |
 | Spotlit | fill `rgba(255, 178, 62, 0.12)`, 1.5 px amber border, amber digit and caption |
 | All six placed | no fill, 1 px `--line-soft` border, `--dim` digit, a check in place of the caption |
-| Notes mode, or several cells selected | caption reads `NOTE` |
+
+Notes mode and a selection of several cells leave the keys as they are: the lit Notes tool shows the mode. The mockups' `NOTE` caption was dropped on 2026-12-09.
 
 **Tools**, six in a row on a phone (56 px high), 3×2 in landscape (74 px), two columns of wide buttons on desktop (52 px, icon, label, and the shortcut in a small box at the right): Undo (Z), Erase (Del), Notes (N), Color, Check (C), Hint (H). Tools are outlined (1 px `rgba(56, 225, 255, 0.35)`, cyan icon, `--text` label, 10.5 px uppercase on a phone). **Hint is the one solid amber button.** A tool that is on (Notes, or Color while its popup is open) has a 1.5 px cyan border and `rgba(56, 225, 255, 0.16)` fill.
 
