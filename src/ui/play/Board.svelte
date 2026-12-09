@@ -3,6 +3,11 @@
   The board (docs/design.md, "The board"): clues, the player's digits in magenta, notes in a 3×2
   grid, the selected cell, its row, column and box, and the digit spotlight. A grid with one tab
   stop: Tab enters it, the arrows move (PlayScreen), and focus follows the selection.
+
+  Several cells (docs/BRIEF.md, "Responsive layout"): drag with a mouse or pen, Ctrl-click (or
+  Cmd-click), or Shift with the arrows (PlayScreen). On touch a tap selects one cell and a swipe
+  scrolls the page; a long press (400 ms, with a cue filling the cell) starts selecting, and the
+  drag that follows adds the cells it crosses.
 -->
 <script lang="ts">
   import { hasNote, isClue, noteDigits, sees, valueAt } from "../../game/position";
@@ -17,7 +22,19 @@
   const { play, m }: Props = $props();
 
   const SIX = [0, 1, 2, 3, 4, 5];
+  /** How long a finger rests on a cell before the board starts selecting. */
+  const LONG_PRESS_MS = 400;
+  /** How far a finger may move during the press before it counts as a swipe. */
+  const SLOP_PX = 10;
+
   const cellEls: HTMLElement[] = [];
+  let boardEl: HTMLElement | undefined = $state();
+  /** The cell under a finger that is pressing, for the cue. */
+  let pressing = $state<number | null>(null);
+  /** A mouse or pen button is down on the board. */
+  let dragging = false;
+  /** Until then, clicks belong to a drag that just ended and are swallowed. */
+  let swallowUntil = 0;
   /** The cell that takes the tab stop: the selected one, else the first. */
   const tabCell = $derived(play.selected ?? 0);
 
@@ -33,6 +50,94 @@
     return fill(m["board.cell"], { row: Math.floor(cell / 6) + 1, col: (cell % 6) + 1, content });
   }
 
+  function cellAt(x: number, y: number): number | null {
+    const cell = document.elementFromPoint(x, y)?.closest<HTMLElement>("[data-cell]");
+    return cell ? Number(cell.dataset.cell) : null;
+  }
+
+  function onpointerdown(event: PointerEvent): void {
+    if (event.pointerType === "touch" || event.button !== 0) return;
+    const cell = cellAt(event.clientX, event.clientY);
+    if (cell === null) return;
+    if ((event.ctrlKey || event.metaKey) && play.selected !== null) play.toggle(cell);
+    else play.select(cell);
+    dragging = true;
+    swallowUntil = Infinity;
+  }
+
+  function onpointermove(event: PointerEvent): void {
+    if (!dragging) return;
+    const cell = cellAt(event.clientX, event.clientY);
+    if (cell !== null && !play.isChosen(cell)) play.extend(cell);
+  }
+
+  function endDrag(): void {
+    if (!dragging) return;
+    dragging = false;
+    swallowUntil = performance.now() + 300;
+  }
+
+  /** A click that ends a drag or a long press isn't a tap: neither the cell nor the page sees it. */
+  function onclickcapture(event: MouseEvent): void {
+    if (performance.now() < swallowUntil) event.stopPropagation();
+    swallowUntil = 0;
+  }
+
+  // Touch has listeners of its own: once selecting has started, a move must cancel scrolling.
+  $effect(() => {
+    const board = boardEl;
+    if (!board) return;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    let start: { x: number; y: number } | null = null;
+    let selecting = false;
+
+    const reset = (): void => {
+      clearTimeout(timer);
+      pressing = null;
+      start = null;
+      selecting = false;
+    };
+    const ontouchstart = (event: TouchEvent): void => {
+      reset();
+      const touch = event.touches[0];
+      if (event.touches.length !== 1 || !touch) return;
+      const cell = cellAt(touch.clientX, touch.clientY);
+      if (cell === null) return;
+      start = { x: touch.clientX, y: touch.clientY };
+      pressing = cell;
+      timer = setTimeout(() => {
+        pressing = null;
+        selecting = true;
+        play.select(cell);
+      }, LONG_PRESS_MS);
+    };
+    const ontouchmove = (event: TouchEvent): void => {
+      const touch = event.touches[0];
+      if (!touch) return;
+      if (selecting) {
+        event.preventDefault();
+        const cell = cellAt(touch.clientX, touch.clientY);
+        if (cell !== null && !play.isChosen(cell)) play.extend(cell);
+      } else if (start && Math.hypot(touch.clientX - start.x, touch.clientY - start.y) > SLOP_PX) reset();
+    };
+    const ontouchend = (): void => {
+      if (selecting) swallowUntil = performance.now() + 300;
+      reset();
+    };
+
+    board.addEventListener("touchstart", ontouchstart, { passive: true });
+    board.addEventListener("touchmove", ontouchmove, { passive: false });
+    board.addEventListener("touchend", ontouchend);
+    board.addEventListener("touchcancel", reset);
+    return () => {
+      reset();
+      board.removeEventListener("touchstart", ontouchstart);
+      board.removeEventListener("touchmove", ontouchmove);
+      board.removeEventListener("touchend", ontouchend);
+      board.removeEventListener("touchcancel", reset);
+    };
+  });
+
   // Focus follows the selection while the board (or nothing) has focus, so arrows are announced.
   $effect(() => {
     const selected = play.selected;
@@ -42,25 +147,41 @@
   });
 </script>
 
-<div class="board" role="grid" aria-label={m["board.label"]}>
+<svelte:window {onpointermove} onpointerup={endDrag} onpointercancel={endDrag} {onclickcapture} />
+
+<div
+  bind:this={boardEl}
+  class="board"
+  role="grid"
+  aria-label={m["board.label"]}
+  aria-multiselectable="true"
+  tabindex="-1"
+  {onpointerdown}
+  oncontextmenu={(event) => {
+    event.preventDefault();
+  }}
+>
   {#each SIX as row (row)}
     <div class="row" role="row">
       {#each SIX as col (col)}
         {@const cell = row * 6 + col}
         {@const digit = valueAt(play.position, cell)}
-        {@const selected = play.selected === cell}
+        {@const chosen = play.isChosen(cell)}
         <div
           bind:this={cellEls[cell]}
           class="cell"
           class:clue={isClue(play.position, cell)}
-          class:peer={play.selected !== null && sees(cell, play.selected)}
+          class:peer={!play.several && play.selected !== null && sees(cell, play.selected)}
           class:spot={play.spotlight !== null && digit === play.spotlight}
-          class:selected
+          class:selected={chosen && !play.several}
+          class:chosen={chosen && play.several}
+          class:pressing={pressing === cell}
           class:box-right={col === 2}
           class:box-bottom={row === 1 || row === 3}
+          data-cell={cell}
           role="gridcell"
           tabindex={cell === tabCell ? 0 : -1}
-          aria-selected={selected}
+          aria-selected={chosen}
           aria-label={label(cell)}
           onclick={() => {
             play.select(cell);
@@ -109,6 +230,7 @@
     border-bottom: 1px solid var(--line-soft);
     cursor: pointer;
     user-select: none;
+    -webkit-touch-callout: none;
   }
 
   .row .cell:last-child {
@@ -139,6 +261,30 @@
   .selected {
     background: rgba(255, 61, 154, 0.2);
     box-shadow: inset 0 0 0 2px var(--magenta);
+  }
+
+  .chosen {
+    background: var(--cyan-fill);
+    box-shadow: inset 0 0 0 2px var(--cyan);
+  }
+
+  /* Proposed (design.md, "Not drawn yet"): the long-press cue grows into the look of a selected cell. */
+  .pressing {
+    background: rgba(56, 225, 255, 0.08);
+    box-shadow: inset 0 0 0 1px var(--line);
+    animation: press 400ms linear both;
+  }
+
+  @keyframes press {
+    from {
+      background: transparent;
+      box-shadow: inset 0 0 0 0 var(--cyan);
+    }
+
+    to {
+      background: var(--cyan-fill);
+      box-shadow: inset 0 0 0 2px var(--cyan);
+    }
   }
 
   /* The focus ring, inside the cell: outside it would cover the neighbours. */

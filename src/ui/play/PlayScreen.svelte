@@ -19,6 +19,7 @@
   import { useCatalogue } from "../locale";
   import Board from "./Board.svelte";
   import DigitKeys from "./DigitKeys.svelte";
+  import SelectionBar from "./SelectionBar.svelte";
   import Tools from "./Tools.svelte";
 
   const m = useCatalogue();
@@ -58,7 +59,7 @@
     ArrowRight: [0, 1],
   };
 
-  /** The proof of concept's keys: 1–6, Delete/Backspace/0, arrows, N, Z or U, Ctrl+Z, Esc. */
+  /** The proof of concept's keys: 1–6, Delete/Backspace/0, arrows (Shift adds cells), N, Z or U, Ctrl+Z, Esc. */
   function onkeydown(event: KeyboardEvent): void {
     if (!play || event.altKey || event.metaKey) return;
     const key = event.key;
@@ -69,7 +70,7 @@
     else if (key === "Backspace" || key === "Delete" || key === "0") play.erase();
     else if (key in ARROWS) {
       const [rows, cols] = ARROWS[key] ?? [0, 0];
-      play.move(rows, cols);
+      play.move(rows, cols, event.shiftKey);
     } else if (key === "n" || key === "N") play.toggleNotes();
     else if (key === "z" || key === "Z" || key === "u" || key === "U") play.undo();
     else if (key === "Escape") play.clear();
@@ -111,7 +112,11 @@
     </div>
   {/if}
 
-  <p class="footer">{m["play.footer"]}</p>
+  {#if play?.several}
+    <SelectionBar {play} {m} />
+  {:else}
+    <p class="footer">{m["play.footer"]}</p>
+  {/if}
 </main>
 
 <style>

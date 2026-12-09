@@ -118,6 +118,40 @@ test("play while the puzzle is made", async ({ browser }) => {
   rmSync(`${out}/video`, { recursive: true, force: true });
 });
 
+// Several cells (05-play-cells-selected-color-popup, without the popup), in both languages, and the
+// proposed long-press cue halfway through (design.md, "Not drawn yet").
+test("play with several cells", async ({ browser }) => {
+  for (const locale of ["en-GB", "hu-HU"]) {
+    const context = await browser.newContext({ viewport: viewports[0], deviceScaleFactor: 2, locale });
+    const tab = await context.newPage();
+    await tab.goto("/play?level=hard&seed=1");
+    await tab.locator("[role=grid]").waitFor();
+    const cells = tab.locator("[role=gridcell]");
+    await cells.nth(8).click();
+    await cells.nth(14).click({ modifiers: ["Control"] });
+    await cells.nth(20).click({ modifiers: ["Control"] });
+    await tab.keyboard.press("2");
+    await tab.evaluate(() => document.fonts.ready);
+    const suffix = locale === "hu-HU" ? "-hu" : "";
+    await tab.screenshot({ path: `${out}/app-play-several${suffix}.png`, fullPage: true });
+    await context.close();
+  }
+
+  const context = await browser.newContext({ viewport: viewports[0], deviceScaleFactor: 2, hasTouch: true });
+  const tab = await context.newPage();
+  await tab.goto("/play?level=hard&seed=1");
+  await tab.locator("[role=grid]").waitFor();
+  const box = await tab.locator("[role=gridcell]").nth(14).boundingBox();
+  if (!box) throw new Error("no cell");
+  const cdp = await context.newCDPSession(tab);
+  const point = { x: box.x + box.width / 2, y: box.y + box.height / 2 };
+  await cdp.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [point] });
+  await tab.waitForTimeout(220);
+  await tab.screenshot({ path: `${out}/app-play-long-press.png`, clip: { x: 0, y: 200, width: 390, height: 400 } });
+  await cdp.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
+  await context.close();
+});
+
 // The component sheet in Hungarian, where labels run longest (02-home-hu wraps one).
 test("components in Hungarian at phone", async ({ browser }) => {
   const context = await browser.newContext({ viewport: viewports[0], deviceScaleFactor: 2, locale: "hu-HU" });

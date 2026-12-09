@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // The browser smoke test, against the production build served with the Static Web App's headers.
 // For now it covers the placeholder page; the game's flow joins it with milestones 3 and 4.
-import { expect, test } from "@playwright/test";
+import { expect, test, type Locator, type Page } from "@playwright/test";
 
 test("the placeholder loads from its own origin only, in Chakra Petch, without CSP violations", async ({
   page,
@@ -116,5 +116,86 @@ test.describe("the play screen", () => {
     await expect(page.locator("[role=gridcell][aria-selected=true]")).toHaveCount(0);
 
     expect(errors).toEqual([]);
+  });
+});
+
+test.describe("several cells", () => {
+  // Easy, seed 0: row 1 is 6 _ _ _ _ 5, so columns 2 to 5 are open.
+  const cell = (page: Page, row: number, col: number, content = "empty"): Locator =>
+    page.getByRole("gridcell", { name: `Row ${String(row)}, column ${String(col)}, ${content}` });
+  const centre = async (target: Locator): Promise<{ x: number; y: number }> => {
+    const box = await target.boundingBox();
+    if (!box) throw new Error("no box");
+    return { x: box.x + box.width / 2, y: box.y + box.height / 2 };
+  };
+  const selected = (page: Page): Locator => page.locator("[role=gridcell][aria-selected=true]");
+
+  test("are picked by mouse drag, Ctrl-click and Shift with the arrows, and noted together", async ({ page }) => {
+    await page.goto("/play?level=easy&seed=0");
+    await expect(page.getByRole("grid")).toBeVisible();
+
+    // Drag across row 1, columns 2 to 4.
+    const from = await centre(cell(page, 1, 2));
+    const to = await centre(cell(page, 1, 4));
+    await page.mouse.move(from.x, from.y);
+    await page.mouse.down();
+    await page.mouse.move(to.x, to.y, { steps: 6 });
+    await page.mouse.up();
+    await expect(selected(page)).toHaveCount(3);
+    await expect(page.getByRole("status")).toHaveText("3 cells selected");
+
+    // A digit notes itself in each.
+    await page.keyboard.press("4");
+    await expect(cell(page, 1, 2, "notes 4")).toBeVisible();
+    await expect(cell(page, 1, 4, "notes 4")).toBeVisible();
+    await expect(selected(page)).toHaveCount(3);
+
+    // Ctrl-click takes one out; Clear drops them all.
+    await cell(page, 1, 3, "notes 4").click({ modifiers: ["Control"] });
+    await expect(selected(page)).toHaveCount(2);
+    await page.getByRole("button", { name: "Clear" }).click();
+    await expect(selected(page)).toHaveCount(0);
+
+    // Shift with the arrows.
+    await cell(page, 1, 5).click();
+    await page.keyboard.press("Shift+ArrowDown");
+    await page.keyboard.press("Shift+ArrowLeft");
+    await expect(selected(page)).toHaveCount(3);
+    await page.keyboard.press("ArrowLeft");
+    await expect(selected(page)).toHaveCount(1);
+  });
+
+  test.describe("on touch", () => {
+    test.use({ hasTouch: true });
+
+    test("a long press then a drag selects; a quick swipe doesn't", async ({ page }) => {
+      await page.goto("/play?level=easy&seed=0");
+      await expect(page.getByRole("grid")).toBeVisible();
+      const cdp = await page.context().newCDPSession(page);
+      const touch = (
+        type: "touchStart" | "touchMove" | "touchEnd",
+        points: { x: number; y: number }[],
+      ): Promise<unknown> => cdp.send("Input.dispatchTouchEvent", { type, touchPoints: points });
+      const a = await centre(cell(page, 1, 2));
+      const b = await centre(cell(page, 1, 4));
+
+      // A swipe that starts moving at once is a scroll, not a selection.
+      await touch("touchStart", [a]);
+      await touch("touchMove", [{ x: a.x + 40, y: a.y }]);
+      await touch("touchMove", [b]);
+      await touch("touchEnd", []);
+      await expect(selected(page)).toHaveCount(0);
+
+      // Hold, wait for the cue to finish, then drag.
+      await touch("touchStart", [a]);
+      await expect(page.locator(".pressing")).toHaveCount(1);
+      await page.waitForTimeout(550);
+      await expect(selected(page)).toHaveCount(1);
+      await touch("touchMove", [{ x: (a.x + b.x) / 2, y: a.y }]);
+      await touch("touchMove", [b]);
+      await touch("touchEnd", []);
+      await expect(selected(page)).toHaveCount(3);
+      await expect(page.getByRole("status")).toHaveText("3 cells selected");
+    });
   });
 });
