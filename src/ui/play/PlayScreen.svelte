@@ -1,16 +1,18 @@
 <!-- SPDX-License-Identifier: GPL-3.0-or-later -->
 <!--
   The play screen (docs/design.md, "Screens", 04-play): home, level sign, clock and pause; progress;
-  the board; the digit keys; the tools; one footer line. The puzzle comes from the engine worker for
-  ?level=…&seed=… (the share-link form; the router and the version check are T-0021), or a random
-  seed. Keyboard play covers the whole screen, as in the proof of concept.
+  the board; the digit keys; the tools; one footer line. It resumes the saved game: any, or for
+  ?level=…&seed=… (the share-link form; the router and the version check are T-0021) the one with
+  that level and seed. Otherwise the engine worker makes that puzzle, or one with a random seed.
+  Keyboard play covers the whole screen, as in the proof of concept.
 -->
 <script lang="ts">
   import { onMount } from "svelte";
   import { LEVELS, isSeed, type Level } from "../../engine";
-  import { HINT_PENALTY_S, Play } from "../../game/play.svelte";
+  import { Game, savedGame } from "../../game/game.svelte";
   import { progress } from "../../game/position";
   import { catalogues, fill } from "../../i18n/messages";
+  import { browserStorage, openDocuments } from "../../storage";
   import { createEngineClient } from "../../worker/client";
   import Clock from "../components/Clock.svelte";
   import IconButton from "../components/IconButton.svelte";
@@ -27,37 +29,57 @@
   const language = useLanguage();
   const m = catalogues[language];
   const engine = createEngineClient();
+  const docs = openDocuments(browserStorage());
 
   const params = new URLSearchParams(location.search);
   const isLevel = (value: string | null): value is Level => value !== null && Object.hasOwn(LEVELS, value);
   const requested = params.get("level");
-  const level: Level = isLevel(requested) ? requested : "easy";
   const askedSeed = Number(params.get("seed"));
-  const seed =
-    params.has("seed") && isSeed(askedSeed) ? askedSeed : (crypto.getRandomValues(new Uint32Array(1))[0] ?? 0);
+  /** The puzzle the address asks for, if it names one. */
+  const wanted =
+    isLevel(requested) && params.has("seed") && isSeed(askedSeed) ? { level: requested, seed: askedSeed } : undefined;
+  const resumed = savedGame(docs, wanted);
 
-  let play = $state<Play | null>(null);
+  let game = $state<Game | null>(null);
+  const play = $derived(game?.play ?? null);
+  const level: Level = resumed?.puzzle.level ?? wanted?.level ?? (isLevel(requested) ? requested : "easy");
   let attempts = $state(0);
-  let elapsed = $state(0);
   const counts = $derived(play ? progress(play.position) : { filled: 0, total: 0 });
 
   onMount(() => {
-    let timer: ReturnType<typeof setInterval> | undefined;
-    // A simple clock for now: the game's clock, with pause and saving, is T-0020.
-    void engine
-      .generate(level, seed, (n) => (attempts = n))
-      .then((puzzle) => {
-        play = new Play(puzzle);
-        const start = performance.now();
-        // The clock stops once the puzzle is solved.
-        timer = setInterval(() => {
-          if (!play?.solved) elapsed = Math.floor((performance.now() - start) / 1000);
-        }, 1000);
-      });
+    let stopWatching: (() => void) | undefined;
+    let gone = false;
+    const begin = (next: Game): void => {
+      if (gone) return;
+      game = next;
+      stopWatching = next.watch();
+      if (!next.play.solved && document.visibilityState === "visible") next.clock.start();
+    };
+    if (resumed) begin(new Game(resumed.puzzle, docs, resumed));
+    else {
+      const seed = wanted?.seed ?? crypto.getRandomValues(new Uint32Array(1))[0] ?? 0;
+      void engine
+        .generate(level, seed, (n) => (attempts = n))
+        .then((puzzle) => {
+          begin(new Game(puzzle, docs));
+        });
+    }
     return () => {
-      clearInterval(timer);
+      gone = true;
+      game?.clock.stop();
+      game?.save();
+      stopWatching?.();
     };
   });
+
+  /** The clock stops while the page is hidden, and the game is saved. */
+  function onvisibilitychange(): void {
+    if (!game) return;
+    if (document.visibilityState === "hidden") {
+      game.clock.stop();
+      game.save();
+    } else if (!game.play.solved) game.clock.start();
+  }
 
   const ARROWS: Readonly<Record<string, readonly [number, number]>> = {
     ArrowUp: [-1, 0],
@@ -67,7 +89,7 @@
   };
 
   /** The time on the clock: what the puzzle has taken, plus a minute per hint. */
-  const shown = $derived(elapsed + (play?.hints ?? 0) * HINT_PENALTY_S);
+  const shown = $derived(game?.shown ?? 0);
 
   function hint(): void {
     void play?.hint((grid) => engine.hint(grid));
@@ -105,7 +127,8 @@
   }
 </script>
 
-<svelte:window {onkeydown} {onclick} />
+<svelte:window {onkeydown} {onclick} onpagehide={() => game?.save()} />
+<svelte:document {onvisibilitychange} />
 
 <main>
   <div class="bar">

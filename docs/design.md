@@ -145,6 +145,8 @@ Phone first (390×844), then landscape (844×390) and desktop (1280×800 and up)
 | Play, landscape | `14-…`, `15-…` | board at the left at full height; the top bar, the keys (3×2), the tools (3×2) and the footer or selection bar at the right |
 | Play, desktop | `16-play-desktop-hint` | wordmark, level sign, clock and pause at the left of the top bar; Copy link, Best times and New game at the right; board at the left (up to 620 px); progress, keys, tools, hint panel and a shortcuts line at the right |
 
+The mockups' "Wrong digits found" line on Paused and "Wrong digits" line on Solved were dropped on 2026-12-09 (tracker Q-0006): nothing counts them.
+
 On a phone, Copy link lives on Paused and Solved, so that six-letter level names fit the top bar; on desktop it is in the top bar.
 
 Tablet (600 to 1023 px) has no mockup: the brief's "Responsive layout" table says what it should do. Build it from the phone and desktop layouts and show screenshots.

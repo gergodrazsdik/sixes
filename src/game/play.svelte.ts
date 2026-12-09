@@ -1,16 +1,14 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // The game being played, as reactive state: the position, the selection (one cell or several), the
-// digit spotlight, notes mode, the colour popup, undo, and the marks Hint and Check leave. The rules are in position.ts; this keeps track of them for the screen.
-// The clock, scoring and saving join with T-0020.
+// digit spotlight, notes mode, the colour popup, undo, and the marks Hint and Check leave. The
+// rules are in position.ts; this keeps track of them for the screen. The clock and saving are in
+// game.svelte.ts.
 
 import { boxOf, colOf, rowOf, type Grid, type Puzzle, type Step } from "../engine";
 import { enterDigit, erase, isClue, paint, sees, startPosition, valueAt, type Position } from "./position";
 
 /** Undo steps kept, as in the proof of concept. */
 export const HISTORY_LIMIT = 150;
-
-/** What a hint costs on the clock (docs/BRIEF.md, "Score rule"). */
-export const HINT_PENALTY_S = 60;
 
 /** The corner cells, where a 3 sets off the firework. */
 const CORNERS: readonly number[] = [0, 5, 30, 35];
@@ -81,15 +79,29 @@ export class Play {
   canUndo = $state(false);
   /** Hint's or Check's marks, cleared by the next move. */
   marks = $state.raw<Marks | null>(null);
-  /** Hints given; each adds HINT_PENALTY_S to the time. */
+  /** Hints given; each adds a minute to the time (scoring.ts). */
   hints = $state(0);
   /** What the last placed digit finished, for the effects; null before any. */
   celebration = $state.raw<Celebration | null>(null);
   #history: Position[] = [];
 
-  constructor(puzzle: Puzzle) {
+  /** A new game, or one resumed from its position, undo history and hints. */
+  constructor(
+    puzzle: Puzzle,
+    resumed?: { readonly position: Position; readonly history: readonly Position[]; readonly hints: number },
+  ) {
     this.puzzle = puzzle;
-    this.position = startPosition(puzzle.puzzle);
+    this.position = resumed?.position ?? startPosition(puzzle.puzzle);
+    if (resumed) {
+      this.#history = resumed.history.slice(-HISTORY_LIMIT);
+      this.hints = resumed.hints;
+      this.canUndo = this.#history.length > 0;
+    }
+  }
+
+  /** The positions undo goes back to, oldest first. */
+  get history(): readonly Position[] {
+    return this.#history;
   }
 
   /** More than one cell is selected. */
