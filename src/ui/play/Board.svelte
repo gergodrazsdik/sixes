@@ -13,12 +13,17 @@
   the cells it changes filled, with the candidates it's about as amber blocks and the ones it removes
   struck through (where the player has noted them). Wrong digits after Check are struck through;
   a digit that repeats one its row, column or box already has is red at once (proposed, Q-0003).
+
+  Effects (design.md, "Effects"): a canvas over the board plays what each placed digit finished,
+  rows and columns first, then the box, then the whole grid, and the firework for a 3 in an empty
+  corner. A player's digit grows in as it's placed, as in the proof of concept.
 -->
 <script lang="ts">
   import { colorAt, hasNote, isClue, noteDigits, sees, valueAt } from "../../game/position";
   import type { Play } from "../../game/play.svelte";
   import { fill, type Catalogue } from "../../i18n/messages";
   import { colorName } from "./colors";
+  import { createEffects, reducedMotion, type Effects } from "./effects";
 
   interface Props {
     play: Play;
@@ -33,8 +38,14 @@
   /** How far a finger may move during the press before it counts as a swipe. */
   const SLOP_PX = 10;
 
+  /** Seconds between the stages of a celebration. */
+  const STAGE_GAP_S = 0.62;
+  const ALL_CELLS = Array.from({ length: 36 }, (_, c) => c);
+
   const cellEls: HTMLElement[] = [];
   let boardEl: HTMLElement | undefined = $state();
+  let fxCanvas: HTMLCanvasElement | undefined = $state();
+  let fx: Effects | null = null;
   /** The cell under a finger that is pressing, for the cue. */
   let pressing = $state<number | null>(null);
   /** A mouse or pen button is down on the board. */
@@ -189,6 +200,32 @@
     };
   });
 
+  $effect(() => {
+    if (!fxCanvas || !boardEl) return;
+    const effects = createEffects(fxCanvas, boardEl, reducedMotion);
+    fx = effects;
+    return () => {
+      effects.destroy();
+      fx = null;
+    };
+  });
+
+  // Play what each placed digit finished, as the proof of concept's enter() does.
+  $effect(() => {
+    const c = play.celebration;
+    if (!c || !fx) return;
+    const els = (cells: readonly number[]): HTMLElement[] =>
+      cells.map((cell) => cellEls[cell]).filter((el) => el !== undefined);
+    let at = 0;
+    for (const [stage, group] of [c.lines, c.boxes, c.solved ? [ALL_CELLS] : []].entries()) {
+      if (!group.length) continue;
+      for (const cells of group) fx.outline(els(cells), at, stage === 2);
+      at += STAGE_GAP_S;
+    }
+    const from = cellEls[c.cell];
+    if (c.firework && from) fx.firework(from);
+  });
+
   // Focus follows the selection while the board (or nothing) has focus, so arrows are announced.
   $effect(() => {
     const selected = play.selected;
@@ -200,78 +237,95 @@
 
 <svelte:window {onpointermove} onpointerup={endDrag} onpointercancel={endDrag} {onclickcapture} />
 
-<div
-  bind:this={boardEl}
-  class="board"
-  role="grid"
-  aria-label={m["board.label"]}
-  aria-multiselectable="true"
-  tabindex="-1"
-  {onpointerdown}
-  oncontextmenu={(event) => {
-    event.preventDefault();
-  }}
->
-  {#each SIX as row (row)}
-    <div class="row" role="row">
-      {#each SIX as col (col)}
-        {@const cell = row * 6 + col}
-        {@const digit = valueAt(play.position, cell)}
-        {@const chosen = play.isChosen(cell)}
-        {@const color = colorName(colorAt(play.position, cell))}
-        <div
-          bind:this={cellEls[cell]}
-          class="cell"
-          class:clue={isClue(play.position, cell)}
-          class:peer={!play.several && play.selected !== null && sees(cell, play.selected)}
-          class:spot={play.spotlight !== null && digit === play.spotlight}
-          class:selected={chosen && !play.several}
-          class:chosen={chosen && play.several}
-          class:pressing={pressing === cell}
-          class:tinted={color !== null}
-          class:hint-read={hintLook?.read[cell]}
-          class:hint-changed={hintLook?.changed[cell]}
-          class:wrong={wrong.includes(cell)}
-          class:clash={clashes[cell] && !wrong.includes(cell)}
-          style:--tint={color ? `var(--paint-${color}-tint)` : null}
-          class:box-right={col === 2}
-          class:box-bottom={row === 1 || row === 3}
-          data-cell={cell}
-          role="gridcell"
-          tabindex={cell === tabCell ? 0 : -1}
-          aria-selected={chosen}
-          aria-label={label(cell)}
-          onclick={() => {
-            play.select(cell);
-          }}
-          onkeydown={() => {
-            /* keys are handled for the whole screen (PlayScreen) */
-          }}
-        >
-          {#if digit}
-            <span class="digit">{digit}</span>
-          {:else}
-            <span class="notes" aria-hidden="true">
-              {#each SIX as i (i)}
-                {@const d = i + 1}
-                {@const noted = hasNote(play.position, cell, d)}
-                <span
-                  class="note"
-                  class:lit={noted && (play.spotlight === d || has(hintLook?.lit[cell], d))}
-                  class:struck={noted && has(hintLook?.struck[cell], d)}
-                >
-                  {noted ? d : ""}
-                </span>
-              {/each}
-            </span>
-          {/if}
-        </div>
-      {/each}
-    </div>
-  {/each}
+<div class="stage">
+  <div
+    bind:this={boardEl}
+    class="board"
+    role="grid"
+    aria-label={m["board.label"]}
+    aria-multiselectable="true"
+    tabindex="-1"
+    {onpointerdown}
+    oncontextmenu={(event) => {
+      event.preventDefault();
+    }}
+  >
+    {#each SIX as row (row)}
+      <div class="row" role="row">
+        {#each SIX as col (col)}
+          {@const cell = row * 6 + col}
+          {@const digit = valueAt(play.position, cell)}
+          {@const chosen = play.isChosen(cell)}
+          {@const color = colorName(colorAt(play.position, cell))}
+          <div
+            bind:this={cellEls[cell]}
+            class="cell"
+            class:clue={isClue(play.position, cell)}
+            class:peer={!play.several && play.selected !== null && sees(cell, play.selected)}
+            class:spot={play.spotlight !== null && digit === play.spotlight}
+            class:selected={chosen && !play.several}
+            class:chosen={chosen && play.several}
+            class:pressing={pressing === cell}
+            class:tinted={color !== null}
+            class:hint-read={hintLook?.read[cell]}
+            class:hint-changed={hintLook?.changed[cell]}
+            class:wrong={wrong.includes(cell)}
+            class:clash={clashes[cell] && !wrong.includes(cell)}
+            style:--tint={color ? `var(--paint-${color}-tint)` : null}
+            class:box-right={col === 2}
+            class:box-bottom={row === 1 || row === 3}
+            data-cell={cell}
+            role="gridcell"
+            tabindex={cell === tabCell ? 0 : -1}
+            aria-selected={chosen}
+            aria-label={label(cell)}
+            onclick={() => {
+              play.select(cell);
+            }}
+            onkeydown={() => {
+              /* keys are handled for the whole screen (PlayScreen) */
+            }}
+          >
+            {#if digit}
+              <span class="digit">{digit}</span>
+            {:else}
+              <span class="notes" aria-hidden="true">
+                {#each SIX as i (i)}
+                  {@const d = i + 1}
+                  {@const noted = hasNote(play.position, cell, d)}
+                  <span
+                    class="note"
+                    class:lit={noted && (play.spotlight === d || has(hintLook?.lit[cell], d))}
+                    class:struck={noted && has(hintLook?.struck[cell], d)}
+                  >
+                    {noted ? d : ""}
+                  </span>
+                {/each}
+              </span>
+            {/if}
+          </div>
+        {/each}
+      </div>
+    {/each}
+  </div>
+  <canvas bind:this={fxCanvas} class="fx" aria-hidden="true"></canvas>
 </div>
 
 <style>
+  .stage {
+    position: relative;
+  }
+
+  /* The effects canvas reaches FX_PAD (16 px) past the board, so sparks can leave it. */
+  .fx {
+    position: absolute;
+    top: -16px;
+    left: -16px;
+    width: calc(100% + 32px);
+    height: calc(100% + 32px);
+    pointer-events: none;
+  }
+
   .board {
     container-type: inline-size;
     display: grid;
@@ -408,6 +462,18 @@
     font-weight: 500;
     line-height: 1;
     text-shadow: 0 0 10px rgba(255, 61, 154, 0.6);
+  }
+
+  /* A player's digit grows in as it's placed (the proof of concept's ink). */
+  .cell:not(.clue) .digit {
+    animation: ink 160ms ease-out;
+  }
+
+  @keyframes ink {
+    from {
+      opacity: 0.3;
+      transform: scale(1.3);
+    }
   }
 
   .clue .digit {

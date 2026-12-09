@@ -14,7 +14,7 @@ Where the truth lives:
 - [docs/TRACKER.md](docs/TRACKER.md): what's open and next.
 - [handover/](handover/README.md): temporary. The proof of concept, the screen mockups and the infrastructure notes this project starts from. The last task of version 1.0 removes it (T-0028).
 
-**Current phase: milestone 3, the play screen.** Milestone 1 (the pipeline: tooling, scaffold, infrastructure, deploys, previews, the custom domain) and milestone 2 (the engine in `src/engine/`, its tests, and the worker in `src/worker/`) are done. Until a section's task is done, the section says what to build, not what exists.
+**Current phase: milestone 4, the game shell.** Milestone 1 (the pipeline: tooling, scaffold, infrastructure, deploys, previews, the custom domain), milestone 2 (the engine in `src/engine/`, its tests, and the worker in `src/worker/`) and milestone 3 (the play screen in `src/ui/play/` and `src/game/`, the hint templates in `src/i18n/`) are done. Until a section's task is done, the section says what to build, not what exists.
 
 ## Layout
 

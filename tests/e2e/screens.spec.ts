@@ -219,6 +219,48 @@ test("play with a hint, a check and a solve", async ({ browser }) => {
   await context.close();
 });
 
+// The effects in motion (07 and 08 are single frames of them): a row and its box finished, then a
+// 3 in the empty bottom right corner. A frame of each, and a video of both.
+test("play effects", async ({ browser }) => {
+  test.setTimeout(30_000);
+  const context = await browser.newContext({
+    viewport: viewports[0],
+    deviceScaleFactor: 2,
+    recordVideo: { dir: `${out}/video`, size: viewports[0] },
+  });
+  const tab = await context.newPage();
+  await tab.goto("/play?level=easy&seed=0");
+  await tab.locator("[role=grid]").waitFor();
+  await tab.evaluate(() => document.fonts.ready);
+  const cells = tab.locator("[role=gridcell]");
+  const place = async (cell: number, digit: string): Promise<void> => {
+    await cells.nth(cell).click();
+    await tab.keyboard.press(digit);
+  };
+  // Row 1 (6 4 2 3 1 5) and the top right box (315 642): fill all but cell 4, then place it.
+  for (const [cell, digit] of [
+    [1, "4"],
+    [2, "2"],
+    [3, "3"],
+    [9, "6"],
+    [11, "2"],
+  ] as const)
+    await place(cell, digit);
+  await tab.waitForTimeout(600);
+  await place(4, "1");
+  await tab.waitForTimeout(300);
+  await tab.screenshot({ path: `${out}/app-play-effects-row.png` });
+  await tab.waitForTimeout(1500);
+  await place(35, "3");
+  await tab.waitForTimeout(620);
+  await tab.screenshot({ path: `${out}/app-play-effects-firework.png` });
+  await tab.waitForTimeout(1500);
+  const video = tab.video();
+  await context.close();
+  await video?.saveAs(`${out}/app-play-effects.webm`);
+  rmSync(`${out}/video`, { recursive: true, force: true });
+});
+
 // The component sheet in Hungarian, where labels run longest (02-home-hu wraps one).
 test("components in Hungarian at phone", async ({ browser }) => {
   const context = await browser.newContext({ viewport: viewports[0], deviceScaleFactor: 2, locale: "hu-HU" });
