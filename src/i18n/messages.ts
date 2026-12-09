@@ -80,6 +80,10 @@ const en = {
   "solved.text": "Solved in {time}. No guesses needed.",
   "play.generating": "Making a puzzle",
   "play.attempts": "{attempts} tries",
+  "link.staleTitle": "An older puzzle link",
+  "link.staleText":
+    "This link is from an earlier version of Sixes, which made its puzzles differently. Its puzzle can't be made again here.",
+  "link.newPuzzle": "New {level} puzzle",
   // Hints (src/i18n/hints.ts): technique names, then one sentence per technique, filled from the
   // step. {cell} and lists of cells are cell names; a unit is "row 3", "column 2" or "box 4".
   "tech.fullHouse": "last empty cell",
@@ -201,6 +205,10 @@ const hu: Catalogue = {
   "solved.text": "Megoldva {time} alatt, találgatás nélkül.",
   "play.generating": "Feladvány készül",
   "play.attempts": "{attempts} próbálkozás",
+  "link.staleTitle": "Régebbi feladványlink",
+  "link.staleText":
+    "Ez a link a Sixes egy korábbi változatából való, amely másképp készítette a feladványokat. A feladványa itt nem készíthető el újra.",
+  "link.newPuzzle": "Új {level} feladvány",
   "tech.fullHouse": "utolsó üres cella",
   "tech.hiddenSingle": "rejtett egyes",
   "tech.nakedSingle": "meztelen egyes",

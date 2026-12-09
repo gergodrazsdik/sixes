@@ -20,7 +20,7 @@ Where the truth lives:
 
 ```text
 AGENTS.md CLAUDE.md README.md LICENSE
-src/               the app: main.ts, engine/ (the pure puzzle engine), worker/ (the engine's Web Worker and its client), game/ (the position, the game being played, its clock, scoring and saving), storage/ (the versioned localStorage documents; imports nothing from outside itself), ui/ (Svelte screens; ui/components/ the base components, ui/play/ the play screen), styles/ (tokens, font, base), i18n/ (catalogues)
+src/               the app: main.ts, engine/ (the pure puzzle engine), worker/ (the engine's Web Worker and its client), game/ (the position, the game being played, its clock, scoring and saving), storage/ (the versioned localStorage documents; imports nothing from outside itself), ui/ (Svelte screens and the router; ui/components/ the base components, ui/play/ the play screen), styles/ (tokens, font, base), i18n/ (catalogues)
 tests/             e2e/ (Playwright: smoke test, screenshots), engine/, worker/, game/, storage/, ui/, i18n/ and site/ (Vitest)
 public/            copied into the build as is: staticwebapp.config.json
 infra/bootstrap/   OpenTofu root the maintainer runs locally: state, identities, GitHub environments (README.md)

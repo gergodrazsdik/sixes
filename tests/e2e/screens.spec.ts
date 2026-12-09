@@ -354,3 +354,14 @@ for (const file of mockups) {
     await context.close();
   });
 }
+
+// Proposed: a share link from another generator version.
+test("play from an older link", async ({ browser }) => {
+  const context = await browser.newContext({ viewport: viewports[0], deviceScaleFactor: 2 });
+  const tab = await context.newPage();
+  await tab.goto("/play?level=hard&seed=5&g=999");
+  await tab.getByRole("heading", { level: 2 }).waitFor();
+  await tab.evaluate(() => document.fonts.ready);
+  await tab.screenshot({ path: `${out}/app-play-stale-link.png`, fullPage: true });
+  await context.close();
+});

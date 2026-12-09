@@ -1,24 +1,28 @@
 <!-- SPDX-License-Identifier: GPL-3.0-or-later -->
 <!--
   The play screen (docs/design.md, "Screens", 04-play): home, level sign, clock and pause; progress;
-  the board; the digit keys; the tools; one footer line. It resumes the saved game: any, or for
-  ?level=…&seed=… (the share-link form; the router and the version check are T-0021) the one with
-  that level and seed. Otherwise the engine worker makes that puzzle, or one with a random seed.
-  Keyboard play covers the whole screen, as in the proof of concept.
+  the board; the digit keys; the tools; one footer line. The address is a share link
+  (src/game/link.ts): for a puzzle, it resumes the saved game of that puzzle or makes it; for a
+  level alone, a new puzzle with a random seed; with nothing, the saved game, or a new easy one. A
+  link from another generator version can't be made again, and says so. Once the puzzle is known,
+  the address becomes its link. Keyboard play covers the whole screen, as in the proof of concept.
 -->
 <script lang="ts">
   import { onMount } from "svelte";
-  import { LEVELS, isSeed, type Level } from "../../engine";
+  import type { Level } from "../../engine";
   import { Game, savedGame } from "../../game/game.svelte";
+  import { puzzleLink, readLink } from "../../game/link";
   import { progress } from "../../game/position";
   import { catalogues, fill } from "../../i18n/messages";
   import { browserStorage, openDocuments } from "../../storage";
-  import { createEngineClient } from "../../worker/client";
   import Clock from "../components/Clock.svelte";
   import IconButton from "../components/IconButton.svelte";
   import LevelSign from "../components/LevelSign.svelte";
   import Progress from "../components/Progress.svelte";
+  import Button from "../components/Button.svelte";
+  import { engine } from "../engine";
   import { useLanguage } from "../locale";
+  import { router } from "../router.svelte";
   import Board from "./Board.svelte";
   import ColorPopup from "./ColorPopup.svelte";
   import MarksPanel from "./MarksPanel.svelte";
@@ -28,21 +32,25 @@
 
   const language = useLanguage();
   const m = catalogues[language];
-  const engine = createEngineClient();
   const docs = openDocuments(browserStorage());
 
-  const params = new URLSearchParams(location.search);
-  const isLevel = (value: string | null): value is Level => value !== null && Object.hasOwn(LEVELS, value);
-  const requested = params.get("level");
-  const askedSeed = Number(params.get("seed"));
-  /** The puzzle the address asks for, if it names one. */
-  const wanted =
-    isLevel(requested) && params.has("seed") && isSeed(askedSeed) ? { level: requested, seed: askedSeed } : undefined;
-  const resumed = savedGame(docs, wanted);
+  interface Props {
+    /** The address's query: what to play. */
+    params: URLSearchParams;
+  }
+
+  const { params }: Props = $props();
+  // The view is made again for every visit (Root.svelte), so the address is read once.
+  // svelte-ignore state_referenced_locally
+  const asked = readLink(params);
+  const wanted = asked.kind === "puzzle" ? asked : undefined;
+  const resumed = asked.kind === "puzzle" || asked.kind === "none" ? savedGame(docs, wanted) : null;
+  /** A link from another generator version: its puzzle can't be made here. */
+  const stale = asked.kind === "other-version";
 
   let game = $state<Game | null>(null);
   const play = $derived(game?.play ?? null);
-  const level: Level = resumed?.puzzle.level ?? wanted?.level ?? (isLevel(requested) ? requested : "easy");
+  const level: Level = resumed?.puzzle.level ?? (asked.kind === "none" ? "easy" : asked.level);
   let attempts = $state(0);
   const counts = $derived(play ? progress(play.position) : { filled: 0, total: 0 });
 
@@ -53,12 +61,14 @@
       if (gone) return;
       game = next;
       stopWatching = next.watch();
+      const { puzzle } = next.play;
+      router.amend(puzzleLink(puzzle.level, puzzle.seed, puzzle.version));
       if (!next.play.solved && document.visibilityState === "visible") next.clock.start();
     };
     if (resumed) begin(new Game(resumed.puzzle, docs, resumed));
-    else {
+    else if (!stale) {
       const seed = wanted?.seed ?? crypto.getRandomValues(new Uint32Array(1))[0] ?? 0;
-      void engine
+      void engine()
         .generate(level, seed, (n) => (attempts = n))
         .then((puzzle) => {
           begin(new Game(puzzle, docs));
@@ -92,7 +102,7 @@
   const shown = $derived(game?.shown ?? 0);
 
   function hint(): void {
-    void play?.hint((grid) => engine.hint(grid));
+    void play?.hint((grid) => engine().hint(grid));
   }
 
   /**
@@ -147,6 +157,15 @@
       {#if play.colorOpen}<ColorPopup {play} {m} />{/if}
     </div>
     <Tools {play} {m} onhint={hint} />
+  {:else if stale}
+    <!-- Proposed: a link from another generator version, in the board's place. -->
+    <section class="stale" aria-labelledby="stale-title">
+      <h2 id="stale-title">{m["link.staleTitle"]}</h2>
+      <p>{m["link.staleText"]}</p>
+      <Button variant="primary" href="/play?level={level}">
+        {fill(m["link.newPuzzle"], { level: m[`level.${level}`] })}
+      </Button>
+    </section>
   {:else}
     <!-- The board's place while the worker makes the puzzle (design.md, "Generating a puzzle"). -->
     <div class="making" role="status">
@@ -158,7 +177,9 @@
     </div>
   {/if}
 
-  {#if play && (play.marks || play.solved)}
+  {#if stale}
+    <!-- The stale link's panel says it all. -->
+  {:else if play && (play.marks || play.solved)}
     <MarksPanel {play} {m} {language} seconds={shown} />
   {:else if play?.several}
     <SelectionBar {play} {m} />
@@ -309,6 +330,34 @@
     color: var(--muted);
     font-size: 13px;
     font-variant-numeric: tabular-nums;
+  }
+
+  .stale {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    justify-content: center;
+    aspect-ratio: 1;
+    padding: 24px;
+    background: var(--panel);
+    border: 1.5px solid var(--line-soft);
+  }
+
+  .stale h2 {
+    margin: 0;
+    color: var(--cyan);
+    font-size: 15px;
+    font-weight: 700;
+    letter-spacing: var(--tracking-label);
+    text-shadow: 0 0 10px rgba(56, 225, 255, 0.6);
+    text-transform: uppercase;
+  }
+
+  .stale p {
+    margin: 0 0 6px;
+    color: var(--text);
+    font-size: 15px;
+    line-height: 1.45;
   }
 
   .footer {

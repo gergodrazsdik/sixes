@@ -10,7 +10,6 @@ Next free IDs: T-0029, F-0011, Q-0012, MT-0003.
 
 <!-- the next 3–5 items, in order; agents pick work from here -->
 
-1. T-0021 Routing and share links
 1. T-0022 Home and New game
 1. T-0023 Paused, Solved, Best times, Settings and How to play
 
@@ -72,7 +71,7 @@ Done when nothing the proof of concept does is missing.
 Done when a solved puzzle shows up in best times after a reload.
 
 - [x] T-0020 `src/game/` and `src/storage/`: game state as runes in plain modules, the clock, scoring, the three versioned localStorage documents with migrations and failure handling. Done 2026-12-09, [#36](https://github.com/gergodrazsdik/sixes/pull/36)
-- [ ] T-0021 Routing (`/`, `/play`, `/scores`) through the History API, and share links with level, seed and generator version
+- [x] T-0021 Routing (`/`, `/play`, `/scores`) through the History API, and share links with level, seed and generator version. Done 2026-12-09, [#37](https://github.com/gergodrazsdik/sixes/pull/37)
 - [ ] T-0022 Home and New game; Home shows the day streak (Q-0005)
 - [ ] T-0023 Paused, Solved, Best times, Settings and How to play
 
@@ -89,7 +88,7 @@ This is version 1.0.
 ## Findings
 
 - [x] F-0001 azurerm reads a Static Web App's deployment token on every refresh, so a root that holds the app needs `listSecrets` for whoever plans it, and its state holds the token. dg-dns kept its Static Web App in the bootstrap for that reason (its `bootstrap/mta_sts.tf`). Decide in T-0003. Settled by ADR 0001 (azapi)
-- [ ] F-0002 Static Web Apps exist in five regions only (centralus, eastus2, westus2, westeurope, eastasia), and westeurope refused this subscription on 2026-12-02 ("not accepting new customers"); dg-dns uses `eastus2`. The region holds metadata only: content is served from the edge everywhere
+- [x] F-0002 Static Web Apps exist in five regions only (centralus, eastus2, westus2, westeurope, eastasia), and westeurope refused this subscription on 2026-12-02 ("not accepting new customers"); dg-dns uses `eastus2`. The region holds metadata only: content is served from the edge everywhere. Settled by T-0005: `infra/app` defaults to `eastus2` and accepts only those five regions ([#37](https://github.com/gergodrazsdik/sixes/pull/37))
 - [ ] F-0003 The zone's CAA records allow DigiCert only. Static Web Apps' managed certificates come from DigiCert, so no CAA change is needed; any other certificate authority would be refused
 - [ ] F-0004 The mockups in `handover/design/` were never rendered by their author. The first task that builds a screen checks its mockup in a browser and notes what was off. All sixteen render (`just screens`); seen so far: in `02-home-hu` "LEGJOBB IDŐK" wraps to two lines in its button; the label is now "Toplista", which fits (maintainer, 2026-12-09); `04-play` renders as drawn
 - [ ] F-0005 Under the Content Security Policy (`style-src 'self'`), a static `style="…"` attribute in Svelte markup is refused; dynamic style attributes and the `style:` directive work, because Svelte sets them through the DOM. Checked in Chromium in T-0002; the smoke test fails on any violation
