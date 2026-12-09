@@ -10,7 +10,6 @@ Next free IDs: T-0029, F-0010, Q-0010, MT-0003.
 
 <!-- the next 3–5 items, in order; agents pick work from here -->
 
-1. T-0007 The ruleset on `main` and `scripts/github-settings.sh`
 1. T-0008 The custom domain (ask `@dns`; F-0006)
 1. T-0009 Engine port (can start as soon as T-0002 is in; it doesn't wait for the infrastructure)
 
@@ -18,11 +17,11 @@ Next free IDs: T-0029, F-0010, Q-0010, MT-0003.
 
 Things only the maintainer does. Agents prepare them and say when one is due.
 
-- [ ] Merge the handover pull request; set pull requests to "collaborators only" in the repository settings (Q-0007)
-- [ ] Apply the ruleset on `main` once T-0007 has the file (`just github-settings`)
+- [x] Merge the handover pull request. Pull requests "collaborators only" is now part of `just github-settings` (Q-0007)
+- [ ] Apply the settings and the ruleset once T-0007 is merged: `just github-settings`, then `just github-settings-check`
 - [ ] Run the bootstrap once T-0004 is merged: `bootstrap-first-run`, `bootstrap-apply`, `bootstrap-migrate`
 - [ ] Approve the first `infra-apply` (T-0005), then ask the `@dns` session for the `sixes` record, or let the agent ask (T-0008)
-- [ ] After T-0006 merges, run `just bootstrap-apply` once more: the deploy identity's role gains `builds/read` and `builds/delete`, to delete closed pull requests' previews
+- [x] After T-0006 merges, run `just bootstrap-apply` once more: the deploy identity's role gains `builds/read` and `builds/delete`, to delete closed pull requests' previews. Done 2026-12-09 (no changes: #9's role change was already applied)
 
 ## Tasks
 
@@ -36,7 +35,7 @@ Done when a pull request gets a preview URL and `main` deploys a placeholder pag
 - [x] T-0004 `infra/bootstrap`, adapted from hu-transit-mcp-remote's: state storage and Key Vault key, `rg-sixes-prod`, plan, apply and deploy identities with GitHub OIDC (ADR 0001: the deploy identity has only `listSecrets` and the `prod` environment), GitHub environments, secrets and variables, the budget; `bootstrap-*` recipes; `infra-static` workflow with the `setup-infra-tools` action. Done 2026-12-08, [#7](https://github.com/gergodrazsdik/sixes/pull/7)
 - [x] T-0005 `infra/app`: the Static Web App through azapi (Free, `eastus2`: F-0002; ADR 0001) and the custom domain behind a variable; `infra-plan` and `infra-apply` workflows; plan summaries with addresses and counts only; and the `drift` workflow (Q-0009). Done 2026-12-08, [#8](https://github.com/gergodrazsdik/sixes/pull/8)
 - [x] T-0006 Deploy: `main` to production on merge, with the token fetched by the deploy identity; pull request previews from a trusted `workflow_run` workflow, closed with the pull request. First check the two open points in ADR 0001 (the deploy action outside a `pull_request` event; Dependabot and `workflow_run`). Done 2026-12-08, [#9](https://github.com/gergodrazsdik/sixes/pull/9); the first pull request after the merge confirms the preview lands in its named environment
-- [ ] T-0007 `.github/rulesets/main.json` (pull requests only, squash, signed commits, linear history, required checks) and `scripts/github-settings.sh`, as in hu-transit-mcp-remote
+- [x] T-0007 `.github/rulesets/main.json` (pull requests only, squash, signed commits, linear history, required checks) and `scripts/github-settings.sh`, as in hu-transit-mcp-remote. Done 2026-12-09, [#13](https://github.com/gergodrazsdik/sixes/pull/13); it also sets issues on and pull requests to collaborators only (Q-0007)
 - [ ] T-0008 The custom domain `sixes.gergodrazsdik.com`: ask the `@dns` session for the record ([handover/infra.md](../handover/infra.md#the-custom-domain)), then turn the domain variable on
 
 ### Milestone 2: engine port
@@ -101,7 +100,7 @@ For the maintainer. An agent that reaches one asks before building on a guess.
 - [ ] Q-0004 The states the design doesn't draw (docs/design.md, "Not drawn yet"): propose each with a screenshot
 - [ ] Q-0005 The brief stores a day streak in `sixes.scores`, and no screen shows it. Show it on Home or Best times, or drop it?
 - [ ] Q-0006 Paused and Solved show "wrong digits", which the brief's `sixes.game` document doesn't list. Count them (found by Check), or drop the line?
-- [ ] Q-0007 Repository settings: pull requests "collaborators only" (agents still open them), issues on?
+- [x] Q-0007 Repository settings: pull requests "collaborators only" (agents still open them), issues on? Answered 2026-12-09: issues on (wiki and projects off), pull requests from collaborators only, both set by `just github-settings`
 - [x] Q-0008 Should production deploys wait for an approval in a `prod` environment, as in hu-transit-mcp-remote, or deploy on merge? Answered 2026-12-08 in ADR 0001: deploy on merge; `infra-apply` keeps its reviewer
 - [x] Q-0009 Should Sixes have hu-transit-mcp-remote's weekly `drift` workflow? [handover/infra.md](../handover/infra.md) lists it among what to take; the brief's workflow list (lint, app, infra-static, infra-plan, infra-apply) doesn't have it. Decide with T-0005. Answered 2026-12-08: yes, added with T-0005
 
