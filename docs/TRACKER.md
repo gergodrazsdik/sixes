@@ -4,7 +4,7 @@ What's open and next. Agents keep it current; humans skim it. Rules are in [AGEN
 
 Legend: [ ] todo · [~] in progress · [x] done · [-] dropped · [!] blocked/needs a decision
 
-Next free IDs: T-0029, F-0011, Q-0012, MT-0003.
+Next free IDs: T-0029, F-0012, Q-0012, MT-0003.
 
 ## Now
 
@@ -100,6 +100,7 @@ This is version 1.0.
 - [x] F-0008 The preview workflow's cleanup ran on `pull_request_target`, and its first run (when #9 closed) failed at startup: GitHub restricts that trigger on public repositories unless an Actions policy allows it. The cleanup now deletes the previews of pull requests that are no longer open, after every `app` run, daily and before each deploy, with no `pull_request_target`. Fixed 2026-12-09, [#11](https://github.com/gergodrazsdik/sixes/pull/11)
 - [x] F-0009 The preview cleanup's first run deleted `pr11` but failed: `az staticwebapp environment delete` waits on the operation through `Microsoft.Web/locations/staticSitesOperationStatuses/read`, a subscription-level read outside the deploy role's resource group. The script now sends the delete to the REST API without waiting. The Azure CLI error printed the deploy identity's object ID in that run's public log (an identifier, not a credential). Fixed 2026-12-09, [#12](https://github.com/gergodrazsdik/sixes/pull/12)
 - [x] F-0010 The `infra-apply` that turned the custom domain on created it in Azure (it serves, with a DigiCert certificate) and then failed waiting for the operation: azurerm polls `Microsoft.Web/locations/staticSitesOperationStatuses/read` at subscription scope, outside the apply identity's resource group, so the state doesn't hold the domain. Fix: a subscription-scoped role for the apply identity (bootstrap) with `Microsoft.Web/locations/*/read`, since Azure refuses a role that names the operation-status read itself (not a listed action), an `import` block that adopts the domain, and plan scripts that count an import as a change. As with F-0009, the Azure CLI error put an identity's object ID in the public log. Fix: [#15](https://github.com/gergodrazsdik/sixes/pull/15). Fixed 2026-12-09: the `infra-apply` after #15 imported the domain (1 imported, 0 changed)
+- [x] F-0011 Settings' Source code button opened GitHub in the app's own tab (maintainer, 2026-12-10). It now opens a new tab, and a screen reader hears "(opens in a new tab)" after the label. Fixed 2026-12-10
 
 ## Questions
 

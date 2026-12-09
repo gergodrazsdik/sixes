@@ -78,7 +78,7 @@
       {#snippet icon()}<Icon name="help" />{/snippet}
       {m["action.howToPlay"]}
     </Button>
-    <Button href={source}>{m["settings.source"]}</Button>
+    <Button href={source} newTab={m["link.newTab"]}>{m["settings.source"]}</Button>
   </div>
   <p class="footer">{m["settings.footer"]}</p>
 </main>

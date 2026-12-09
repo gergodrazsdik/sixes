@@ -598,6 +598,12 @@ test.describe("Settings and How to play", () => {
     await expect(page.getByRole("heading", { level: 1 })).toHaveText("Settings");
     await expect(page.getByRole("radio", { name: "English" })).toHaveAttribute("aria-checked", "true");
 
+    // The source code opens in a new tab, and says so to a screen reader.
+    const source = page.getByRole("link", { name: "Source code (opens in a new tab)" });
+    await expect(source).toHaveAttribute("target", "_blank");
+    await expect(source).toHaveAttribute("rel", "noopener noreferrer");
+    await expect(source).toHaveAttribute("href", "https://github.com/gergodrazsdik/sixes");
+
     const animations = page.getByRole("switch", { name: "Sparks and fireworks" });
     await expect(animations).toHaveAttribute("aria-checked", "true");
     await animations.click();
