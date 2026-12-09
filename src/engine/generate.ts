@@ -29,13 +29,27 @@ export interface Puzzle extends Attempt {
   readonly attempts: number;
 }
 
-/** The puzzle for a level and a seed (an unsigned 32-bit integer). */
-export function generate(level: Level, seed: number): Puzzle {
+/**
+ * generate(), one attempt at a time: yields the number of attempts made after each rejected one,
+ * and returns the puzzle. The worker runs it in slices, so it can answer hints and report progress
+ * while a puzzle is being made.
+ */
+export function* generating(level: Level, seed: number): Generator<number, Puzzle, void> {
   if (!isSeed(seed)) throw new RangeError(`not a seed: ${String(seed)} (an integer from 0 to 4294967295)`);
   const rnd = mulberry32(seed);
   for (let attempts = 1; attempts <= MAX_ATTEMPTS; attempts++) {
     const made = attempt(level, rnd);
     if (made) return { ...made, seed, version: GENERATOR_VERSION, attempts };
+    yield attempts;
   }
   throw new Error(`no ${level} puzzle from seed ${String(seed)} in ${String(MAX_ATTEMPTS)} attempts`);
+}
+
+/** The puzzle for a level and a seed (an unsigned 32-bit integer). */
+export function generate(level: Level, seed: number): Puzzle {
+  const steps = generating(level, seed);
+  for (;;) {
+    const next = steps.next();
+    if (next.done) return next.value;
+  }
 }
