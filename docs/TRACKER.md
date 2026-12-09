@@ -71,7 +71,7 @@ Done when nothing the proof of concept does is missing.
 
 Done when a solved puzzle shows up in best times after a reload.
 
-- [x] T-0020 `src/game/` and `src/storage/`: game state as runes in plain modules, the clock, scoring, the three versioned localStorage documents with migrations and failure handling. Done 2026-12-09
+- [x] T-0020 `src/game/` and `src/storage/`: game state as runes in plain modules, the clock, scoring, the three versioned localStorage documents with migrations and failure handling. Done 2026-12-09, [#36](https://github.com/gergodrazsdik/sixes/pull/36)
 - [ ] T-0021 Routing (`/`, `/play`, `/scores`) through the History API, and share links with level, seed and generator version
 - [ ] T-0022 Home and New game
 - [ ] T-0023 Paused, Solved, Best times, Settings and How to play
