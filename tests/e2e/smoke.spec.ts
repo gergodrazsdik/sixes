@@ -50,8 +50,10 @@ test("the component sheet loads from its own origin only, without CSP violations
   expect(errors).toEqual([]);
 });
 
-test("a route the app owns falls back to the page", async ({ page }) => {
+test("the app's routes, and any other path, load the page", async ({ page }) => {
   await page.goto("/scores");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Best times");
+  await page.goto("/somewhere/else");
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Sixes");
 });
 
@@ -497,5 +499,131 @@ test.describe("Home and New game", () => {
     await page.reload();
     await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
     await expect(page.getByText("days in a row")).toHaveCount(0);
+  });
+});
+
+test.describe("Paused, Solved and Best times", () => {
+  // Easy, seed 0: the clues and the solution.
+  const PUZZLE = "600005005040306500050003001036063250";
+  const SOLUTION = "642315135642316524254163521436463251";
+
+  const solve = async (page: Page, from = 0): Promise<void> => {
+    const cells = page.getByRole("gridcell");
+    for (let cell = from; cell < 36; cell++) {
+      if (PUZZLE[cell] !== "0") continue;
+      await cells.nth(cell).click();
+      await page.keyboard.press(SOLUTION[cell] ?? "0");
+    }
+  };
+
+  test("Pause hides the grid and stops the clock; Resume and Start over", async ({ page }) => {
+    await page.goto("/play?level=easy&seed=0");
+    await page.getByRole("gridcell", { name: "Row 1, column 2, empty" }).click();
+    await page.keyboard.press("4");
+    await expect(page.getByRole("timer")).toHaveText("00:01");
+    await page.getByRole("button", { name: "Pause" }).click();
+    await expect(page.getByRole("heading", { name: "Paused" })).toBeVisible();
+    await expect(page.getByRole("grid")).toHaveCount(0);
+    await expect(page.getByText("1 of 20")).toBeVisible();
+    const stopped = await page.locator(".clock").textContent();
+    await page.waitForTimeout(1500);
+    await expect(page.locator(".clock")).toHaveText(stopped ?? "");
+    // Keys do nothing while paused.
+    await page.keyboard.press("5");
+
+    await page.getByRole("button", { name: "Resume" }).click();
+    await expect(page.getByRole("gridcell", { name: "Row 1, column 2, your 4" })).toBeVisible();
+
+    await page.getByRole("button", { name: "Pause" }).click();
+    await page.getByRole("button", { name: "Start over" }).click();
+    await expect(page.getByRole("gridcell", { name: "Row 1, column 2, empty" })).toBeVisible();
+    await expect(page.getByRole("timer")).toHaveText(/^00:0[01]$/);
+  });
+
+  test("Show solution fills the grid and ends the game without a score", async ({ page }) => {
+    await page.goto("/play?level=easy&seed=0");
+    await page.getByRole("gridcell", { name: "Row 1, column 2, empty" }).click();
+    await page.keyboard.press("4");
+    await page.getByRole("button", { name: "Pause" }).click();
+    await page.getByRole("button", { name: "Show solution" }).click();
+    await expect(page.getByRole("heading", { name: "Solution" })).toBeVisible();
+    await expect(page.getByRole("gridcell", { name: "Row 1, column 3, your 2" })).toBeVisible();
+    const stored = await page.evaluate(() => [
+      localStorage.getItem("sixes.game"),
+      localStorage.getItem("sixes.scores"),
+    ]);
+    expect(stored).toEqual([null, null]);
+    await page.getByRole("button", { name: "New game" }).click();
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText("New game");
+  });
+
+  test("a solve shows Solved, which leads to the next puzzle and to Best times", async ({ page }) => {
+    await page.goto("/scores");
+    await expect(page.getByText("Nothing solved yet.")).toBeVisible();
+    await page.goto("/play?level=easy&seed=0");
+    await solve(page);
+    await expect(page.getByRole("heading", { name: "Solved" })).toBeVisible();
+    await expect(page.getByText("How you got there")).toBeVisible();
+    await expect(page.getByText("No hints")).toBeVisible();
+
+    await page.getByRole("button", { name: "Next Easy puzzle" }).click();
+    await expect(page).toHaveURL(/\/play\?level=easy&seed=\d+&g=1$/);
+    await expect(page.getByRole("grid")).toBeVisible();
+    expect(page.url()).not.toContain("seed=0&");
+
+    await page.goto("/play?level=easy&seed=0");
+    await solve(page);
+    await page.getByRole("button", { name: "Best times" }).click();
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText("Best times");
+    await expect(page.getByText("2 solved · avg")).toBeVisible();
+    await expect(page.getByRole("listitem").filter({ hasText: "Today" })).toHaveCount(2);
+  });
+
+  test("Copy link copies the puzzle's address", async ({ page, context, baseURL }) => {
+    await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+    await page.goto("/play?level=easy&seed=0");
+    await page.getByRole("button", { name: "Pause" }).click();
+    await page.getByRole("button", { name: "Copy link to this puzzle" }).click();
+    await expect(page.getByRole("button", { name: "Link copied" })).toBeVisible();
+    expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(
+      `${baseURL ?? ""}/play?level=easy&seed=0&g=1`,
+    );
+  });
+});
+
+test.describe("Settings and How to play", () => {
+  test("Settings changes the language and the animations, and both stay", async ({ page }) => {
+    await page.goto("/");
+    await page.getByRole("button", { name: "Settings" }).click();
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText("Settings");
+    await expect(page.getByRole("radio", { name: "English" })).toHaveAttribute("aria-checked", "true");
+
+    const animations = page.getByRole("switch", { name: "Sparks and fireworks" });
+    await expect(animations).toHaveAttribute("aria-checked", "true");
+    await animations.click();
+    await expect(animations).toHaveAttribute("aria-checked", "false");
+    await expect(page.locator("html")).toHaveAttribute("data-animations", "off");
+
+    await page.getByRole("radio", { name: "Magyar" }).click();
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText("Beállítások");
+    await page.reload();
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText("Beállítások");
+    await expect(page.getByRole("switch", { name: "Szikrák és tűzijáték" })).toHaveAttribute("aria-checked", "false");
+    await expect(page.locator("html")).toHaveAttribute("lang", "hu");
+
+    await page.getByRole("button", { name: "Vissza" }).click();
+    await expect(page.getByRole("button", { name: "Új játék" })).toBeVisible();
+  });
+
+  test("How to play leads to New game", async ({ page }) => {
+    await page.goto("/");
+    await page.getByRole("button", { name: "How to play" }).click();
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText("How to play");
+    await page.getByRole("button", { name: "Pick a level" }).click();
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText("New game");
+    await page.goBack();
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText("How to play");
+    await page.goBack();
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText("Sixes");
   });
 });

@@ -30,6 +30,8 @@ export class Game {
   readonly clock: Clock;
   /** What the solve recorded, once the puzzle is solved. */
   recorded = $state.raw<Recorded | null>(null);
+  /** Show solution ended the game: no score, nothing saved. */
+  revealed = $state(false);
   readonly #docs: Documents;
   readonly #today: () => string;
   /** The position a new game starts from: it isn't saved until the player does something. */
@@ -60,7 +62,7 @@ export class Game {
    */
   save(): void {
     const play = this.play;
-    if (this.recorded || play.solved) return;
+    if (this.recorded || this.revealed || play.solved) return;
     if (!this.#touched) {
       if (play.position === this.#first && play.hints === 0) return;
       this.#touched = true;
@@ -71,7 +73,7 @@ export class Game {
 
   /** Once solved: stop the clock, record the score and forget the game in progress. */
   finish(): void {
-    if (this.recorded || !this.play.solved) return;
+    if (this.recorded || this.revealed || !this.play.solved) return;
     this.clock.stop();
     const recorded = recordSolve(this.#docs.scores.read(), {
       level: this.level,
@@ -83,6 +85,20 @@ export class Game {
     this.#docs.scores.write(recorded.scores);
     this.#docs.game.remove();
     this.recorded = recorded;
+  }
+
+  /** Show solution: the board shows it, the clock stops, and the game ends without a score. */
+  reveal(): void {
+    if (this.recorded || this.revealed) return;
+    this.revealed = true;
+    this.clock.stop();
+    this.play.reveal();
+    this.#docs.game.remove();
+  }
+
+  /** Start over: forget the saved game; the caller starts a new session on the same puzzle. */
+  forget(): void {
+    this.#docs.game.remove();
   }
 
   /**

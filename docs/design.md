@@ -173,7 +173,9 @@ Colours here: outlines and their sparks in cyan with amber and `--text` glints; 
 
 These states have no mockup. Propose each in its pull request with a screenshot (tracker Q-0004):
 
-- "Link copied" feedback.
-- The switch's off state.
-- A share link from an older generator version (proposed with T-0021: a panel in the board's place, with a button for a new puzzle of the same level), and the first-run state of Home (no game to continue; proposed with T-0022: the Continue card is left out) and Best times (nothing solved).
+- "Link copied" feedback (proposed with T-0023): the button's label becomes "Link copied" and its icon a check, for two seconds; a screen reader hears it.
+- The switch's off state (proposed with T-0023): the knob at the left in `--dim`, a `--line` border, no fill and no glow.
+- A share link from an older generator version (proposed with T-0021: a panel in the board's place, with a button for a new puzzle of the same level), and the first-run state of Home (no game to continue; proposed with T-0022: the Continue card is left out) and Best times (nothing solved; proposed with T-0023: zeros, every level "Not solved yet" with Try it, and a line in place of the recent games).
+- After Show solution (proposed with T-0023): the board shows the solution, the tools that change it are off, and a cyan panel in the footer's place says the game ended without a score, with New game.
+- When Solved appears (proposed with T-0023): 2.4 s after the last digit, so its outlines and firework play first; 0.6 s with reduced motion or the Animations setting off. Without a previous best, Solved shows neither "New best" nor "Previous best". Only the hardest technique's chips are amber, and none when the solve needed one tier only.
 - The day streak on Home (Q-0005; proposed with T-0022): under the tagline, a tag like the offline one (`--ground`, 1 px `--line-soft` border, `--muted` 12 px uppercase) saying "3 days in a row", from two days on and while the last solve was today or yesterday.

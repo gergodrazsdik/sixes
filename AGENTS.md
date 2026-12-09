@@ -14,13 +14,13 @@ Where the truth lives:
 - [docs/TRACKER.md](docs/TRACKER.md): what's open and next.
 - [handover/](handover/README.md): temporary. The proof of concept, the screen mockups and the infrastructure notes this project starts from. The last task of version 1.0 removes it (T-0028).
 
-**Current phase: milestone 4, the game shell.** Milestone 1 (the pipeline: tooling, scaffold, infrastructure, deploys, previews, the custom domain), milestone 2 (the engine in `src/engine/`, its tests, and the worker in `src/worker/`) and milestone 3 (the play screen in `src/ui/play/` and `src/game/`, the hint templates in `src/i18n/`) are done. Until a section's task is done, the section says what to build, not what exists.
+**Current phase: milestone 5, polish and release.** Milestone 1 (the pipeline: tooling, scaffold, infrastructure, deploys, previews, the custom domain), milestone 2 (the engine in `src/engine/`, its tests, and the worker in `src/worker/`), milestone 3 (the play screen in `src/ui/play/` and `src/game/`, the hint templates in `src/i18n/`) and milestone 4 (the game shell: storage, routing and share links, and every screen) are done. Until a section's task is done, the section says what to build, not what exists.
 
 ## Layout
 
 ```text
 AGENTS.md CLAUDE.md README.md LICENSE
-src/               the app: main.ts, engine/ (the pure puzzle engine), worker/ (the engine's Web Worker and its client), game/ (the position, the game being played, its clock, scoring and saving), storage/ (the versioned localStorage documents; imports nothing from outside itself), ui/ (Svelte screens and the router; ui/components/ the base components, ui/play/ the play screen), styles/ (tokens, font, base), i18n/ (catalogues)
+src/               the app: main.ts, engine/ (the pure puzzle engine), worker/ (the engine's Web Worker and its client), game/ (the position, the game being played, its clock, scoring and saving), storage/ (the versioned localStorage documents; imports nothing from outside itself), ui/ (Svelte screens and the router; ui/components/ the base components, ui/play/ the play screen with New game, Paused and Solved, ui/home/ Home, ui/scores/ Best times, ui/sheets/ Settings and How to play), styles/ (tokens, font, base), i18n/ (catalogues)
 tests/             e2e/ (Playwright: smoke test, screenshots), engine/, worker/, game/, storage/, ui/, i18n/ and site/ (Vitest)
 public/            copied into the build as is: staticwebapp.config.json
 infra/bootstrap/   OpenTofu root the maintainer runs locally: state, identities, GitHub environments (README.md)

@@ -10,7 +10,11 @@ Next free IDs: T-0029, F-0011, Q-0012, MT-0003.
 
 <!-- the next 3–5 items, in order; agents pick work from here -->
 
-1. T-0023 Paused, Solved, Best times, Settings and How to play
+1. T-0024 Responsive passes: phone landscape, tablet, desktop
+1. T-0025 Keyboard and screen-reader pass; axe in the browser tests
+1. T-0027 Offline: service worker, manifest and icons (Q-0011)
+1. T-0026 Measure the performance targets
+1. T-0028 Hungarian catalogue review; remove `handover/`
 
 ## Maintainer steps
 
@@ -72,7 +76,7 @@ Done when a solved puzzle shows up in best times after a reload.
 - [x] T-0020 `src/game/` and `src/storage/`: game state as runes in plain modules, the clock, scoring, the three versioned localStorage documents with migrations and failure handling. Done 2026-12-09, [#36](https://github.com/gergodrazsdik/sixes/pull/36)
 - [x] T-0021 Routing (`/`, `/play`, `/scores`) through the History API, and share links with level, seed and generator version. Done 2026-12-09, [#37](https://github.com/gergodrazsdik/sixes/pull/37)
 - [x] T-0022 Home and New game; Home shows the day streak (Q-0005). Done 2026-12-09
-- [ ] T-0023 Paused, Solved, Best times, Settings and How to play
+- [x] T-0023 Paused, Solved, Best times, Settings and How to play. Done 2026-12-09
 
 ### Milestone 5: polish and release
 
@@ -81,7 +85,7 @@ This is version 1.0.
 - [ ] T-0024 Responsive passes: phone landscape, tablet, desktop, with screenshots against the mockups
 - [ ] T-0025 Keyboard and screen-reader pass; axe in the browser tests
 - [ ] T-0026 Measure the performance targets on a mid-range phone and record the numbers
-- [ ] T-0027 Offline: service worker generated at build time, web app manifest and icons (Q-0011); the browser test loads the app with the network off
+- [ ] T-0027 Offline: service worker generated at build time, web app manifest and icons (Q-0011); Home's offline tag and Settings' offline and version card (01, 12); the browser test loads the app with the network off
 - [ ] T-0028 Hungarian catalogue; then remove `handover/`, the lint exclusions for it and `tests/engine/poc-parity.test.ts` (it reads the proof of concept), and move what's still useful into `docs/`
 
 ## Findings
@@ -104,7 +108,7 @@ For the maintainer. An agent that reaches one asks before building on a guess.
 - [x] Q-0001 Does `infra/app` own the Static Web App, with a narrow `listSecrets` role for the plan identity, or does the bootstrap own it and `infra/app` hold only what's left (F-0001)? Answered 2026-12-08 in ADR 0001: `infra/app`, through azapi, so no identity needs `listSecrets`
 - [x] Q-0002 How does the deploy job authenticate: the deployment token as a GitHub secret written by OpenTofu, or fetched at deploy time by the apply identity? Pull request previews need it in pull request runs, where Dependabot gets no secrets. Answered 2026-12-08 in ADR 0001: fetched at deploy time by a deploy identity (`prod` only); previews from a trusted `workflow_run` workflow
 - [x] Q-0003 How is a wrong digit marked after Check? The brief asks for more than colour (struck through). Proposed in [#30](https://github.com/gergodrazsdik/sixes/pull/30): struck through in red after Check; a repeated digit red at once. Answered 2026-12-09: the strike is hard to see in Chakra Petch at that size; a red cell and digit that flashes instead, and the repeated digit stays ([#33](https://github.com/gergodrazsdik/sixes/pull/33))
-- [ ] Q-0004 The states the design doesn't draw (docs/design.md, "Not drawn yet"): propose each with a screenshot. Agreed 2026-12-09 and in design.md: the focus ring, and hover, pressed and disabled for buttons ([#21](https://github.com/gergodrazsdik/sixes/pull/21)), generating a puzzle, with a neon animation ([#25](https://github.com/gergodrazsdik/sixes/pull/25)), and the long-press cue ([#26](https://github.com/gergodrazsdik/sixes/pull/26)) and the Check and Solved panels ([#30](https://github.com/gergodrazsdik/sixes/pull/30)). Still open: the rest of design.md's "Not drawn yet"
+- [ ] Q-0004 The states the design doesn't draw (docs/design.md, "Not drawn yet"): propose each with a screenshot. Agreed 2026-12-09 and in design.md: the focus ring, and hover, pressed and disabled for buttons ([#21](https://github.com/gergodrazsdik/sixes/pull/21)), generating a puzzle, with a neon animation ([#25](https://github.com/gergodrazsdik/sixes/pull/25)), and the long-press cue ([#26](https://github.com/gergodrazsdik/sixes/pull/26)) and the Check and Solved panels ([#30](https://github.com/gergodrazsdik/sixes/pull/30)). Proposed with milestone 4: the older share link (T-0021), Home's first run and the streak (T-0022), "Link copied", the switch's off state, Best times' first run, the board after Show solution and when Solved appears (T-0023). Every state on the list now has a proposal
 - [x] Q-0005 The brief stores a day streak in `sixes.scores`, and no screen shows it. Show it on Home or Best times, or drop it? Answered 2026-12-09: on Home (T-0022); stored since [#36](https://github.com/gergodrazsdik/sixes/pull/36)
 - [x] Q-0006 Paused and Solved show "wrong digits", which the brief's `sixes.game` document doesn't list. Count them (found by Check), or drop the line? Answered 2026-12-09: drop the lines; design.md says so
 - [x] Q-0007 Repository settings: pull requests "collaborators only" (agents still open them), issues on? Answered 2026-12-09: issues on (wiki and projects off), pull requests from collaborators only, both set by `just github-settings`

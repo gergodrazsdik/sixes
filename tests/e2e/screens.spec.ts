@@ -406,3 +406,93 @@ test("play from an older link", async ({ browser }) => {
   await tab.screenshot({ path: `${out}/app-play-stale-link.png`, fullPage: true });
   await context.close();
 });
+
+// Paused (09), Solved (10) after a hint and a new best, Best times (11) with results and (proposed)
+// with none, Settings (12) with the switch on and (proposed) off, How to play (13), and (proposed)
+// the board after Show solution. Solved, Best times and Settings in Hungarian too.
+test("the other screens", async ({ browser }) => {
+  // Easy, seed 0.
+  const puzzle = "600005005040306500050003001036063250";
+  const solution = "642315135642316524254163521436463251";
+  const scores = {
+    schema: 1,
+    levels: {
+      easy: { solved: 14, clean: 9, totalTime: 1372, best: { time: 340, hints: 0 } },
+      medium: { solved: 12, clean: 8, totalTime: 2412, best: { time: 168, hints: 0 } },
+      hard: { solved: 8, clean: 3, totalTime: 2776, best: { time: 312, hints: 1 } },
+      expert: { solved: 3, clean: 1, totalTime: 2280, best: { time: 675, hints: 2 } },
+    },
+    recent: [
+      { level: "medium", seed: 4, time: 185, hints: 0, day: "2026-12-08", best: false },
+      { level: "hard", seed: 9, time: 340, hints: 0, day: "2026-12-01", best: false },
+    ],
+    streak: { days: 1, last: "2026-12-08" },
+  };
+  for (const locale of ["en-GB", "hu-HU"]) {
+    const hu = locale === "hu-HU";
+    const suffix = hu ? "-hu" : "";
+    const context = await browser.newContext({ viewport: viewports[0], deviceScaleFactor: 2, locale });
+    const tab = await context.newPage();
+    const shoot = async (name: string): Promise<void> => {
+      await tab.evaluate(() => document.fonts.ready);
+      await tab.screenshot({ path: `${out}/app-${name}${suffix}.png`, fullPage: true });
+    };
+
+    if (!hu) {
+      await tab.goto("/scores");
+      await tab.locator("h1").waitFor();
+      await shoot("best-times-empty");
+    }
+    await tab.goto("/");
+    await tab.evaluate((value) => {
+      localStorage.setItem("sixes.scores", value);
+    }, JSON.stringify(scores));
+
+    await tab.goto("/play?level=easy&seed=0");
+    const cells = tab.getByRole("gridcell");
+    await cells.nth(1).click();
+    await tab.keyboard.press("4");
+    if (!hu) {
+      await tab.locator("button[aria-label=Pause]").click();
+      await tab.locator("h1").waitFor();
+      await shoot("paused");
+      await tab.getByRole("button").first().waitFor();
+      await tab.locator("main .actions button").first().click();
+    }
+    // A hint, then the rest.
+    await tab.keyboard.press("h");
+    await tab.locator("section[role=status]").waitFor();
+    for (let cell = 2; cell < 36; cell++) {
+      if (puzzle[cell] !== "0") continue;
+      await cells.nth(cell).click();
+      await tab.keyboard.press(solution[cell] ?? "0");
+    }
+    await tab.locator("main .tiles").waitFor();
+    await shoot("solved");
+
+    await tab.goto("/scores");
+    await tab.locator("h1").waitFor();
+    await shoot("best-times");
+
+    await tab.goto("/");
+    await tab.locator("button[aria-label]").nth(1).click();
+    await tab.locator("[role=switch]").waitFor();
+    await shoot("settings");
+    if (!hu) {
+      await tab.locator("[role=switch]").click();
+      await tab.mouse.move(0, 0);
+      await shoot("settings-off");
+      await tab.goBack();
+      await tab.getByRole("button", { name: "How to play" }).click();
+      await tab.locator("h1").waitFor();
+      await shoot("how-to-play");
+
+      await tab.goto("/play?level=hard&seed=1");
+      await tab.locator("button[aria-label=Pause]").click();
+      await tab.locator("main .actions button").nth(3).click();
+      await tab.locator("section.revealed").waitFor();
+      await shoot("play-revealed");
+    }
+    await context.close();
+  }
+});

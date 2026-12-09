@@ -22,11 +22,14 @@
   import { engine } from "../engine";
   import { docs } from "../docs";
   import { locale } from "../locale.svelte";
+  import { prefs } from "../prefs.svelte";
   import { router, type NavState } from "../router.svelte";
   import Board from "./Board.svelte";
   import ColorPopup from "./ColorPopup.svelte";
   import MarksPanel from "./MarksPanel.svelte";
   import NewGame from "./NewGame.svelte";
+  import Paused from "./Paused.svelte";
+  import Solved from "./Solved.svelte";
   import DigitKeys from "./DigitKeys.svelte";
   import SelectionBar from "./SelectionBar.svelte";
   import Tools from "./Tools.svelte";
@@ -65,17 +68,86 @@
   let attempts = $state(0);
   const counts = $derived(play ? progress(play.position) : { filled: 0, total: 0 });
 
-  onMount(() => {
-    let stopWatching: (() => void) | undefined;
-    let gone = false;
-    const begin = (next: Game): void => {
-      if (gone) return;
-      game = next;
-      stopWatching = next.watch();
-      const { puzzle } = next.play;
-      router.amend(puzzleLink(puzzle.level, puzzle.seed, puzzle.version));
-      if (!next.play.solved && document.visibilityState === "visible") next.clock.start();
+  /** Paused: the clock stops and the grid is hidden. */
+  let paused = $state(false);
+  /** The Solved screen is up (it waits for the effects of the last digit). */
+  let showSolved = $state(false);
+  /** The seed of the next puzzle of this level, made in the background once this one is solved. */
+  let nextSeed: number | null = null;
+  const link = $derived(play ? puzzleLink(play.puzzle.level, play.puzzle.seed, play.puzzle.version) : "/play");
+
+  /** Solved shows once the last digit's outlines and firework have played. */
+  const SOLVED_DELAY_MS = 2400;
+
+  let stopWatching: (() => void) | undefined;
+  let gone = false;
+
+  function begin(next: Game): void {
+    if (gone) return;
+    stopWatching?.();
+    game = next;
+    stopWatching = next.watch();
+    const { puzzle } = next.play;
+    router.amend(puzzleLink(puzzle.level, puzzle.seed, puzzle.version));
+    if (!next.play.solved && document.visibilityState === "visible") next.clock.start();
+  }
+
+  function pause(): void {
+    if (!game || game.play.solved) return;
+    paused = true;
+    game.clock.stop();
+    game.save();
+  }
+
+  function resume(): void {
+    paused = false;
+    if (game && !game.play.solved && document.visibilityState === "visible") game.clock.start();
+  }
+
+  /** Start over: the same puzzle from its clues, with the clock and the hints at nothing. */
+  function restart(): void {
+    if (!game) return;
+    const { puzzle } = game.play;
+    game.clock.stop();
+    game.forget();
+    paused = false;
+    begin(new Game(puzzle, docs));
+  }
+
+  /** Show solution: the game ends without a score. */
+  function reveal(): void {
+    game?.reveal();
+    paused = false;
+  }
+
+  /** A new puzzle of a level: the prefetched one for this level, else a random seed. */
+  function nextPuzzle(): void {
+    const query = nextSeed === null ? `level=${level}` : `level=${level}&seed=${String(nextSeed)}`;
+    router.go(`/play?${query}`, { replace: true });
+  }
+
+  function chooseLevel(): void {
+    router.go("/play", { replace: true, state: { newGame: true } });
+  }
+
+  // Once solved: make the next puzzle in the background, and show Solved after the effects.
+  $effect(() => {
+    if (!game?.recorded) return;
+    const seed = crypto.getRandomValues(new Uint32Array(1))[0] ?? 0;
+    nextSeed = seed;
+    engine().prefetch(level, seed);
+    const timer = setTimeout(
+      () => {
+        showSolved = true;
+      },
+      prefs.still ? 600 : SOLVED_DELAY_MS,
+    );
+    return () => {
+      clearTimeout(timer);
     };
+  });
+
+  onMount(() => {
     if (resumed) begin(new Game(resumed.puzzle, docs, resumed));
     else if (!stale && !choosing) {
       const seed = wanted?.seed ?? crypto.getRandomValues(new Uint32Array(1))[0] ?? 0;
@@ -99,7 +171,7 @@
     if (document.visibilityState === "hidden") {
       game.clock.stop();
       game.save();
-    } else if (!game.play.solved) game.clock.start();
+    } else if (!game.play.solved && !paused) game.clock.start();
   }
 
   const ARROWS: Readonly<Record<string, readonly [number, number]>> = {
@@ -121,7 +193,7 @@
    * cells), N, Z or U, Ctrl+Z, H for Hint, C for Check, Esc.
    */
   function onkeydown(event: KeyboardEvent): void {
-    if (!play || event.altKey || event.metaKey) return;
+    if (!play || paused || showSolved || event.altKey || event.metaKey) return;
     const key = event.key;
     if (event.ctrlKey) {
       if (key.toLowerCase() !== "z") return;
@@ -163,13 +235,44 @@
       router.go(`/play?level=${chosen}`, { replace: true });
     }}
   />
+{:else if game?.recorded && showSolved}
+  <Solved
+    {m}
+    {language}
+    puzzle={game.play.puzzle}
+    recorded={game.recorded}
+    elapsed={game.clock.seconds}
+    hints={game.play.hints}
+    {link}
+    onnext={nextPuzzle}
+    onlevels={chooseLevel}
+  />
+{:else if game && paused}
+  <Paused
+    {m}
+    {level}
+    seconds={shown}
+    filled={counts.filled}
+    total={counts.total}
+    hints={game.play.hints}
+    {link}
+    onresume={resume}
+    onrestart={restart}
+    onreveal={reveal}
+  />
 {:else}
   <main>
     <div class="bar">
       <IconButton icon="back" label={m["nav.home"]} href="/" />
       <LevelSign label={m[`level.${level}`]} />
       <Clock seconds={shown} label={m["clock.label"]} />
-      <IconButton icon="pause" label={m["nav.pause"]} stroke={2.6} disabled />
+      <IconButton
+        icon="pause"
+        label={m["nav.pause"]}
+        stroke={2.6}
+        disabled={!game || game.play.solved}
+        onclick={pause}
+      />
     </div>
     <Progress value={counts.filled} total={counts.total} label={m["progress.label"]} />
 
@@ -203,6 +306,13 @@
 
     {#if stale}
       <!-- The stale link's panel says it all. -->
+    {:else if game?.revealed}
+      <!-- Proposed: after Show solution, the board shows it and this panel ends the game. -->
+      <section class="revealed" role="status" aria-labelledby="revealed-title">
+        <h2 id="revealed-title">{m["revealed.title"]}</h2>
+        <p>{m["revealed.text"]}</p>
+        <Button variant="primary" onclick={chooseLevel}>{m["action.newGame"]}</Button>
+      </section>
     {:else if play && (play.marks || play.solved)}
       <MarksPanel {play} {m} {language} seconds={shown} />
     {:else if play?.several}
@@ -383,6 +493,31 @@
     color: var(--text);
     font-size: 15px;
     line-height: 1.45;
+  }
+
+  .revealed {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-top: auto;
+    padding: 14px 16px 16px;
+    background: var(--panel);
+    border: 1px solid var(--cyan);
+    box-shadow: 0 0 16px rgba(56, 225, 255, 0.2);
+  }
+
+  .revealed h2 {
+    margin: 0;
+    color: var(--cyan);
+    font-size: 15px;
+    font-weight: 700;
+    letter-spacing: var(--tracking-label);
+    text-transform: uppercase;
+  }
+
+  .revealed p {
+    margin: 0 0 6px;
+    font-size: 14px;
   }
 
   .footer {

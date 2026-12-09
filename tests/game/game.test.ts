@@ -144,6 +144,24 @@ describe("a game session", () => {
     expect(store.items.has("sixes.game")).toBe(false);
   });
 
+  it("Show solution fills the board and ends the game without a score", () => {
+    const { store, game } = session();
+    game.clock.start();
+    game.play.select(1);
+    game.play.press(4);
+    game.save();
+    game.reveal();
+    expect(game.play.position.values).toEqual(PUZZLE.solution);
+    expect(game.play.canUndo).toBe(false);
+    expect(game.clock.running).toBe(false);
+    expect(store.items.has("sixes.game")).toBe(false);
+    game.finish();
+    game.save();
+    expect(game.recorded).toBeNull();
+    expect(store.items.has("sixes.scores")).toBe(false);
+    expect(store.items.has("sixes.game")).toBe(false);
+  });
+
   it("stays playable when storage fails", () => {
     const store = new MemoryStore();
     store.fail = "write";
