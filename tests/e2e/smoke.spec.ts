@@ -368,8 +368,8 @@ test.describe("saving", () => {
     expect(scores.schema).toBe(1);
     expect(scores.levels.easy?.solved).toBe(1);
 
-    // The score is there after a reload; the next visit starts a new game.
-    await page.reload();
+    // The score is still there on the next visit, and the same puzzle's link starts it afresh.
+    await page.goto("/play?level=easy&seed=0");
     await expect(page.getByRole("gridcell", { name: "Row 1, column 2, empty" })).toBeVisible();
     expect(await page.evaluate(() => localStorage.getItem("sixes.scores"))).toBe(stored.scores);
     expect(seen).toEqual([]);
