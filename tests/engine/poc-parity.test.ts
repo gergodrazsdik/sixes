@@ -1,11 +1,13 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // T-0009's acceptance test: the TypeScript engine gives the same results as the proof of concept
 // (handover/poc/engine.js) for the same random stream. Every attempt, successful or not, and every
-// solve and hint step of the puzzles they make. T-0028 deletes this with handover/.
+// solve and hint step of the puzzles they make, and every step's English hint sentence (T-0019).
+// T-0028 deletes this with handover/.
 import { readFileSync } from "node:fs";
 import { runInThisContext } from "node:vm";
 import { describe, expect, it } from "vitest";
-import { attempt, countSolutions, hint, solve, type Level, type Step } from "../../src/engine";
+import { TECH_TIER, attempt, countSolutions, hint, solve, type Level, type Step } from "../../src/engine";
+import { describeStep } from "../../src/i18n/hints";
 
 interface PocUnit {
   kind: string;
@@ -26,6 +28,8 @@ interface PocStep {
   units?: PocUnit[];
   pivot?: number;
   link?: number;
+  /** The step in English (describe()). */
+  text: string;
 }
 interface PocAttempt {
   puzzle: number[];
@@ -116,6 +120,9 @@ const MIN_ATTEMPTS = 150;
 /** Hard makes about one puzzle in 600 attempts (handover/poc/README.md); this leaves room. */
 const MAX_ATTEMPTS = 5000;
 
+/** The techniques whose sentences were compared. */
+const described = new Set<string>();
+
 describe("the engine port matches the proof of concept", () => {
   for (const seed of SEEDS)
     for (const level of LEVELS)
@@ -140,6 +147,8 @@ describe("the engine port matches the proof of concept", () => {
           expect(full.solved).toBe(fullPoc.solved);
           expect(full.tier).toBe(fullPoc.tier);
           expect(full.steps.map(fromPort)).toEqual(fullPoc.steps.map(fromPoc));
+          expect(full.steps.map((st) => describeStep(st, "en"))).toEqual(fullPoc.steps.map((st) => st.text));
+          for (const st of full.steps) described.add(st.tech);
 
           expect(hint(got.puzzle)?.map(fromPort)).toEqual(poc.hint(want.puzzle)?.map(fromPoc));
           expect(countSolutions(got.puzzle)).toBe(poc.countSolutions(want.puzzle));
@@ -147,4 +156,19 @@ describe("the engine port matches the proof of concept", () => {
         // At least one puzzle, so its solve and hints were compared too, not only rejections.
         expect(made).toBeGreaterThanOrEqual(1);
       }, 120_000);
+});
+
+describe("the hint sentences match the proof of concept's", () => {
+  // The seeds above never need a naked triple; this is its fixture (techniques.test.ts, master seed 66).
+  it("for a naked triple", () => {
+    const grid = "020605000204100540000301040150510403";
+    const steps = hint(Uint8Array.from(grid, Number)) ?? [];
+    expect(steps.map((st) => st.tech)).toContain("nakedTriple");
+    expect(steps.map((st) => describeStep(st, "en"))).toEqual(poc.hint(Array.from(grid, Number))?.map((st) => st.text));
+    for (const st of steps) described.add(st.tech);
+  });
+
+  it("for every technique", () => {
+    expect([...described].sort()).toEqual(Object.keys(TECH_TIER).sort());
+  });
 });

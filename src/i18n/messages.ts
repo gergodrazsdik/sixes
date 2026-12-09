@@ -1,7 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // The message catalogues: every piece of UI text is a key here, in both languages (AGENTS.md).
-// The placeholder page's text and the base components' labels so far; T-0019 builds the full
-// catalogue and the hint templates.
+// Hint sentences are templates here too, filled from step data by hints.ts.
 
 export const languages = ["en", "hu"] as const;
 export type Language = (typeof languages)[number];
@@ -67,6 +66,47 @@ const en = {
   "selection.clear": "Clear",
   "play.generating": "Making a puzzle",
   "play.attempts": "{attempts} tries",
+  // Hints (src/i18n/hints.ts): technique names, then one sentence per technique, filled from the
+  // step. {cell} and lists of cells are cell names; a unit is "row 3", "column 2" or "box 4".
+  "tech.fullHouse": "last empty cell",
+  "tech.hiddenSingle": "hidden single",
+  "tech.nakedSingle": "naked single",
+  "tech.pointing": "locked candidates (pointing)",
+  "tech.claiming": "locked candidates (claiming)",
+  "tech.nakedPair": "naked pair",
+  "tech.hiddenPair": "hidden pair",
+  "tech.nakedTriple": "naked triple",
+  "tech.xWing": "X-wing",
+  "tech.xyWing": "XY-wing",
+  "tech.turbot": "turbot fish",
+  "tech.wWing": "W-wing",
+  "tech.xyChain": "XY-chain",
+  "hint.cell": "r{row}c{col}",
+  "hint.and": "and",
+  "unit.row": "row {n}",
+  "unit.col": "column {n}",
+  "unit.box": "box {n}",
+  "unit.rowIn": "row {n}",
+  "unit.colIn": "column {n}",
+  "unit.boxIn": "box {n}",
+  "hint.fullHouse": "{Unit} has one empty cell left, so {cell} is {digit}.",
+  "hint.hiddenSingle": "In {unitIn}, {digit} fits only in {cell}.",
+  "hint.nakedSingle": "{cell} already sees every other digit, so it is {digit}.",
+  "hint.pointing": "In {unitIn}, {digit} fits only in {line}. That rules out {digit} in {elims}.",
+  "hint.claiming": "In {unitIn}, {digit} fits only inside {box}. That rules out {digit} in {elims}.",
+  "hint.nakedPair": "In {unitIn}, {cells} can only hold {digits}. That rules those digits out in {elims}.",
+  "hint.nakedTriple": "In {unitIn}, {cells} can only hold {digits}. That rules those digits out in {elims}.",
+  "hint.hiddenPair": "In {unitIn}, {digits} fit only in {cells}, so those two cells hold nothing else.",
+  "hint.xWing":
+    "In {line1In} and {line2In}, {digit} fits only in {cross1} and {cross2}. That rules out {digit} in {elims}.",
+  "hint.xyWing":
+    "Whichever digit {pivot} takes, {wing1} or {wing2} becomes {digit}. That rules out {digit} in {elims}.",
+  "hint.turbot":
+    "{Unit1} and {unit2} each have only two places for {digit}, and {a2} sees {b1}. So {a1} or {b2} is {digit}. That rules out {digit} in {elims}.",
+  "hint.wWing":
+    "{a} and {b} both hold only {link} or {digit}. In {unitIn}, {link} fits only in {p} and {q}, so the pair can't both be {link}. One of them is {digit}. That rules out {digit} in {elims}.",
+  "hint.xyChain":
+    "Follow {cells}: if {first} isn't {digit}, each cell forces the next and {last} is {digit}. That rules out {digit} in {elims}.",
 } as const;
 
 export type MessageKey = keyof typeof en;
@@ -133,6 +173,47 @@ const hu: Catalogue = {
   "selection.clear": "Mégse",
   "play.generating": "Feladvány készül",
   "play.attempts": "{attempts} próbálkozás",
+  "tech.fullHouse": "utolsó üres cella",
+  "tech.hiddenSingle": "rejtett egyes",
+  "tech.nakedSingle": "meztelen egyes",
+  "tech.pointing": "zárolt jelöltek (mutató)",
+  "tech.claiming": "zárolt jelöltek (igénylő)",
+  "tech.nakedPair": "meztelen pár",
+  "tech.hiddenPair": "rejtett pár",
+  "tech.nakedTriple": "meztelen hármas",
+  "tech.xWing": "X-szárny",
+  "tech.xyWing": "XY-szárny",
+  "tech.turbot": "turbóhal",
+  "tech.wWing": "W-szárny",
+  "tech.xyChain": "XY-lánc",
+  "hint.cell": "s{row}o{col}",
+  "hint.and": "és",
+  "unit.row": "{the} {n}. sor",
+  "unit.col": "{the} {n}. oszlop",
+  "unit.box": "{the} {n}. blokk",
+  "unit.rowIn": "{the} {n}. sorban",
+  "unit.colIn": "{the} {n}. oszlopban",
+  "unit.boxIn": "{the} {n}. blokkban",
+  "hint.fullHouse": "{Unit} egyetlen üres cellája {cell}, így értéke {digit}.",
+  "hint.hiddenSingle": "{UnitIn} {theDigit} {digit} csak ide fér: {cell}.",
+  "hint.nakedSingle": "{cell} már minden más számot lát, így értéke {digit}.",
+  "hint.pointing": "{UnitIn} {theDigit} {digit} csak {lineIn} lehet. Így {theDigit} {digit} kizárható innen: {elims}.",
+  "hint.claiming": "{UnitIn} {theDigit} {digit} csak {boxIn} lehet. Így {theDigit} {digit} kizárható innen: {elims}.",
+  "hint.nakedPair":
+    "{UnitIn} ezekben a cellákban csak {digits} lehet: {cells}. Így ezek a számok kizárhatók innen: {elims}.",
+  "hint.nakedTriple":
+    "{UnitIn} ezekben a cellákban csak {digits} lehet: {cells}. Így ezek a számok kizárhatók innen: {elims}.",
+  "hint.hiddenPair": "{UnitIn} {digits} csak ide fér: {cells}, így ebben a két cellában más nem lehet.",
+  "hint.xWing":
+    "{Line1In} és {line2In} {theDigit} {digit} csak {cross1In} és {cross2In} lehet. Így {theDigit} {digit} kizárható innen: {elims}.",
+  "hint.xyWing":
+    "Akármelyik számot kapja {pivot}, {wing1} vagy {wing2} értéke {digit} lesz. Így {theDigit} {digit} kizárható innen: {elims}.",
+  "hint.turbot":
+    "{Unit1In} és {unit2In} is csak két helyen lehet {theDigit} {digit}, {a2} és {b1} pedig látják egymást. Ezért {a1} vagy {b2} értéke {digit}. Így {theDigit} {digit} kizárható innen: {elims}.",
+  "hint.wWing":
+    "{a} és {b} is csak {theLink} {link} vagy {theDigit} {digit} lehet. {UnitIn} {theLink} {link} csak ide fér: {p} és {q}, így a kettő nem lehet egyszerre {link}. Valamelyikük értéke {digit}. Így {theDigit} {digit} kizárható innen: {elims}.",
+  "hint.xyChain":
+    "Kövesd a láncot: {cells}. Ha {first} értéke nem {digit}, minden cella meghatározza a következőt, és {last} értéke {digit} lesz. Így {theDigit} {digit} kizárható innen: {elims}.",
 };
 
 export const catalogues: Readonly<Record<Language, Catalogue>> = { en, hu };
