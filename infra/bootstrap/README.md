@@ -20,7 +20,7 @@ The storage account, containers, Key Vault and keys have `prevent_destroy`: losi
 | Identity | Trusted subject | Roles |
 | --- | --- | --- |
 | `id-sixes-plan` | `environment:plan` (pull request plans, after approval), `ref:refs/heads/<default branch>` (the plan before an apply, drift) | Reader on `rg-sixes-prod`; Storage Blob Data Reader on the `prod` container; Key Vault Crypto User on the `prod` key |
-| `id-sixes-apply-prod` | `environment:infra-prod` | Contributor on `rg-sixes-prod`; Storage Blob Data Contributor on the `prod` container; Key Vault Crypto User on the `prod` key |
+| `id-sixes-apply-prod` | `environment:infra-prod` | Contributor on `rg-sixes-prod`; a custom role on the subscription with only `Microsoft.Web/locations/*/read`, so the providers can wait for Static Web Apps operations (F-0010; Azure doesn't let a role name the operation-status read itself, so a read-only wildcard covers it); Storage Blob Data Contributor on the `prod` container; Key Vault Crypto User on the `prod` key |
 | `id-sixes-deploy-prod` | `environment:prod`, `environment:preview` | A custom role on `rg-sixes-prod` with `Microsoft.Web/staticSites/read`, `listSecrets`, and `builds/read` and `builds/delete`: it reads the deployment token for the deploy step, and deletes a closed pull request's preview environment. No state access |
 | the runner (you) | | Key Vault Crypto Officer on the state vault, Storage Blob Data Contributor on the `bootstrap` container |
 
