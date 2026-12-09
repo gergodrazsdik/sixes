@@ -10,7 +10,6 @@ Next free IDs: T-0029, F-0011, Q-0011, MT-0003.
 
 <!-- the next 3–5 items, in order; agents pick work from here -->
 
-1. T-0016 Cell colours and the colour popup
 1. T-0019 Hint sentence templates in both languages (before T-0017, which shows them)
 1. T-0017 Hints and Check: the hint panel, the penalty, wrong-digit marking (Q-0003)
 1. T-0018 The effects canvas
@@ -63,7 +62,7 @@ Done when nothing the proof of concept does is missing.
 - [x] T-0013 Base components from docs/design.md: buttons, level sign, clock, progress, panel, tags. Done 2026-12-09, [#21](https://github.com/gergodrazsdik/sixes/pull/21); the component sheet is at `/components`
 - [x] T-0014 Board and keys: select, digits, notes, erase, undo, digit spotlight, keyboard play (arrows, 1–6, N, Z, H, C, Del, Esc), spoken cell labels. Done 2026-12-09, [#24](https://github.com/gergodrazsdik/sixes/pull/24); H and C come with T-0017 and T-0016
 - [x] T-0015 Several cells: mouse drag, Ctrl-click and Shift-arrows on desktop; long-press then drag on touch (new: the proof of concept has no touch multi-select); the selection bar; a digit notes itself in each cell. Done 2026-12-09, [#26](https://github.com/gergodrazsdik/sixes/pull/26)
-- [ ] T-0016 Cell colours and the colour popup
+- [x] T-0016 Cell colours and the colour popup. Done 2026-12-09, [#27](https://github.com/gergodrazsdik/sixes/pull/27)
 - [ ] T-0017 Hints and Check: hint steps from the engine, the hint panel, the 1-minute penalty, wrong-digit marking (Q-0003)
 - [ ] T-0018 The effects canvas, ported from `makeFx`: region outlines in sequence, the digit key outline, the corner firework as docs/design.md specifies it (agreed 2026-12-09: trail, smoke, depth); reduced motion and the setting
 - [ ] T-0019 `src/i18n/`: the English catalogue, hint sentence templates, and the test that every key exists in every catalogue
