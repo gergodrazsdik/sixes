@@ -2,7 +2,7 @@
 // Screenshots for comparing the app with the mockups (AGENTS.md, "Testing"): every page at the
 // three mockup viewports, and each mockup at its own viewport (handover/design/README.md).
 // Output: artifacts/screens/. Run with `just screens`.
-import { readFileSync, readdirSync } from "node:fs";
+import { readFileSync, readdirSync, rmSync } from "node:fs";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { test, type Page } from "@playwright/test";
 
@@ -69,7 +69,7 @@ test("play in use", async ({ browser }) => {
   await tab.keyboard.press("2");
   await tab.keyboard.press("n");
   await tab.screenshot({ path: `${out}/app-play-in-use.png`, fullPage: true });
-  // Hungarian, for the longer labels (Törlés, Jegyzet, Jegyz.)
+  // Hungarian, for the longer labels (Törlés, Jelöl, Jegyz.)
   const hu = await browser.newContext({ viewport: viewports[0], deviceScaleFactor: 2, locale: "hu-HU" });
   const huTab = await hu.newPage();
   await huTab.goto("/play?level=hard&seed=1");
@@ -81,16 +81,24 @@ test("play in use", async ({ browser }) => {
   await context.close();
 });
 
-// The proposed generating state (design.md, "Not drawn yet"): a stand-in worker that only reports
-// its attempts, so the board's place is held while the shot is taken.
+// The generating state (design.md, "Generating a puzzle"): a stand-in worker that only counts its
+// tries up to 37, so the board's place is held for the shot and a five-second video of the motion.
 test("play while the puzzle is made", async ({ browser }) => {
-  const context = await browser.newContext({ viewport: viewports[0], deviceScaleFactor: 2 });
+  test.setTimeout(30_000);
+  const context = await browser.newContext({
+    viewport: viewports[0],
+    deviceScaleFactor: 2,
+    recordVideo: { dir: `${out}/video`, size: viewports[0] },
+  });
   await context.addInitScript(() => {
     class SlowWorker extends EventTarget {
       postMessage(request: { id: number }): void {
-        setTimeout(() => {
-          this.dispatchEvent(new MessageEvent("message", { data: { id: request.id, kind: "progress", attempts: 37 } }));
-        });
+        let attempts = 0;
+        const timer = setInterval(() => {
+          attempts += 1;
+          if (attempts >= 37) clearInterval(timer);
+          this.dispatchEvent(new MessageEvent("message", { data: { id: request.id, kind: "progress", attempts } }));
+        }, 90);
       }
       terminate(): void {
         /* nothing runs */
@@ -100,10 +108,14 @@ test("play while the puzzle is made", async ({ browser }) => {
   });
   const tab = await context.newPage();
   await tab.goto("/play?level=master&seed=1");
-  await tab.getByRole("status").getByText("37").waitFor();
   await tab.evaluate(() => document.fonts.ready);
+  await tab.waitForTimeout(5_000);
+  await tab.getByRole("status").getByText("37").waitFor();
   await tab.screenshot({ path: `${out}/app-play-generating.png`, fullPage: true });
+  const video = tab.video();
   await context.close();
+  await video?.saveAs(`${out}/app-play-generating.webm`);
+  rmSync(`${out}/video`, { recursive: true, force: true });
 });
 
 // The component sheet in Hungarian, where labels run longest (02-home-hu wraps one).

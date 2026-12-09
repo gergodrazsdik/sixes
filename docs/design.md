@@ -116,6 +116,8 @@ On every tint, clue digits are at 6.7:1 or better, `#FF9CCB` at 3.9:1 or better 
 
 **Hint panel.** `--panel`, 1 px amber border, soft amber glow. Heading "Hint · technique name" in amber, a `+01:00` tag at the right, then the explanation in `--text`. On a phone it sits under the tools; on desktop in the right column.
 
+**Generating a puzzle.** Agreed on 2026-12-09 (tracker Q-0004). While the worker makes the puzzle, the board's place shows the empty board, unlit: a 1.5 px `--line-soft` border with no glow, `--line-soft` lines between the boxes and `rgba(56, 225, 255, 0.08)` between cells. A 2 px cyan line with a cyan glow and a fading trail above it sweeps down the board every 2.2 s. In the middle, a plate (`--panel`, 1 px `--line-soft` border) holds "MAKING A PUZZLE" in cyan, 13 px uppercase, which flickers on once like a neon tube and then breathes its glow, and under it the tries so far in `--muted`. With reduced motion, or the Animations setting off (T-0023), the lines and a steady title stay and nothing moves.
+
 ## Screens
 
 Phone first (390×844), then landscape (844×390) and desktop (1280×800 and up). File names are in `handover/design/`.
@@ -164,7 +166,6 @@ Colours here: outlines and their sparks in cyan with amber and `--text` glints; 
 These states have no mockup. Propose each in its pull request with a screenshot (tracker Q-0003 and Q-0004):
 
 - Check: how a wrong digit is marked. The brief requires more than colour: strike it through.
-- Generating a puzzle: the progress state while the worker searches, which can take a moment at Hard and Master on a phone.
 - "Link copied" feedback.
 - The long-press cue before a touch drag starts selecting (about 400 ms).
 - The switch's off state.

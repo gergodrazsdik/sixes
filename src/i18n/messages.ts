@@ -100,7 +100,7 @@ const hu: Catalogue = {
   "tools.label": "Eszközök",
   "tool.undo": "Vissza",
   "tool.erase": "Törlés",
-  "tool.notes": "Jegyzet",
+  "tool.notes": "Jelöl",
   "tool.color": "Szín",
   "tool.check": "Hibák",
   "tool.hint": "Tipp",
