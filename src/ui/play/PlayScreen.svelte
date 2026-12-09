@@ -101,10 +101,13 @@
     <DigitKeys {play} {m} />
     <Tools {play} {m} />
   {:else}
-    <!-- Proposed (design.md, "Not drawn yet"): the board's place while the worker makes the puzzle. -->
+    <!-- The board's place while the worker makes the puzzle (design.md, "Generating a puzzle"). -->
     <div class="making" role="status">
-      <span class="making-title">{m["play.generating"]}</span>
-      <span class="making-count">{attempts ? fill(m["play.attempts"], { attempts }) : ""}</span>
+      <span class="scan" aria-hidden="true"></span>
+      <span class="making-text">
+        <span class="making-title">{m["play.generating"]}</span>
+        <span class="making-count">{attempts ? fill(m["play.attempts"], { attempts }) : ""}</span>
+      </span>
     </div>
   {/if}
 
@@ -129,23 +132,117 @@
     justify-content: space-between;
   }
 
+  /* The empty board's lines, faint: thin cell lines, then the 2×3 boxes. */
   .making {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    aspect-ratio: 1;
+    background-color: var(--panel);
+    background-image:
+      linear-gradient(to right, var(--line-soft) 1.5px, transparent 1.5px),
+      linear-gradient(to bottom, var(--line-soft) 1.5px, transparent 1.5px),
+      linear-gradient(to right, rgba(56, 225, 255, 0.08) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(56, 225, 255, 0.08) 1px, transparent 1px);
+    background-position: -0.75px -0.75px;
+    background-size:
+      50% 100%,
+      100% calc(100% / 3),
+      calc(100% / 6) 100%,
+      100% calc(100% / 6);
+    border: 1.5px solid var(--line-soft);
+  }
+
+  /* A cyan line with a fading trail sweeps down the board, as if scanning it. */
+  .scan {
+    position: absolute;
+    inset: 0;
+    animation: scan 2.2s cubic-bezier(0.45, 0, 0.55, 1) infinite;
+    pointer-events: none;
+  }
+
+  .scan::before {
+    position: absolute;
+    inset: auto 0 100%;
+    height: 22%;
+    background: linear-gradient(to bottom, transparent, rgba(56, 225, 255, 0.1));
+    content: "";
+  }
+
+  .scan::after {
+    position: absolute;
+    inset: -1px 0 auto;
+    height: 2px;
+    background: var(--cyan);
+    box-shadow: 0 0 14px 2px rgba(56, 225, 255, 0.55);
+    content: "";
+  }
+
+  @keyframes scan {
+    0% {
+      opacity: 0;
+      transform: translateY(0);
+    }
+
+    10%,
+    85% {
+      opacity: 1;
+    }
+
+    100% {
+      opacity: 0;
+      transform: translateY(100%);
+    }
+  }
+
+  /* The text sits on its own plate, above the lines and the scan. */
+  .making-text {
+    position: relative;
     display: flex;
     flex-direction: column;
     gap: 8px;
     align-items: center;
-    justify-content: center;
-    aspect-ratio: 1;
+    padding: 14px 20px;
     background: var(--panel);
-    border: 1.5px solid var(--line-soft);
+    border: 1px solid var(--line-soft);
   }
 
+  /* A neon tube: it flickers on once, then its glow breathes. */
   .making-title {
     color: var(--cyan);
     font-size: 13px;
     font-weight: 600;
     letter-spacing: var(--tracking-label);
+    text-shadow: 0 0 10px rgba(56, 225, 255, 0.6);
     text-transform: uppercase;
+    animation:
+      ignite 0.9s steps(1, end) both,
+      breathe 2.4s ease-in-out 0.9s infinite;
+  }
+
+  @keyframes ignite {
+    0%,
+    22%,
+    48% {
+      opacity: 0.25;
+      text-shadow: none;
+    }
+
+    12%,
+    34%,
+    60%,
+    100% {
+      opacity: 1;
+      text-shadow: 0 0 10px rgba(56, 225, 255, 0.6);
+    }
+  }
+
+  @keyframes breathe {
+    50% {
+      text-shadow: 0 0 16px rgba(56, 225, 255, 0.9);
+    }
   }
 
   .making-count {

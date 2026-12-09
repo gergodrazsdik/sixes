@@ -106,7 +106,8 @@ On every tint, clue digits are at 6.7:1 or better, `#FF9CCB` at 3.9:1 or better 
 | Idle | `--panel`, 1 px `rgba(56, 225, 255, 0.55)` border, cyan digit, caption `×2` in `--muted` |
 | Spotlit | fill `rgba(255, 178, 62, 0.12)`, 1.5 px amber border, amber digit and caption |
 | All six placed | no fill, 1 px `--line-soft` border, `--dim` digit, a check in place of the caption |
-| Notes mode, or several cells selected | caption reads `NOTE` |
+
+Notes mode and a selection of several cells leave the keys as they are: the lit Notes tool shows the mode. The mockups' `NOTE` caption was dropped on 2026-12-09.
 
 **Tools**, six in a row on a phone (56 px high), 3×2 in landscape (74 px), two columns of wide buttons on desktop (52 px, icon, label, and the shortcut in a small box at the right): Undo (Z), Erase (Del), Notes (N), Color, Check (C), Hint (H). Tools are outlined (1 px `rgba(56, 225, 255, 0.35)`, cyan icon, `--text` label, 10.5 px uppercase on a phone). **Hint is the one solid amber button.** A tool that is on (Notes, or Color while its popup is open) has a 1.5 px cyan border and `rgba(56, 225, 255, 0.16)` fill.
 
@@ -115,6 +116,8 @@ On every tint, clue digits are at 6.7:1 or better, `#FF9CCB` at 3.9:1 or better 
 **Selection bar.** With several cells selected, a bar appears under the tools: `rgba(56, 225, 255, 0.08)` fill, 1 px cyan border, "3 cells selected", one line of help, and a Clear button.
 
 **Hint panel.** `--panel`, 1 px amber border, soft amber glow. Heading "Hint · technique name" in amber, a `+01:00` tag at the right, then the explanation in `--text`. On a phone it sits under the tools; on desktop in the right column.
+
+**Generating a puzzle.** Agreed on 2026-12-09 (tracker Q-0004). While the worker makes the puzzle, the board's place shows the empty board, unlit: a 1.5 px `--line-soft` border with no glow, `--line-soft` lines between the boxes and `rgba(56, 225, 255, 0.08)` between cells. A 2 px cyan line with a cyan glow and a fading trail above it sweeps down the board every 2.2 s. In the middle, a plate (`--panel`, 1 px `--line-soft` border) holds "MAKING A PUZZLE" in cyan, 13 px uppercase, which flickers on once like a neon tube and then breathes its glow, and under it the tries so far in `--muted`. With reduced motion, or the Animations setting off (T-0023), the lines and a steady title stay and nothing moves.
 
 ## Screens
 
@@ -164,7 +167,6 @@ Colours here: outlines and their sparks in cyan with amber and `--text` glints; 
 These states have no mockup. Propose each in its pull request with a screenshot (tracker Q-0003 and Q-0004):
 
 - Check: how a wrong digit is marked. The brief requires more than colour: strike it through.
-- Generating a puzzle: the progress state while the worker searches, which can take a moment at Hard and Master on a phone.
 - "Link copied" feedback.
 - The long-press cue before a touch drag starts selecting (about 400 ms).
 - The switch's off state.
