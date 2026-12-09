@@ -70,7 +70,7 @@ The `gergodrazsdik.com` zone belongs to another repository, dg-dns. Nothing here
 
 - **The engine is pure.** `src/engine/` imports nothing from outside itself: no Svelte, no DOM, no `Math.random`, no clock. Randomness comes from the seeded generator passed in, so the same level and seed always give the same puzzle. That's what makes it testable in Node and what share links depend on. ESLint enforces it for `src/engine/**` (imports, globals, `Math.random`).
 - **The engine runs in a Web Worker.** The UI talks to it through the message protocol in `src/worker/`, with coarse calls: once per puzzle or hint, never per cell.
-- **The generator has a version.** Any change that makes a level and seed produce a different puzzle raises it, on purpose and in the same pull request. The recorded seed list test fails otherwise.
+- **The generator has a version.** Any change that makes a level and seed produce a different puzzle raises it (`GENERATOR_VERSION` in `src/engine/generate.ts`), on purpose and in the same pull request, together with `just record-seeds`. The recorded seed list test (`tests/engine/seeds.test.ts`) fails otherwise.
 - **TypeScript is strict.** No `any`, no non-null assertions to quiet the compiler.
 - **Few dependencies.** Svelte is the only runtime dependency planned. A new one needs a line in the pull request saying why the platform doesn't do it.
 - **Every piece of UI text is a message key**, in both catalogues (`en`, `hu`). No literals in components. Hint sentences are templates filled from step data, so the engine stays language-free.
@@ -90,7 +90,7 @@ Two OpenTofu roots, as in the maintainer's other repositories (`~/projects/hu-tr
 
 ## Testing
 
-- Vitest for everything that runs without a browser: the engine (one fixed position per technique; for each level a batch of seeded puzzles with exactly one solution by brute force, solvable by the solver, graded in the level's band; every generated puzzle playable to the end by hints alone; the recorded seed list), storage migrations, and the message catalogues (every key in both languages, a hint template per technique).
+- Vitest for everything that runs without a browser: the engine (`tests/engine/`: one fixed position per technique in `techniques.test.ts`; for each level a batch of seeded puzzles with exactly one solution by brute force, solvable by the solver, graded in the level's band and playable to the end by hints alone in `batches.test.ts`; the recorded seed list in `seeds.test.ts`), storage migrations, and the message catalogues (every key in both languages, a hint template per technique).
 - Playwright for the browser smoke test on every pull request: start a game, place a digit, undo, finish a puzzle, see the score saved, reload and find it again, then load the app with the network off.
 - Add or update tests with every behaviour change.
 - After any UI change, take screenshots at the mockup's viewport (390×844, 844×390, 1280×800) and compare them with [handover/design/](handover/design/README.md) before calling the change done.
@@ -111,6 +111,7 @@ Use `just`; `just --list` describes every recipe.
 | `just e2e` | Runs the browser smoke tests (Playwright, Chromium) against the production build, served with the Static Web App's headers |
 | `just screens` | Screenshots the app at 390×844, 844×390 and 1280×800, and each mockup at its own viewport, into `artifacts/screens/`. The app workflow attaches them to every pull request |
 | `just format` | Formats the app's code and config (Prettier) |
+| `just record-seeds` | Re-records `tests/engine/recorded-seeds.json`; only together with a raised `GENERATOR_VERSION` |
 
 `just lint` is `lint-repo` (the lint workflow), `lint-app` (ESLint, Prettier, svelte-check; the app workflow) and `lint-infra` (`tofu fmt` and `validate`, TFLint, Checkov; the infra-static workflow). Install the dependencies first with `pnpm install`. `tofu` and `tflint` start plugins, so in the Claude sandbox `lint-infra` runs outside it.
 
