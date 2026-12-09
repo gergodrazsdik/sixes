@@ -36,6 +36,26 @@ export default defineConfig(
     },
   },
   {
+    // AGENTS.md, "The engine is pure": it imports nothing from outside src/engine, uses no DOM,
+    // no clock and no Math.random, so the same level and seed always give the same puzzle.
+    files: ["src/engine/**/*.ts"],
+    rules: {
+      "no-restricted-imports": [
+        "error",
+        { patterns: [{ regex: "^(?!\\./)", message: "The engine imports only from src/engine itself." }] },
+      ],
+      "no-restricted-globals": [
+        "error",
+        ...["window", "document", "self", "navigator", "localStorage", "sessionStorage", "location"],
+        ...["Date", "performance", "setTimeout", "setInterval", "requestAnimationFrame", "fetch", "crypto"],
+      ],
+      "no-restricted-properties": [
+        "error",
+        { object: "Math", property: "random", message: "Randomness comes from the seeded generator passed in." },
+      ],
+    },
+  },
+  {
     // AGENTS.md: no `any`, no non-null assertions.
     rules: {
       "@typescript-eslint/no-explicit-any": "error",
