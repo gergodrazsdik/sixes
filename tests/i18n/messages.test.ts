@@ -16,8 +16,11 @@ describe("the message catalogues", () => {
 describe("placeholders", () => {
   const names = (text: string) => [...text.matchAll(/\{(\w+)\}/g)].map((m) => m[1]).sort();
 
+  // Hint and unit templates may use grammar placeholders one language needs and another doesn't
+  // (Hungarian {theDigit}, {unitIn}); hints.test.ts fills them from real steps instead.
   it("are the same in every language", () => {
     for (const [key, text] of Object.entries(catalogues.en)) {
+      if (key.startsWith("hint.") || key.startsWith("unit.")) continue;
       for (const language of languages) {
         const other = catalogues[language][key as keyof typeof catalogues.en];
         expect(names(other), `${language} ${key}`).toEqual(names(text));

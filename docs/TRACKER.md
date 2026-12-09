@@ -10,7 +10,6 @@ Next free IDs: T-0029, F-0011, Q-0011, MT-0003.
 
 <!-- the next 3–5 items, in order; agents pick work from here -->
 
-1. T-0019 Hint sentence templates in both languages (before T-0017, which shows them)
 1. T-0017 Hints and Check: the hint panel, the penalty, wrong-digit marking (Q-0003)
 1. T-0018 The effects canvas
 
@@ -65,7 +64,7 @@ Done when nothing the proof of concept does is missing.
 - [x] T-0016 Cell colours and the colour popup. Done 2026-12-09, [#27](https://github.com/gergodrazsdik/sixes/pull/27)
 - [ ] T-0017 Hints and Check: hint steps from the engine, the hint panel, the 1-minute penalty, wrong-digit marking (Q-0003)
 - [ ] T-0018 The effects canvas, ported from `makeFx`: region outlines in sequence, the digit key outline, the corner firework as docs/design.md specifies it (agreed 2026-12-09: trail, smoke, depth); reduced motion and the setting
-- [ ] T-0019 `src/i18n/`: the English catalogue, hint sentence templates, and the test that every key exists in every catalogue
+- [x] T-0019 `src/i18n/`: the English catalogue, hint sentence templates, and the test that every key exists in every catalogue. Done 2026-12-09, [#29](https://github.com/gergodrazsdik/sixes/pull/29)
 
 ### Milestone 4: game shell
 
