@@ -20,8 +20,8 @@ Where the truth lives:
 
 ```text
 AGENTS.md CLAUDE.md README.md LICENSE
-src/               the app: main.ts, engine/ (the pure puzzle engine), worker/ (the engine's Web Worker and its client), ui/ (Svelte components), styles/ (tokens, font, base), i18n/ (catalogues)
-tests/             e2e/ (Playwright: smoke test, screenshots), engine/, worker/, i18n/ and site/ (Vitest)
+src/               the app: main.ts, engine/ (the pure puzzle engine), worker/ (the engine's Web Worker and its client), ui/ (Svelte screens; ui/components/ the base components), styles/ (tokens, font, base), i18n/ (catalogues)
+tests/             e2e/ (Playwright: smoke test, screenshots), engine/, worker/, ui/, i18n/ and site/ (Vitest)
 public/            copied into the build as is: staticwebapp.config.json
 infra/bootstrap/   OpenTofu root the maintainer runs locally: state, identities, GitHub environments (README.md)
 infra/app/         OpenTofu root CI plans and applies: the Static Web App and its custom domain (README.md)
@@ -109,7 +109,7 @@ Use `just`; `just --list` describes every recipe.
 | `just build` | Builds the site into `dist/` |
 | `just test` | Runs the unit tests (Vitest) |
 | `just e2e` | Runs the browser smoke tests (Playwright, Chromium) against the production build, served with the Static Web App's headers |
-| `just screens` | Screenshots the app at 390×844, 844×390 and 1280×800, and each mockup at its own viewport, into `artifacts/screens/`. The app workflow attaches them to every pull request |
+| `just screens` | Screenshots the app (the placeholder, and the component sheet at `/components` with its hover, pressed and focus states and a Hungarian copy) at 390×844, 844×390 and 1280×800, and each mockup at its own viewport, into `artifacts/screens/`. The app workflow attaches them to every pull request |
 | `just format` | Formats the app's code and config (Prettier) |
 | `just record-seeds` | Re-records `tests/engine/recorded-seeds.json`; only together with a raised `GENERATOR_VERSION` |
 

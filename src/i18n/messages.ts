@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // The message catalogues: every piece of UI text is a key here, in both languages (AGENTS.md).
-// Only what the placeholder page needs so far; T-0019 builds the full catalogue and the hint templates.
+// The placeholder page's text and the base components' labels so far; T-0019 builds the full
+// catalogue and the hint templates.
 
 export const languages = ["en", "hu"] as const;
 export type Language = (typeof languages)[number];
@@ -17,6 +18,22 @@ const en = {
   "placeholder.palette.time": "Time and help",
   "placeholder.source": "Source code",
   "placeholder.footer": "Every puzzle has exactly one solution",
+  "nav.home": "Home",
+  "nav.pause": "Pause",
+  "nav.settings": "Settings",
+  "action.newGame": "New game",
+  "action.continue": "Continue",
+  "action.bestTimes": "Best times",
+  "action.howToPlay": "How to play",
+  "action.undo": "Undo",
+  "level.easy": "Easy",
+  "level.medium": "Medium",
+  "level.hard": "Hard",
+  "level.expert": "Expert",
+  "level.master": "Master",
+  "tag.noHints": "no hints",
+  "clock.label": "Time",
+  "progress.label": "Cells filled",
 } as const;
 
 export type MessageKey = keyof typeof en;
@@ -34,6 +51,22 @@ const hu: Catalogue = {
   "placeholder.palette.time": "Idő és segítség",
   "placeholder.source": "Forráskód",
   "placeholder.footer": "Minden feladványnak egy megoldása van",
+  "nav.home": "Kezdőlap",
+  "nav.pause": "Szünet",
+  "nav.settings": "Beállítások",
+  "action.newGame": "Új játék",
+  "action.continue": "Folytatás",
+  "action.bestTimes": "Legjobb idők",
+  "action.howToPlay": "Szabályok",
+  "action.undo": "Visszavonás",
+  "level.easy": "Könnyű",
+  "level.medium": "Közepes",
+  "level.hard": "Nehéz",
+  "level.expert": "Szakértő",
+  "level.master": "Mester",
+  "tag.noHints": "tipp nélkül",
+  "clock.label": "Idő",
+  "progress.label": "Kitöltött mezők",
 };
 
 export const catalogues: Readonly<Record<Language, Catalogue>> = { en, hu };
