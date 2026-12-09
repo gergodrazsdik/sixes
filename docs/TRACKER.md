@@ -10,8 +10,10 @@ Next free IDs: T-0029, F-0011, Q-0010, MT-0003.
 
 <!-- the next 3–5 items, in order; agents pick work from here -->
 
-1. T-0008 The custom domain (waits for F-0010's fix)
-1. T-0009 Engine port (can start as soon as T-0002 is in; it doesn't wait for the infrastructure)
+1. T-0009 Engine port: the proof of concept's engine as TypeScript modules in `src/engine/`
+1. T-0010 Seeded randomness and `generate(level, seed)`, with the generator version
+1. T-0011 Engine tests: technique fixtures, per-level batches, hint playthroughs, the recorded seed list
+1. T-0012 `src/worker/`: the worker and its typed message protocol
 
 ## Maintainer steps
 
@@ -23,12 +25,14 @@ Things only the maintainer does. Agents prepare them and say when one is due.
 - [x] Approve the first `infra-apply` (T-0005), then ask the `@dns` session for the `sixes` record, or let the agent ask (T-0008). Done 2026-12-09: the app exists, and the agent asked
 - [x] T-0008 in dg-dns: merge #36 and run its bootstrap apply (Reader on `rg-sixes-prod`), then merge #37; the `dns` session reports when the CNAME is applied. Done 2026-12-09
 - [x] T-0008 here, after that: set the repository variable `CUSTOM_DOMAIN` to `true` and run `infra-apply` by hand (approve it in `infra-prod`). Done 2026-12-09; the apply failed after creating the domain (F-0010)
-- [ ] F-0010: run `just bootstrap-apply` (the apply identity's operation-status role), then merge the fix and approve its `infra-apply`, which imports the domain
+- [x] F-0010: run `just bootstrap-apply` (the apply identity's operation-status role), then merge the fix and approve its `infra-apply`, which imports the domain. Done 2026-12-09
 - [x] After T-0006 merges, run `just bootstrap-apply` once more: the deploy identity's role gains `builds/read` and `builds/delete`, to delete closed pull requests' previews. Done 2026-12-09 (no changes: #9's role change was already applied)
 
 ## Tasks
 
 ### Milestone 1: pipeline first
+
+Done 2026-12-09: pull requests get preview addresses, and `main` deploys to `https://sixes.gergodrazsdik.com`.
 
 Done when a pull request gets a preview URL and `main` deploys a placeholder page.
 
@@ -39,7 +43,7 @@ Done when a pull request gets a preview URL and `main` deploys a placeholder pag
 - [x] T-0005 `infra/app`: the Static Web App through azapi (Free, `eastus2`: F-0002; ADR 0001) and the custom domain behind a variable; `infra-plan` and `infra-apply` workflows; plan summaries with addresses and counts only; and the `drift` workflow (Q-0009). Done 2026-12-08, [#8](https://github.com/gergodrazsdik/sixes/pull/8)
 - [x] T-0006 Deploy: `main` to production on merge, with the token fetched by the deploy identity; pull request previews from a trusted `workflow_run` workflow, closed with the pull request. First check the two open points in ADR 0001 (the deploy action outside a `pull_request` event; Dependabot and `workflow_run`). Done 2026-12-08, [#9](https://github.com/gergodrazsdik/sixes/pull/9); the first pull request after the merge confirms the preview lands in its named environment
 - [x] T-0007 `.github/rulesets/main.json` (pull requests only, squash, signed commits, linear history, required checks) and `scripts/github-settings.sh`, as in hu-transit-mcp-remote. Done 2026-12-09, [#13](https://github.com/gergodrazsdik/sixes/pull/13); it also sets issues on and pull requests to collaborators only (Q-0007)
-- [!] T-0008 The custom domain `sixes.gergodrazsdik.com`: ask the `@dns` session for the record ([handover/infra.md](../handover/infra.md#the-custom-domain)), then turn the domain variable on. The domain is live since 2026-12-09 and dg-dns checks its certificate daily (dg-dns #39); waits for F-0010's fix: `just bootstrap-apply`, then an `infra-apply` that imports the domain, then removing the `import` block
+- [x] T-0008 The custom domain `sixes.gergodrazsdik.com`: ask the `@dns` session for the record ([handover/infra.md](../handover/infra.md#the-custom-domain)), then turn the domain variable on. Done 2026-12-09: `https://sixes.gergodrazsdik.com` serves with a DigiCert certificate, the CNAME comes from dg-dns's live reader (#36, #37), dg-dns checks the certificate daily (#39), and the state holds the domain (#15)
 
 ### Milestone 2: engine port
 
@@ -92,7 +96,7 @@ This is version 1.0.
 - [x] F-0007 The first `infra-apply` failed before applying anything: `scripts/infra-plan.sh` (from hu-transit-mcp-remote) collects Checkov waivers with `grep` under `set -o pipefail`, and `infra/app` has none, so `grep` exited 1 and ended the script without a message. It now accepts "no match" and still fails on a real error. Fixed 2026-12-09, [#10](https://github.com/gergodrazsdik/sixes/pull/10)
 - [x] F-0008 The preview workflow's cleanup ran on `pull_request_target`, and its first run (when #9 closed) failed at startup: GitHub restricts that trigger on public repositories unless an Actions policy allows it. The cleanup now deletes the previews of pull requests that are no longer open, after every `app` run, daily and before each deploy, with no `pull_request_target`. Fixed 2026-12-09, [#11](https://github.com/gergodrazsdik/sixes/pull/11)
 - [x] F-0009 The preview cleanup's first run deleted `pr11` but failed: `az staticwebapp environment delete` waits on the operation through `Microsoft.Web/locations/staticSitesOperationStatuses/read`, a subscription-level read outside the deploy role's resource group. The script now sends the delete to the REST API without waiting. The Azure CLI error printed the deploy identity's object ID in that run's public log (an identifier, not a credential). Fixed 2026-12-09, [#12](https://github.com/gergodrazsdik/sixes/pull/12)
-- [ ] F-0010 The `infra-apply` that turned the custom domain on created it in Azure (it serves, with a DigiCert certificate) and then failed waiting for the operation: azurerm polls `Microsoft.Web/locations/staticSitesOperationStatuses/read` at subscription scope, outside the apply identity's resource group, so the state doesn't hold the domain. Fix: a subscription-scoped role for the apply identity (bootstrap) with `Microsoft.Web/locations/*/read`, since Azure refuses a role that names the operation-status read itself (not a listed action), an `import` block that adopts the domain, and plan scripts that count an import as a change. As with F-0009, the Azure CLI error put an identity's object ID in the public log. Fix: [#15](https://github.com/gergodrazsdik/sixes/pull/15)
+- [x] F-0010 The `infra-apply` that turned the custom domain on created it in Azure (it serves, with a DigiCert certificate) and then failed waiting for the operation: azurerm polls `Microsoft.Web/locations/staticSitesOperationStatuses/read` at subscription scope, outside the apply identity's resource group, so the state doesn't hold the domain. Fix: a subscription-scoped role for the apply identity (bootstrap) with `Microsoft.Web/locations/*/read`, since Azure refuses a role that names the operation-status read itself (not a listed action), an `import` block that adopts the domain, and plan scripts that count an import as a change. As with F-0009, the Azure CLI error put an identity's object ID in the public log. Fix: [#15](https://github.com/gergodrazsdik/sixes/pull/15). Fixed 2026-12-09: the `infra-apply` after #15 imported the domain (1 imported, 0 changed)
 
 ## Questions
 

@@ -18,14 +18,3 @@ resource "azurerm_static_web_app_custom_domain" "site" {
     ignore_changes = [validation_type]
   }
 }
-
-# The first apply with the domain on created it in Azure, then failed waiting for the operation
-# (tracker F-0010), so the state doesn't hold it. This adopts it. Remove this block once an
-# infra-apply has imported the domain: an import into a resource already in the state does
-# nothing, but the block has no other use.
-import {
-  for_each = var.custom_domain ? toset([var.site_hostname]) : toset([])
-
-  to = azurerm_static_web_app_custom_domain.site[0]
-  id = "${azapi_resource.site.id}/customDomains/${each.value}"
-}
