@@ -16,6 +16,13 @@ export const ICON_PATHS = {
   hint: "M9.5 18h5M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.3 1 2.1h5c0-.8.4-1.6 1-2.1A6 6 0 0 0 12 3z",
   none: "M20.5 12a8.5 8.5 0 1 1-17 0a8.5 8.5 0 1 1 17 0M6 18L18 6",
   code: "M8 7 3 12l5 5M16 7l5 5-5 5M14 4l-4 16",
+  home: "M4 11l8-7 8 7M6 10v9h12v-9",
+  play: "M8 5l11 7-11 7z",
+  restart: "M5 12a7 7 0 1 0 2.2-5.1M5 4v4h4",
+  link: "M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1",
+  eye: "M2.5 12s3.5-6.5 9.5-6.5 9.5 6.5 9.5 6.5-3.5 6.5-9.5 6.5S2.5 12 2.5 12zM14.8 12a2.8 2.8 0 1 1-5.6 0a2.8 2.8 0 1 1 5.6 0",
+  /** Several cells: three squares and a dashed fourth (13-how-to-play). */
+  cells: "M5 5h5v5H5zM14 5h5v5h-5zM5 14h5v5H5zM14 14h2M17.5 14h1.5v1.5M19 17.5V19h-1.5M16 19h-2v-1.5M14 16v0",
 } as const;
 
 export type IconName = keyof typeof ICON_PATHS;

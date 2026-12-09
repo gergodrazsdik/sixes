@@ -36,6 +36,14 @@ body {
   outline-offset: 3px;
 }
 
+/* The Animations setting off (src/ui/prefs.svelte.ts) stops them the same way. */
+:root[data-animations="off"] *,
+:root[data-animations="off"] *::before,
+:root[data-animations="off"] *::after {
+  animation: none !important;
+  transition: none !important;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

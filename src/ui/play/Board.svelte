@@ -23,7 +23,8 @@
   import type { Play } from "../../game/play.svelte";
   import { fill, type Catalogue } from "../../i18n/messages";
   import { colorName } from "./colors";
-  import { createEffects, reducedMotion, type Effects } from "./effects";
+  import { createEffects, type Effects } from "./effects";
+  import { prefs } from "../prefs.svelte";
 
   interface Props {
     play: Play;
@@ -202,7 +203,7 @@
 
   $effect(() => {
     if (!fxCanvas || !boardEl) return;
-    const effects = createEffects(fxCanvas, boardEl, reducedMotion);
+    const effects = createEffects(fxCanvas, boardEl, () => prefs.still);
     fx = effects;
     return () => {
       effects.destroy();

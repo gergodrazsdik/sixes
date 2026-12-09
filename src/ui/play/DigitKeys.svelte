@@ -9,7 +9,8 @@
   import type { Play } from "../../game/play.svelte";
   import { fill, type Catalogue } from "../../i18n/messages";
   import Icon from "../components/Icon.svelte";
-  import { createEffects, reducedMotion, type Effects } from "./effects";
+  import { createEffects, type Effects } from "./effects";
+  import { prefs } from "../prefs.svelte";
 
   interface Props {
     play: Play;
@@ -27,7 +28,7 @@
 
   $effect(() => {
     if (!fxCanvas || !keysEl) return;
-    const effects = createEffects(fxCanvas, keysEl, reducedMotion);
+    const effects = createEffects(fxCanvas, keysEl, () => prefs.still);
     fx = effects;
     return () => {
       effects.destroy();

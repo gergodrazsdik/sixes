@@ -295,6 +295,15 @@ export class Play {
     else this.clear();
   }
 
+  /** Show solution: every cell gets its digit, notes go, and nothing can be undone. */
+  reveal(): void {
+    this.#history = [];
+    this.canUndo = false;
+    this.marks = null;
+    this.colorOpen = false;
+    this.position = { ...this.position, values: this.puzzle.solution.slice(), notes: new Uint8Array(36) };
+  }
+
   undo(): void {
     const previous = this.#history.pop();
     if (!previous) return;
