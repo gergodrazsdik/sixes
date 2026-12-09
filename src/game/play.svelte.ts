@@ -1,10 +1,10 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // The game being played, as reactive state: the position, the selection (one cell or several), the
-// digit spotlight, notes mode and undo. The rules are in position.ts; this keeps track of them for the screen.
+// digit spotlight, notes mode, the colour popup and undo. The rules are in position.ts; this keeps track of them for the screen.
 // The clock, scoring and saving join with T-0020.
 
 import type { Puzzle } from "../engine";
-import { enterDigit, erase, startPosition, valueAt, type Position } from "./position";
+import { enterDigit, erase, paint, startPosition, valueAt, type Position } from "./position";
 
 /** Undo steps kept, as in the proof of concept. */
 export const HISTORY_LIMIT = 150;
@@ -21,6 +21,8 @@ export class Play {
   spotDigit = $state<number | null>(null);
   /** Digits go in as notes. */
   notesMode = $state(false);
+  /** The colour popup is open over the digit keys. */
+  colorOpen = $state(false);
   canUndo = $state(false);
   #history: Position[] = [];
 
@@ -121,6 +123,21 @@ export class Play {
 
   toggleNotes(): void {
     this.notesMode = !this.notesMode;
+  }
+
+  toggleColor(): void {
+    this.colorOpen = !this.colorOpen;
+  }
+
+  /** Paint the selected cells (0 takes the colour off). The popup stays open for the next pick. */
+  paint(color: number): void {
+    if (this.selected !== null) this.#apply(paint(this.position, this.chosen, color));
+  }
+
+  /** Esc: close the colour popup if it's open, else drop the selection. */
+  escape(): void {
+    if (this.colorOpen) this.colorOpen = false;
+    else this.clear();
   }
 
   undo(): void {

@@ -18,6 +18,7 @@
   import Progress from "../components/Progress.svelte";
   import { useCatalogue } from "../locale";
   import Board from "./Board.svelte";
+  import ColorPopup from "./ColorPopup.svelte";
   import DigitKeys from "./DigitKeys.svelte";
   import SelectionBar from "./SelectionBar.svelte";
   import Tools from "./Tools.svelte";
@@ -73,7 +74,7 @@
       play.move(rows, cols, event.shiftKey);
     } else if (key === "n" || key === "N") play.toggleNotes();
     else if (key === "z" || key === "Z" || key === "u" || key === "U") play.undo();
-    else if (key === "Escape") play.clear();
+    else if (key === "Escape") play.escape();
     else return;
     event.preventDefault();
   }
@@ -99,7 +100,11 @@
 
   {#if play}
     <Board {play} {m} />
-    <DigitKeys {play} {m} />
+    <!-- The colour popup lies over the keys, so nothing below them moves. -->
+    <div class="keypad">
+      <div class="key-row" inert={play.colorOpen}><DigitKeys {play} {m} /></div>
+      {#if play.colorOpen}<ColorPopup {play} {m} />{/if}
+    </div>
     <Tools {play} {m} />
   {:else}
     <!-- The board's place while the worker makes the puzzle (design.md, "Generating a puzzle"). -->
@@ -114,6 +119,8 @@
 
   {#if play?.several}
     <SelectionBar {play} {m} />
+  {:else if play?.colorOpen && play.selected === null}
+    <p class="footer">{m["colors.selectFirst"]}</p>
   {:else}
     <p class="footer">{m["play.footer"]}</p>
   {/if}
@@ -138,6 +145,10 @@
   }
 
   /* The empty board's lines, faint: thin cell lines, then the 2×3 boxes. */
+  .keypad {
+    position: relative;
+  }
+
   .making {
     position: relative;
     display: flex;

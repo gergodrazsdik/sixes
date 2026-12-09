@@ -10,9 +10,10 @@
   drag that follows adds the cells it crosses.
 -->
 <script lang="ts">
-  import { hasNote, isClue, noteDigits, sees, valueAt } from "../../game/position";
+  import { colorAt, hasNote, isClue, noteDigits, sees, valueAt } from "../../game/position";
   import type { Play } from "../../game/play.svelte";
   import { fill, type Catalogue } from "../../i18n/messages";
+  import { colorName } from "./colors";
 
   interface Props {
     play: Play;
@@ -47,7 +48,12 @@
       : notes.length
         ? fill(m["cell.notes"], { digits: notes.join(" ") })
         : m["cell.empty"];
-    return fill(m["board.cell"], { row: Math.floor(cell / 6) + 1, col: (cell % 6) + 1, content });
+    const color = colorName(colorAt(p, cell));
+    return fill(m["board.cell"], {
+      row: Math.floor(cell / 6) + 1,
+      col: (cell % 6) + 1,
+      content: color ? fill(m["cell.colored"], { content, color: m[`color.${color}`] }) : content,
+    });
   }
 
   function cellAt(x: number, y: number): number | null {
@@ -167,6 +173,7 @@
         {@const cell = row * 6 + col}
         {@const digit = valueAt(play.position, cell)}
         {@const chosen = play.isChosen(cell)}
+        {@const color = colorName(colorAt(play.position, cell))}
         <div
           bind:this={cellEls[cell]}
           class="cell"
@@ -176,6 +183,8 @@
           class:selected={chosen && !play.several}
           class:chosen={chosen && play.several}
           class:pressing={pressing === cell}
+          class:tinted={color !== null}
+          style:--tint={color ? `var(--paint-${color}-tint)` : null}
           class:box-right={col === 2}
           class:box-bottom={row === 1 || row === 3}
           data-cell={cell}
@@ -285,6 +294,19 @@
       background: var(--cyan-fill);
       box-shadow: inset 0 0 0 2px var(--cyan);
     }
+  }
+
+  /* A colour's tint replaces the cell's fill; outlines stay on top (design.md, "The board"). */
+  .tinted {
+    background: var(--tint);
+  }
+
+  .tinted .digit {
+    color: var(--on-tint-digit);
+  }
+
+  .tinted .note {
+    color: var(--on-tint-note);
   }
 
   /* The focus ring, inside the cell: outside it would cover the neighbours. */

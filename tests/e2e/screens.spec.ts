@@ -118,7 +118,7 @@ test("play while the puzzle is made", async ({ browser }) => {
   rmSync(`${out}/video`, { recursive: true, force: true });
 });
 
-// Several cells (05-play-cells-selected-color-popup, without the popup), in both languages, and the
+// Several cells and colours (05-play-cells-selected-color-popup), in both languages, and the
 // proposed long-press cue halfway through (design.md, "Not drawn yet").
 test("play with several cells", async ({ browser }) => {
   for (const locale of ["en-GB", "hu-HU"]) {
@@ -127,12 +127,31 @@ test("play with several cells", async ({ browser }) => {
     await tab.goto("/play?level=hard&seed=1");
     await tab.locator("[role=grid]").waitFor();
     const cells = tab.locator("[role=gridcell]");
+    const swatches = tab.locator(".swatch");
+    // Colour a few cells as 05 does, then select three and leave the popup open.
+    await tab
+      .getByRole("button", { name: "Color" })
+      .or(tab.getByRole("button", { name: "Szín" }))
+      .click();
+    for (const [at, swatch] of [
+      [0, 3],
+      [6, 3],
+      [5, 4],
+      [9, 0],
+      [21, 4],
+    ] as const) {
+      await cells.nth(at).click();
+      await swatches.nth(swatch).click();
+    }
     await cells.nth(8).click();
     await cells.nth(14).click({ modifiers: ["Control"] });
     await cells.nth(20).click({ modifiers: ["Control"] });
-    await tab.keyboard.press("2");
     await tab.evaluate(() => document.fonts.ready);
     const suffix = locale === "hu-HU" ? "-hu" : "";
+    await tab.screenshot({ path: `${out}/app-play-colors${suffix}.png`, fullPage: true });
+    // Closed, with a note in each.
+    await tab.keyboard.press("Escape");
+    await tab.keyboard.press("2");
     await tab.screenshot({ path: `${out}/app-play-several${suffix}.png`, fullPage: true });
     await context.close();
   }

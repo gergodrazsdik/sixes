@@ -2,11 +2,13 @@
 // The board's rules (src/game/position.ts), as the proof of concept plays them.
 import { describe, expect, it } from "vitest";
 import {
+  colorAt,
   countOf,
   enterDigit,
   erase,
   hasNote,
   noteDigits,
+  paint,
   progress,
   startPosition,
   valueAt,
@@ -114,5 +116,18 @@ describe("counts", () => {
     expect(countOf(p, 5)).toBe(PUZZLE.split("5").length - 1);
     p = enterDigit(p, [1], 4, false);
     expect(progress(p)).toEqual({ filled: 1, total });
+  });
+});
+
+describe("paint", () => {
+  it("colours cells, keeps the position when nothing changes, and refuses a colour that doesn't exist", () => {
+    const p = start();
+    const q = paint(p, [0, 1], 3);
+    expect(colorAt(q, 0)).toBe(3);
+    expect(colorAt(q, 1)).toBe(3);
+    expect(colorAt(p, 0)).toBe(0);
+    expect(paint(q, [0, 1], 3)).toBe(q);
+    expect(colorAt(enterDigit(q, [1], 4, false), 1)).toBe(3);
+    expect(() => paint(p, [0], 7)).toThrow(RangeError);
   });
 });

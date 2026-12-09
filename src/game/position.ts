@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// A position on the board: the clues, every cell's digit, and the player's notes. Immutable: each
+// A position on the board: the clues, every cell's digit, the player's notes and cell colours.
+// Immutable: each
 // move returns a new position (or the same one if nothing changed), so undo keeps old positions.
 // The rules are the proof of concept's (handover/poc/template.html, enter()).
 
@@ -12,7 +13,12 @@ export interface Position {
   readonly values: Grid;
   /** Each cell's notes as a mask: bit d-1 for digit d. Only empty cells have notes. */
   readonly notes: Uint8Array;
+  /** Each cell's colour: 0 for none, 1 to 6 for COLORS (src/ui/play/colors.ts). Clues can be coloured. */
+  readonly colors: Uint8Array;
 }
+
+/** How many colours a cell can take, besides none. */
+export const COLOR_COUNT = 6;
 
 const bit = (digit: number): number => 1 << (digit - 1);
 
@@ -22,12 +28,13 @@ export const sees = (a: number, b: number): boolean =>
 
 /** The position at the start of a puzzle: its clues and nothing else. */
 export function startPosition(puzzle: Grid): Position {
-  return { clues: puzzle.slice(), values: puzzle.slice(), notes: new Uint8Array(CELLS) };
+  return { clues: puzzle.slice(), values: puzzle.slice(), notes: new Uint8Array(CELLS), colors: new Uint8Array(CELLS) };
 }
 
 export const isClue = (p: Position, cell: number): boolean => (p.clues[cell] ?? 0) !== 0;
 export const valueAt = (p: Position, cell: number): number => p.values[cell] ?? 0;
 export const notesAt = (p: Position, cell: number): number => p.notes[cell] ?? 0;
+export const colorAt = (p: Position, cell: number): number => p.colors[cell] ?? 0;
 export const hasNote = (p: Position, cell: number, digit: number): boolean => (notesAt(p, cell) & bit(digit)) !== 0;
 
 /** The digits a cell's notes hold, smallest first. */
@@ -83,7 +90,7 @@ export function enterDigit(p: Position, cells: readonly number[], digit: number,
   values[first] = digit;
   notes[first] = 0;
   for (let c = 0; c < CELLS; c++) if (sees(first, c)) notes[c] = notesAt(p, c) & ~bit(digit);
-  return { values, notes, clues: p.clues };
+  return { ...p, values, notes };
 }
 
 /** Clear the digits and notes of the selected cells; clues stay. */
@@ -96,5 +103,16 @@ export function erase(p: Position, cells: readonly number[]): Position {
     values[c] = 0;
     notes[c] = 0;
   }
-  return { values, notes, clues: p.clues };
+  return { ...p, values, notes };
+}
+
+/** Paint the selected cells a colour (0 takes it off). Clues too: colour is the player's marking. */
+export function paint(p: Position, cells: readonly number[], color: number): Position {
+  if (!Number.isInteger(color) || color < 0 || color > COLOR_COUNT)
+    throw new RangeError(`not a colour: ${String(color)}`);
+  const picked = cells.filter((c) => colorAt(p, c) !== color);
+  if (!picked.length) return p;
+  const colors = p.colors.slice();
+  for (const c of picked) colors[c] = color;
+  return { ...p, colors };
 }

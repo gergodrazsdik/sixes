@@ -3,7 +3,7 @@
 import { describe, expect, it } from "vitest";
 import { generate } from "../../src/engine";
 import { Play } from "../../src/game/play.svelte";
-import { hasNote, valueAt } from "../../src/game/position";
+import { colorAt, hasNote, valueAt } from "../../src/game/position";
 
 // Easy, seed 0: 600005 005040 306500 050003 001036 063250. Open cells used: 1, 2, 3, 9.
 const PUZZLE = generate("easy", 0);
@@ -107,5 +107,41 @@ describe("several cells", () => {
     play.undo();
     expect(valueAt(play.position, 1)).toBe(2);
     expect(valueAt(play.position, 2)).toBe(3);
+  });
+});
+
+describe("colours", () => {
+  it("paint the selected cells, clues included, and undo with the rest", () => {
+    const play = start();
+    play.select(0);
+    play.extend(1);
+    play.paint(4);
+    expect(colorAt(play.position, 0)).toBe(4);
+    expect(colorAt(play.position, 1)).toBe(4);
+    play.select(1);
+    play.press(2);
+    play.select(1);
+    play.paint(0);
+    expect(colorAt(play.position, 1)).toBe(0);
+    play.undo();
+    expect(colorAt(play.position, 1)).toBe(4);
+    expect(valueAt(play.position, 1)).toBe(2);
+    play.undo();
+    play.undo();
+    expect(colorAt(play.position, 0)).toBe(0);
+    expect(play.canUndo).toBe(false);
+  });
+
+  it("need a selection, and Esc closes the popup before it drops the selection", () => {
+    const play = start();
+    play.toggleColor();
+    play.paint(1);
+    expect(play.canUndo).toBe(false);
+    play.select(3);
+    play.escape();
+    expect(play.colorOpen).toBe(false);
+    expect(play.selected).toBe(3);
+    play.escape();
+    expect(play.selected).toBeNull();
   });
 });

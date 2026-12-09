@@ -1,7 +1,7 @@
 <!-- SPDX-License-Identifier: GPL-3.0-or-later -->
 <!--
   The tools (docs/design.md, "Keys and tools"): Undo, Erase, Notes, Color, Check, Hint. Outlined;
-  Hint is the one solid amber button; Notes shows when it's on. Color is T-0016, Check and Hint
+  Hint is the one solid amber button; Notes and Color show when they're on. Check and Hint are
   T-0017: disabled until then.
 -->
 <script lang="ts">
@@ -48,7 +48,15 @@
   >
     <Icon name="notes" size={20} />{m["tool.notes"]}
   </button>
-  <button class="tool" type="button" disabled>
+  <button
+    class="tool"
+    class:on={play.colorOpen}
+    type="button"
+    aria-pressed={play.colorOpen}
+    onclick={() => {
+      play.toggleColor();
+    }}
+  >
     <Icon name="color" size={20} />{m["tool.color"]}
   </button>
   <button class="tool" type="button" disabled>

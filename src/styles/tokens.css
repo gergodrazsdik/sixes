@@ -21,6 +21,29 @@
   /* The fill of a control that is on, or of several selected cells (docs/design.md). */
   --cyan-fill: rgba(56, 225, 255, 0.16);
 
+  /* Cell colours (design.md, "Cell colours"): the hue, the cell tint (30%) and the swatch (62%). */
+  --paint-red: #ff5a5a;
+  --paint-red-tint: #582d33;
+  --paint-red-swatch: #a44245;
+  --paint-orange: #ff9a3d;
+  --paint-orange-tint: #58402a;
+  --paint-orange-swatch: #a46933;
+  --paint-yellow: #ffe14d;
+  --paint-yellow-tint: #58562f;
+  --paint-yellow-swatch: #a4953d;
+  --paint-green: #4dffa6;
+  --paint-green-tint: #225f4a;
+  --paint-green-swatch: #36a874;
+  --paint-blue: #4d7dff;
+  --paint-blue-tint: #223864;
+  --paint-blue-swatch: #3657ab;
+  --paint-purple: #b07cff;
+  --paint-purple-tint: #403764;
+  --paint-purple-swatch: #7357ab;
+  /* Text on a tinted cell: the player's digits, and notes (design.md, "The board"). */
+  --on-tint-digit: #ff9ccb;
+  --on-tint-note: #d2e4ec;
+
   /* Type and shape (docs/design.md, "Type" and "Shape") */
   --font: "Chakra Petch", "Trebuchet MS", sans-serif;
   --tracking-label: 0.08em;

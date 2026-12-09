@@ -18,7 +18,7 @@
 <div class="bar">
   <div class="text">
     <span class="count" role="status">{fill(m["selection.count"], { count: play.chosen.length })}</span>
-    <span class="help">{m["selection.help"]}</span>
+    <span class="help">{play.colorOpen ? m["selection.helpColor"] : m["selection.help"]}</span>
   </div>
   <button
     class="clear"
