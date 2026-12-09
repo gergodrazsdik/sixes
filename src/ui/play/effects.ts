@@ -5,8 +5,10 @@
 // a fading trail, smoke, and three depth layers, the far ones drawn small and scaled up because a
 // canvas blur filter is far too slow on phones.
 //
+// count() lights up the digits of a line that reads 1 to 6 in order, one after another (T-0029).
+//
 // With reduced motion (or the Animations setting off, T-0023) an outline still glows once, without
-// sparks, and there's no firework.
+// sparks, and there's no firework and no count.
 
 /** The canvas reaches this far past its host on every side, so sparks can leave the board. */
 export const FX_PAD = 16;
@@ -63,6 +65,22 @@ interface Ring {
   shed: (() => void) | null;
 }
 
+/** One digit of a line that reads 1 to 6, lighting up. */
+interface Glow {
+  /** The digit's centre, and its baseline. */
+  readonly x: number;
+  readonly y: number;
+  /** Its cell. */
+  readonly cell: { x: number; y: number; w: number; h: number };
+  readonly text: string;
+  readonly font: string;
+  t: number;
+}
+
+/** Seconds between one digit of an in-order line lighting up and the next, and how long each glows. */
+const COUNT_STEP = 0.1;
+const COUNT_LIFE = 0.5;
+
 interface Rocket {
   readonly x0: number;
   readonly y0: number;
@@ -112,6 +130,11 @@ export interface Effects {
    * sequence; `grand` is the whole grid's bigger version.
    */
   outline(els: readonly Element[], delay?: number, grand?: boolean): void;
+  /**
+   * A line that reads 1 to 6: its digits light up one after another, from 1 to 6. `digits` are the
+   * digits' elements, in order, each inside its cell; `delay` as for outline().
+   */
+  count(digits: readonly Element[], delay?: number): void;
   /** A 3 in an empty corner: rockets from the cell towards the centre of the host. */
   firework(from: Element): void;
   /** Stop and clear. */
@@ -127,6 +150,7 @@ export function createEffects(canvas: HTMLCanvasElement, host: Element, still: (
   let rings: Ring[] = [];
   let sparks: Spark[] = [];
   let rockets: Rocket[] = [];
+  let glows: Glow[] = [];
   let puffs: Puff[] = [];
   let raf = 0;
   let last = 0;
@@ -297,6 +321,28 @@ export function createEffects(canvas: HTMLCanvasElement, host: Element, still: (
       ctx.strokeRect(g.x + h, g.y + h, g.w - g.line, g.h - g.line);
     }
 
+    // The digits of an in-order line, drawn over their own: a quick rise and a slower fade.
+    for (const d of glows) {
+      d.t += dt;
+      if (d.t < 0 || d.t >= COUNT_LIFE) continue;
+      const k = d.t / COUNT_LIFE;
+      const a = k < 0.2 ? k / 0.2 : 1 - (k - 0.2) / 0.8;
+      ctx.globalAlpha = a * 0.16;
+      ctx.fillStyle = colors.amber;
+      ctx.fillRect(d.cell.x, d.cell.y, d.cell.w, d.cell.h);
+      ctx.save();
+      ctx.globalAlpha = a;
+      ctx.font = d.font;
+      ctx.textAlign = "center";
+      ctx.textBaseline = "alphabetic";
+      ctx.shadowColor = colors.amber;
+      for (const blur of [18, 6]) {
+        ctx.shadowBlur = blur;
+        ctx.fillText(d.text, d.x, d.y);
+      }
+      ctx.restore();
+    }
+
     const dpr = window.devicePixelRatio || 1;
     const w = canvas.width / dpr;
     const h = canvas.height / dpr;
@@ -357,8 +403,10 @@ export function createEffects(canvas: HTMLCanvasElement, host: Element, still: (
     rings = rings.filter((g) => g.t < g.life);
     sparks = sparks.filter((p) => p.t < p.life);
     rockets = rockets.filter((s) => !s.done);
+    glows = glows.filter((d) => d.t < COUNT_LIFE);
     puffs = puffs.filter((q) => q.t < q.life);
-    raf = rings.length || sparks.length || rockets.length || puffs.length ? requestAnimationFrame(tick) : 0;
+    raf =
+      rings.length || sparks.length || rockets.length || glows.length || puffs.length ? requestAnimationFrame(tick) : 0;
     if (!raf) ctx.clearRect(0, 0, canvas.width, canvas.height);
   }
 
@@ -434,6 +482,30 @@ export function createEffects(canvas: HTMLCanvasElement, host: Element, still: (
       go();
     },
 
+    count(digits, delay = 0) {
+      if (still() || !digits.length) return;
+      const r = fit();
+      digits.forEach((el, i) => {
+        const o = box([el], r);
+        const style = getComputedStyle(el);
+        const font = `${style.fontWeight} ${style.fontSize} ${style.fontFamily}`;
+        const text = el.textContent;
+        // The baseline where CSS puts it: the font's ascent and descent centred in the line box.
+        ctx.font = font;
+        const m = ctx.measureText(text);
+        const ascent = m.fontBoundingBoxAscent;
+        glows.push({
+          x: o.x + o.w / 2,
+          y: o.y + (o.h - ascent - m.fontBoundingBoxDescent) / 2 + ascent,
+          cell: box([el.parentElement ?? el], r),
+          text,
+          font,
+          t: -delay - i * COUNT_STEP,
+        });
+      });
+      go();
+    },
+
     firework(from) {
       if (still()) return;
       const r = fit();
@@ -475,6 +547,7 @@ export function createEffects(canvas: HTMLCanvasElement, host: Element, still: (
       rings = [];
       sparks = [];
       rockets = [];
+      glows = [];
       puffs = [];
       ctx.clearRect(0, 0, canvas.width, canvas.height);
     },

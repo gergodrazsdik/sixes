@@ -24,6 +24,8 @@ export interface Celebration {
   readonly digit: number;
   /** Rows and columns the digit completed, each as its cells. */
   readonly lines: readonly (readonly number[])[];
+  /** Those of `lines` that read 1 to 6 in order, a row left to right or a column top to bottom. */
+  readonly inOrder: readonly (readonly number[])[];
   /** The box, if the digit completed it. */
   readonly boxes: readonly (readonly number[])[];
   readonly solved: boolean;
@@ -259,11 +261,14 @@ export class Play {
   /** What placing the digit finished, compared with the position before. */
   #celebrate(before: Position, cell: number, digit: number): void {
     const fresh = unitsThrough(cell).filter((u) => complete(this.position, u.cells) && !complete(before, u.cells));
+    const lines = fresh.filter((u) => u.kind !== "box").map((u) => u.cells);
     this.celebration = {
       id: (this.celebration?.id ?? 0) + 1,
       cell,
       digit,
-      lines: fresh.filter((u) => u.kind !== "box").map((u) => u.cells),
+      lines,
+      // A unit's cells run left to right and top to bottom.
+      inOrder: lines.filter((cells) => cells.every((c, i) => valueAt(this.position, c) === i + 1)),
       boxes: fresh.filter((u) => u.kind === "box").map((u) => u.cells),
       solved: this.solved,
       digitDone: digitDone(this.position, digit) && !digitDone(before, digit),
