@@ -30,7 +30,7 @@ package.json       pnpm (packageManager), scripts; pnpm-lock.yaml, pnpm-workspac
 justfile           the recipes (see Commands)
 lefthook.yml       git hooks: the lint checks on staged files, the commit message
 .claude/           settings.json: the Claude Code sandbox and deny rules
-.github/           workflows/ (lint, app, preview, infra-static, infra-plan, infra-apply, drift), actions/setup-infra-tools, dependabot.yml
+.github/           workflows/ (lint, app, preview, infra-static, infra-plan, infra-apply, drift), actions/setup-infra-tools, rulesets/main.json, dependabot.yml
 scripts/           helpers the recipes, hooks and workflows call
 docs/BRIEF.md      the design brief (exported; not edited by agents)
 docs/design.md     the Neon noir design
@@ -114,7 +114,7 @@ Use `just`; `just --list` describes every recipe.
 
 `just lint` is `lint-repo` (the lint workflow), `lint-app` (ESLint, Prettier, svelte-check; the app workflow) and `lint-infra` (`tofu fmt` and `validate`, TFLint, Checkov; the infra-static workflow). Install the dependencies first with `pnpm install`. `tofu` and `tflint` start plugins, so in the Claude sandbox `lint-infra` runs outside it.
 
-The maintainer's recipes, never run by agents: `bootstrap-first-run`, `bootstrap-plan`, `bootstrap-apply` and `bootstrap-migrate` ([infra/bootstrap/README.md](infra/bootstrap/README.md)). `github-settings` comes with T-0007.
+The maintainer's recipes, never run by agents: `bootstrap-first-run`, `bootstrap-plan`, `bootstrap-apply` and `bootstrap-migrate` ([infra/bootstrap/README.md](infra/bootstrap/README.md)), and `github-settings`, which applies the merge settings and `.github/rulesets/main.json` (squash only, signed commits, linear history, the required checks `lint`, `build`, `infra-static` and `infra-plan`; issues on, pull requests from collaborators only). `just github-settings-check` only reads them back, and agents may run it.
 
 A missing linter is skipped locally with a message (`scripts/with-tool.sh`); CI sets `SIXES_REQUIRE_TOOLS=1`, which makes it a failure. Linter versions in CI are in `.github/workflows/lint.yml`: bump them together with the local tools.
 

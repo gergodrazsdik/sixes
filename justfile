@@ -257,6 +257,16 @@ _bootstrap command:
     tofu init -input=false -lockfile=readonly
     tofu {{ command }} -input=false
 
+# Apply the merge settings and the rulesets in .github/rulesets/ (maintainer; needs a repo admin gh login)
+[group('maintainer')]
+github-settings repo="gergodrazsdik/sixes":
+    scripts/github-settings.sh {{ repo }}
+
+# Read the merge settings and rulesets back and report differences
+[group('maintainer')]
+github-settings-check repo="gergodrazsdik/sixes":
+    scripts/github-settings.sh --check {{ repo }}
+
 # Start Claude Code as a named session, with sibling repos added when they're cloned next to this one (extra arguments are passed through)
 [group('dev')]
 [positional-arguments]
