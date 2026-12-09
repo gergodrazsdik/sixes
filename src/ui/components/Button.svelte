@@ -11,6 +11,11 @@
     variant?: "primary" | "secondary";
     /** Make it a link. Ignored while disabled. */
     href?: string;
+    /**
+     * Open the link in a new tab. The text is what a screen reader hears after the label, saying
+     * so; it isn't shown.
+     */
+    newTab?: string;
     disabled?: boolean;
     onclick?: (event: MouseEvent) => void;
     /** An Icon before the label. */
@@ -18,13 +23,20 @@
     children: Snippet;
   }
 
-  const { variant = "secondary", href, disabled = false, onclick, icon, children }: Props = $props();
+  const { variant = "secondary", href, newTab, disabled = false, onclick, icon, children }: Props = $props();
 </script>
 
 {#if href && !disabled}
-  <a class="button {variant}" {href} {onclick}>
+  <a
+    class="button {variant}"
+    {href}
+    target={newTab ? "_blank" : undefined}
+    rel={newTab ? "noopener noreferrer" : undefined}
+    {onclick}
+  >
     {@render icon?.()}
     <span>{@render children()}</span>
+    {#if newTab}<span class="note">{newTab}</span>{/if}
   </a>
 {:else}
   <button class="button {variant}" type="button" {disabled} {onclick}>
@@ -34,6 +46,15 @@
 {/if}
 
 <style>
+  .note {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    white-space: nowrap;
+    clip-path: inset(50%);
+  }
+
   .button {
     display: flex;
     gap: 10px;
