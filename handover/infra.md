@@ -41,24 +41,14 @@ The models deploy container apps. A Static Web App differs in ways that need a d
 
 `sixes.gergodrazsdik.com`. The zone is managed by dg-dns, and nothing in this repository touches DNS.
 
-**The record.** A CNAME named `sixes` pointing at the Static Web App's default host name (`<generated-name>.azurestaticapps.net`). In dg-dns it is a plain entry in `dns/records.auto.tfvars`, like the existing one for `mta-sts`:
+**The record.** A CNAME named `sixes` pointing at the Static Web App's default host name (`<generated-name>.azurestaticapps.net`). dg-dns doesn't keep it as a static entry: since dg-dns #37 (2026-12-09, F-0006) its `static_web_apps` reader (`dns/static_web_apps.tf`) reads `stapp-sixes` in `rg-sixes-prod` and writes the CNAME from the app's live `defaultHostname`, so the record follows the app if it's replaced. dg-dns's identities have Reader on `rg-sixes-prod` for that (dg-dns #36). No `asuid` TXT record is needed with CNAME validation, and no CAA change: the zone allows DigiCert, which issues Static Web Apps' managed certificates.
 
-```hcl
-"sixes" = { cname = "<default host name of the Sixes Static Web App>" }
-```
-
-It is not a `container_apps` entry: that mechanism reads Container Apps. No `asuid` TXT record is needed with CNAME validation, and no CAA change: the zone allows DigiCert, which issues Static Web Apps' managed certificates.
-
-**Who adds it.** The `@dns` peer session: the Claude Code session named `dns`, started with `just claude` in `~/projects/dg-dns`. Ask it, as the hu-transit project did for its records, with a message like this:
-
-> Sixes (`~/projects/sixes`) needs one record in the `gergodrazsdik.com` zone: a CNAME `sixes` → `<default host name>`, the default host name of its Static Web App `stapp-sixes` in `rg-sixes-prod`. It's a static record for `dns/records.auto.tfvars`, like `mta-sts`. Azure validates the custom domain through that CNAME and issues a DigiCert certificate, so the CAA set needs no change. Please open the pull request and tell me when it's applied.
-
-If no `dns` session is running, give the maintainer the same text.
+**Who adds it.** The `@dns` peer session: the Claude Code session named `dns`, started with `just claude` in `~/projects/dg-dns`. Sixes asked it on 2026-12-09 (T-0008). If the app's resource group, name or hostname ever change, tell it, so it updates its `static_web_apps` entry. If no `dns` session is running, tell the maintainer.
 
 **The order**, as in dg-dns's MTA-STS site and hu-transit's domain:
 
 1. Apply `infra/app` with the custom domain variable off. The app exists and has its default host name; take it from the root's outputs.
-2. The `@dns` session adds the CNAME; the maintainer merges and dg-dns applies it.
+2. dg-dns writes the CNAME from the live app: the maintainer merges dg-dns #36 and runs its bootstrap apply (Reader on `rg-sixes-prod`), then merges #37, which dg-dns's CI applies.
 3. Turn the custom domain variable on and apply: `azurerm_static_web_app_custom_domain` with `validation_type = "cname-delegation"`. Azure issues the certificate and renews it for as long as the CNAME stays.
 
 ## Toolchain

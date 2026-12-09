@@ -10,7 +10,7 @@ Next free IDs: T-0029, F-0010, Q-0010, MT-0003.
 
 <!-- the next 3–5 items, in order; agents pick work from here -->
 
-1. T-0008 The custom domain (ask `@dns`; F-0006)
+1. T-0008 The custom domain (waits for dg-dns #36 and #37)
 1. T-0009 Engine port (can start as soon as T-0002 is in; it doesn't wait for the infrastructure)
 
 ## Maintainer steps
@@ -20,7 +20,9 @@ Things only the maintainer does. Agents prepare them and say when one is due.
 - [x] Merge the handover pull request. Pull requests "collaborators only" is now part of `just github-settings` (Q-0007)
 - [ ] Apply the settings and the ruleset once T-0007 is merged: `just github-settings`, then `just github-settings-check`
 - [ ] Run the bootstrap once T-0004 is merged: `bootstrap-first-run`, `bootstrap-apply`, `bootstrap-migrate`
-- [ ] Approve the first `infra-apply` (T-0005), then ask the `@dns` session for the `sixes` record, or let the agent ask (T-0008)
+- [x] Approve the first `infra-apply` (T-0005), then ask the `@dns` session for the `sixes` record, or let the agent ask (T-0008). Done 2026-12-09: the app exists, and the agent asked
+- [ ] T-0008 in dg-dns: merge #36 and run its bootstrap apply (Reader on `rg-sixes-prod`), then merge #37; the `dns` session reports when the CNAME is applied
+- [ ] T-0008 here, after that: set the repository variable `CUSTOM_DOMAIN` to `true` and run `infra-apply` by hand (approve it in `infra-prod`)
 - [x] After T-0006 merges, run `just bootstrap-apply` once more: the deploy identity's role gains `builds/read` and `builds/delete`, to delete closed pull requests' previews. Done 2026-12-09 (no changes: #9's role change was already applied)
 
 ## Tasks
@@ -36,7 +38,7 @@ Done when a pull request gets a preview URL and `main` deploys a placeholder pag
 - [x] T-0005 `infra/app`: the Static Web App through azapi (Free, `eastus2`: F-0002; ADR 0001) and the custom domain behind a variable; `infra-plan` and `infra-apply` workflows; plan summaries with addresses and counts only; and the `drift` workflow (Q-0009). Done 2026-12-08, [#8](https://github.com/gergodrazsdik/sixes/pull/8)
 - [x] T-0006 Deploy: `main` to production on merge, with the token fetched by the deploy identity; pull request previews from a trusted `workflow_run` workflow, closed with the pull request. First check the two open points in ADR 0001 (the deploy action outside a `pull_request` event; Dependabot and `workflow_run`). Done 2026-12-08, [#9](https://github.com/gergodrazsdik/sixes/pull/9); the first pull request after the merge confirms the preview lands in its named environment
 - [x] T-0007 `.github/rulesets/main.json` (pull requests only, squash, signed commits, linear history, required checks) and `scripts/github-settings.sh`, as in hu-transit-mcp-remote. Done 2026-12-09, [#13](https://github.com/gergodrazsdik/sixes/pull/13); it also sets issues on and pull requests to collaborators only (Q-0007)
-- [ ] T-0008 The custom domain `sixes.gergodrazsdik.com`: ask the `@dns` session for the record ([handover/infra.md](../handover/infra.md#the-custom-domain)), then turn the domain variable on
+- [!] T-0008 The custom domain `sixes.gergodrazsdik.com`: ask the `@dns` session for the record ([handover/infra.md](../handover/infra.md#the-custom-domain)), then turn the domain variable on. Asked 2026-12-09; waits for dg-dns #36 and #37 (maintainer), then `CUSTOM_DOMAIN=true` and `infra-apply`
 
 ### Milestone 2: engine port
 
@@ -85,7 +87,7 @@ This is version 1.0.
 - [ ] F-0003 The zone's CAA records allow DigiCert only. Static Web Apps' managed certificates come from DigiCert, so no CAA change is needed; any other certificate authority would be refused
 - [ ] F-0004 The mockups in `handover/design/` were never rendered by their author. The first task that builds a screen checks its mockup in a browser and notes what was off. All sixteen render (`just screens`); seen so far: in `02-home-hu` "LEGJOBB IDŐK" wraps to two lines in its button (T-0022)
 - [ ] F-0005 Under the Content Security Policy (`style-src 'self'`), a static `style="…"` attribute in Svelte markup is refused; dynamic style attributes and the `style:` directive work, because Svelte sets them through the DOM. Checked in Chromium in T-0002; the smoke test fails on any violation
-- [ ] F-0006 How dg-dns gets the `sixes` CNAME is unsettled: [handover/infra.md](../handover/infra.md#the-custom-domain) asks for a static entry in `dns/records.auto.tfvars` (like `mta-sts`), while the machine rules say dg-dns reads Static Web Apps' records from their live resources, which dg-dns doesn't do yet (it reads only `container_apps`). Settle it with the `@dns` session in T-0008; `infra/app` outputs both the CNAME target and the app's resource group and name
+- [x] F-0006 How dg-dns gets the `sixes` CNAME: answered by the `dns` session on 2026-12-09, from the live app. dg-dns #36 gives its identities Reader on `rg-sixes-prod`; #37 adds a `static_web_apps` reader that writes `sixes` from `stapp-sixes`'s `defaultHostname`. [handover/infra.md](../handover/infra.md#the-custom-domain) updated
 - [x] F-0007 The first `infra-apply` failed before applying anything: `scripts/infra-plan.sh` (from hu-transit-mcp-remote) collects Checkov waivers with `grep` under `set -o pipefail`, and `infra/app` has none, so `grep` exited 1 and ended the script without a message. It now accepts "no match" and still fails on a real error. Fixed 2026-12-09, [#10](https://github.com/gergodrazsdik/sixes/pull/10)
 - [x] F-0008 The preview workflow's cleanup ran on `pull_request_target`, and its first run (when #9 closed) failed at startup: GitHub restricts that trigger on public repositories unless an Actions policy allows it. The cleanup now deletes the previews of pull requests that are no longer open, after every `app` run, daily and before each deploy, with no `pull_request_target`. Fixed 2026-12-09, [#11](https://github.com/gergodrazsdik/sixes/pull/11)
 - [x] F-0009 The preview cleanup's first run deleted `pr11` but failed: `az staticwebapp environment delete` waits on the operation through `Microsoft.Web/locations/staticSitesOperationStatuses/read`, a subscription-level read outside the deploy role's resource group. The script now sends the delete to the REST API without waiting. The Azure CLI error printed the deploy identity's object ID in that run's public log (an identifier, not a credential). Fixed 2026-12-09, [#12](https://github.com/gergodrazsdik/sixes/pull/12)
