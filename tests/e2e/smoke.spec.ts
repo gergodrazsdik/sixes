@@ -225,7 +225,7 @@ test.describe("several cells", () => {
 
 test.describe("Check and Hint", () => {
   // Easy, seed 0. The solution's row 1 is 6 4 2 3 1 5.
-  test("Check strikes a wrong digit; Hint first points at it, then explains a step and costs a minute", async ({
+  test("Check marks a wrong digit; Hint first points at it, then explains a step and costs a minute", async ({
     page,
   }) => {
     await page.goto("/play?level=easy&seed=0");
@@ -235,8 +235,18 @@ test.describe("Check and Hint", () => {
     await page.getByRole("gridcell", { name: "Row 1, column 2, empty" }).click();
     await page.keyboard.press("2");
     await page.getByRole("button", { name: "Check" }).click();
-    await expect(page.getByRole("gridcell", { name: "Row 1, column 2, your 2, wrong" })).toBeVisible();
+    const wrong = page.getByRole("gridcell", { name: "Row 1, column 2, your 2, wrong" });
+    await expect(wrong).toBeVisible();
     await expect(panel).toContainText("1 digit is wrong.");
+
+    // The wrong cell flashes, and flashes again on the next Check.
+    const flash = wrong.locator(".flash");
+    await expect(flash).toHaveCount(1);
+    await flash.evaluate((el) => {
+      el.setAttribute("data-old", "");
+    });
+    await page.keyboard.press("c");
+    await expect(wrong.locator(".flash:not([data-old])")).toHaveCount(1);
 
     // Hint with a mistake on the board: the mistake, for free.
     await page.getByRole("gridcell", { name: "Row 2, column 1, empty" }).click();

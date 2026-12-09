@@ -203,6 +203,19 @@ test("play with a hint, a check and a solve", async ({ browser }) => {
   }
   await tab.keyboard.press("c");
   await tab.evaluate(() => document.fonts.ready);
+  // A frame of the flash (held at its first peak), then the cells once it has stopped.
+  await tab.evaluate(() => {
+    for (const flash of document.getAnimations()) {
+      if (flash instanceof CSSAnimation && flash.animationName === "flash") {
+        flash.pause();
+        flash.currentTime = 50;
+      }
+    }
+  });
+  await tab.screenshot({ path: `${out}/app-play-check-flash.png`, fullPage: true });
+  await tab.evaluate(() => {
+    for (const flash of document.getAnimations()) flash.finish();
+  });
   await tab.screenshot({ path: `${out}/app-play-check.png`, fullPage: true });
 
   // Solve it.

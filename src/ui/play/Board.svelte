@@ -286,6 +286,10 @@
               /* keys are handled for the whole screen (PlayScreen) */
             }}
           >
+            {#if wrong.includes(cell)}
+              <!-- A new Check makes a new marks object, so the flash plays again. -->
+              {#key play.marks}<span class="flash" aria-hidden="true"></span>{/key}
+            {/if}
             {#if digit}
               <span class="digit">{digit}</span>
             {:else}
@@ -340,6 +344,7 @@
   }
 
   .cell {
+    position: relative;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -439,15 +444,56 @@
     text-decoration: line-through 2px;
   }
 
-  /* Proposed (Q-0003): a wrong digit after Check is struck through in red; a repeated one is red. */
+  /*
+   * A wrong digit after Check (Q-0003): a red cell with a red outline and a red digit, and the cell
+   * flashes three times. A digit that repeats one in its row, column or box is red.
+   */
+  .wrong,
+  .wrong.tinted {
+    background: var(--paint-red-tint);
+    box-shadow: inset 0 0 0 2px var(--paint-red);
+  }
+
+  /* The selection stays visible on a wrong cell. */
+  .wrong.selected {
+    box-shadow: inset 0 0 0 2px var(--magenta);
+  }
+
   .wrong .digit,
   .clash .digit {
     color: var(--paint-red);
     text-shadow: 0 0 10px rgba(255, 90, 90, 0.6);
   }
 
+  /* Above the flash. */
   .wrong .digit {
-    text-decoration: line-through 3px;
+    position: relative;
+  }
+
+  .flash {
+    position: absolute;
+    inset: 0;
+    background: var(--paint-red);
+    opacity: 0;
+    pointer-events: none;
+    animation: flash 1s linear both;
+  }
+
+  @keyframes flash {
+    0%,
+    12%,
+    33%,
+    45%,
+    66%,
+    78% {
+      opacity: 0.6;
+    }
+
+    22%,
+    55%,
+    100% {
+      opacity: 0;
+    }
   }
 
   /* The focus ring, inside the cell: outside it would cover the neighbours. */
