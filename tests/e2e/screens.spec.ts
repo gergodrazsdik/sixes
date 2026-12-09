@@ -171,6 +171,54 @@ test("play with several cells", async ({ browser }) => {
   await context.close();
 });
 
+// Hint (06-play-hint, on Master seed 1 without the mockup's notes), Check with a wrong digit, and
+// Solved (proposed until the Solved screen, T-0023), in English and the hint in Hungarian.
+test("play with a hint, a check and a solve", async ({ browser }) => {
+  for (const locale of ["en-GB", "hu-HU"]) {
+    const context = await browser.newContext({ viewport: viewports[0], deviceScaleFactor: 2, locale });
+    const tab = await context.newPage();
+    await tab.goto("/play?level=master&seed=1");
+    await tab.locator("[role=grid]").waitFor();
+    await tab.keyboard.press("h");
+    await tab.locator("section[role=status]").waitFor();
+    await tab.evaluate(() => document.fonts.ready);
+    const suffix = locale === "hu-HU" ? "-hu" : "";
+    await tab.screenshot({ path: `${out}/app-play-hint${suffix}.png`, fullPage: true });
+    await context.close();
+  }
+
+  const context = await browser.newContext({ viewport: viewports[0], deviceScaleFactor: 2 });
+  const tab = await context.newPage();
+  await tab.goto("/play?level=easy&seed=0");
+  await tab.locator("[role=grid]").waitFor();
+  const cells = tab.locator("[role=gridcell]");
+  // Two digits, one wrong (row 1: 6 4 2 3 1 5), and one that repeats the clue 6.
+  for (const [cell, digit] of [
+    [1, "4"],
+    [2, "3"],
+    [3, "6"],
+  ] as const) {
+    await cells.nth(cell).click();
+    await tab.keyboard.press(digit);
+  }
+  await tab.keyboard.press("c");
+  await tab.evaluate(() => document.fonts.ready);
+  await tab.screenshot({ path: `${out}/app-play-check.png`, fullPage: true });
+
+  // Solve it.
+  const solution = "642315135642316524254163521436463251";
+  const puzzle = "600005005040306500050003001036063250";
+  for (let cell = 0; cell < 36; cell++) {
+    if (puzzle[cell] !== "0") continue;
+    await cells.nth(cell).click();
+    await tab.keyboard.press("Delete");
+    await tab.keyboard.press(solution[cell] ?? "0");
+  }
+  await tab.locator("section[role=status]").waitFor();
+  await tab.screenshot({ path: `${out}/app-play-solved.png`, fullPage: true });
+  await context.close();
+});
+
 // The component sheet in Hungarian, where labels run longest (02-home-hu wraps one).
 test("components in Hungarian at phone", async ({ browser }) => {
   const context = await browser.newContext({ viewport: viewports[0], deviceScaleFactor: 2, locale: "hu-HU" });

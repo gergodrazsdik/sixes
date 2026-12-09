@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // The game being played: selecting one cell or several, and what keys do to the selection.
 import { describe, expect, it } from "vitest";
-import { generate } from "../../src/engine";
+import { generate, hint, type Step } from "../../src/engine";
 import { Play } from "../../src/game/play.svelte";
 import { colorAt, hasNote, valueAt } from "../../src/game/position";
 
@@ -143,5 +143,85 @@ describe("colours", () => {
     expect(play.selected).toBe(3);
     play.escape();
     expect(play.selected).toBeNull();
+  });
+});
+
+describe("Check and Hint", () => {
+  // The solution: 642315 135642 316524 254163 521436 463251. Cell 1's digit is 4.
+  const ask = (calls: number[]) => (grid: Uint8Array) => {
+    calls.push(1);
+    return Promise.resolve(hint(grid));
+  };
+
+  it("Check marks wrong digits, and the next move clears the marks", () => {
+    const play = start();
+    play.select(1);
+    play.press(2);
+    play.check();
+    expect(play.marks).toMatchObject({ kind: "check", wrong: [1], fromHint: false });
+    play.select(2);
+    play.press(2);
+    expect(play.marks).toBeNull();
+  });
+
+  it("Hint shows wrong digits first, for free, and selects the first", async () => {
+    const play = start();
+    const calls: number[] = [];
+    play.select(1);
+    play.press(2);
+    play.select(3);
+    await play.hint(ask(calls));
+    expect(calls).toHaveLength(0);
+    expect(play.hints).toBe(0);
+    expect(play.marks).toMatchObject({ kind: "check", wrong: [1], fromHint: true });
+    expect(play.selected).toBe(1);
+  });
+
+  it("Hint gives the engine's steps, selects the cell to fill, and charges once per position", async () => {
+    const play = start();
+    const calls: number[] = [];
+    await play.hint(ask(calls));
+    expect(play.hints).toBe(1);
+    expect(play.marks?.kind).toBe("hint");
+    const steps = play.marks?.kind === "hint" ? play.marks.steps : [];
+    const last = steps.at(-1);
+    expect(last && "place" in last ? last.place[0] : null).toBe(play.selected);
+    await play.hint(ask(calls));
+    expect(calls).toHaveLength(1);
+    expect(play.hints).toBe(1);
+  });
+
+  it("drops a hint that arrives after the board changed", async () => {
+    const play = start();
+    let answer: (steps: Step[] | null) => void = () => undefined;
+    const pending = play.hint(() => new Promise((resolve) => (answer = resolve)));
+    play.select(1);
+    play.press(4);
+    answer(hint(PUZZLE.puzzle));
+    await pending;
+    expect(play.marks).toBeNull();
+    expect(play.hints).toBe(0);
+  });
+
+  it("flags a digit its row, column or box already has", () => {
+    const play = start();
+    play.select(1);
+    play.press(6); // row 1 has a clue 6
+    expect(play.clashes[1]).toBe(true);
+    expect(play.clashes[0]).toBe(false); // clues are never flagged
+  });
+
+  it("knows when the puzzle is solved, and then takes no more digits", () => {
+    const play = start();
+    PUZZLE.solution.forEach((digit, cell) => {
+      if (PUZZLE.puzzle[cell]) return;
+      play.select(cell);
+      play.press(digit);
+    });
+    expect(play.solved).toBe(true);
+    play.select(1);
+    play.press(4);
+    play.erase();
+    expect(valueAt(play.position, 1)).toBe(4);
   });
 });
