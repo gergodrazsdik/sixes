@@ -3,7 +3,7 @@
 // digit spotlight, notes mode, the colour popup, undo, and the marks Hint and Check leave. The rules are in position.ts; this keeps track of them for the screen.
 // The clock, scoring and saving join with T-0020.
 
-import type { Grid, Puzzle, Step } from "../engine";
+import { boxOf, colOf, rowOf, type Grid, type Puzzle, type Step } from "../engine";
 import { enterDigit, erase, isClue, paint, sees, startPosition, valueAt, type Position } from "./position";
 
 /** Undo steps kept, as in the proof of concept. */
@@ -11,6 +11,49 @@ export const HISTORY_LIMIT = 150;
 
 /** What a hint costs on the clock (docs/BRIEF.md, "Score rule"). */
 export const HINT_PENALTY_S = 60;
+
+/** The corner cells, where a 3 sets off the firework. */
+const CORNERS: readonly number[] = [0, 5, 30, 35];
+
+/**
+ * What a placed digit finished, for the effects (docs/design.md, "Effects"); `id` tells one
+ * placement from the next. Rows and columns play first, then the box, then the whole grid.
+ */
+export interface Celebration {
+  readonly id: number;
+  /** The cell the digit went into. */
+  readonly cell: number;
+  readonly digit: number;
+  /** Rows and columns the digit completed, each as its cells. */
+  readonly lines: readonly (readonly number[])[];
+  /** The box, if the digit completed it. */
+  readonly boxes: readonly (readonly number[])[];
+  readonly solved: boolean;
+  /** This was the digit's sixth placement. */
+  readonly digitDone: boolean;
+  /** A 3 in an empty corner cell. */
+  readonly firework: boolean;
+}
+
+/** The row, column and box through a cell, each as its cells. */
+function unitsThrough(cell: number): { kind: "row" | "col" | "box"; cells: number[] }[] {
+  const all = Array.from({ length: 36 }, (_, c) => c);
+  return [
+    { kind: "row", cells: all.filter((c) => rowOf(c) === rowOf(cell)) },
+    { kind: "col", cells: all.filter((c) => colOf(c) === colOf(cell)) },
+    { kind: "box", cells: all.filter((c) => boxOf(c) === boxOf(cell)) },
+  ];
+}
+
+/** Every cell of the unit holds a different digit. */
+const complete = (p: Position, cells: readonly number[]): boolean =>
+  new Set(cells.map((c) => valueAt(p, c)).filter(Boolean)).size === 6;
+
+/** The digit sits in six cells that don't see each other. */
+function digitDone(p: Position, digit: number): boolean {
+  const at = p.values.reduce<number[]>((cells, v, c) => (v === digit ? [...cells, c] : cells), []);
+  return at.length === 6 && at.every((a) => at.every((b) => !sees(a, b)));
+}
 
 /**
  * What Hint or Check left on the board, until the next move. A hint is the engine's steps up to
@@ -40,6 +83,8 @@ export class Play {
   marks = $state.raw<Marks | null>(null);
   /** Hints given; each adds HINT_PENALTY_S to the time. */
   hints = $state(0);
+  /** What the last placed digit finished, for the effects; null before any. */
+  celebration = $state.raw<Celebration | null>(null);
   #history: Position[] = [];
 
   constructor(puzzle: Puzzle) {
@@ -191,7 +236,27 @@ export class Play {
       return;
     }
     // A solved board is finished: digits and Erase do nothing, as in the proof of concept.
-    if (!this.solved) this.#apply(enterDigit(this.position, this.chosen, digit, this.notesMode));
+    if (this.solved) return;
+    const before = this.position;
+    this.#apply(enterDigit(before, this.chosen, digit, this.notesMode));
+    const cell = this.selected;
+    if (this.position !== before && valueAt(this.position, cell) === digit && valueAt(before, cell) !== digit)
+      this.#celebrate(before, cell, digit);
+  }
+
+  /** What placing the digit finished, compared with the position before. */
+  #celebrate(before: Position, cell: number, digit: number): void {
+    const fresh = unitsThrough(cell).filter((u) => complete(this.position, u.cells) && !complete(before, u.cells));
+    this.celebration = {
+      id: (this.celebration?.id ?? 0) + 1,
+      cell,
+      digit,
+      lines: fresh.filter((u) => u.kind !== "box").map((u) => u.cells),
+      boxes: fresh.filter((u) => u.kind === "box").map((u) => u.cells),
+      solved: this.solved,
+      digitDone: digitDone(this.position, digit) && !digitDone(before, digit),
+      firework: digit === 3 && CORNERS.includes(cell) && valueAt(before, cell) === 0,
+    };
   }
 
   /** Clear the selected cells' digits and notes. */

@@ -263,3 +263,51 @@ test.describe("Check and Hint", () => {
     await expect(panel).toHaveCount(0);
   });
 });
+
+test.describe("effects", () => {
+  // Easy, seed 0: row 1 is 6 _ _ _ _ 5, to be 6 4 2 3 1 5; the bottom right corner is empty.
+  const lit = (page: Page): Promise<number> =>
+    page
+      .locator(".stage > canvas.fx")
+      .first()
+      .evaluate((canvas) => {
+        if (!(canvas instanceof HTMLCanvasElement)) return 0;
+        const data = canvas.getContext("2d")?.getImageData(0, 0, canvas.width, canvas.height).data ?? [];
+        let n = 0;
+        for (let i = 3; i < data.length; i += 4) if (data[i]) n++;
+        return n;
+      });
+  const place = async (page: Page, row: number, col: number, digit: string): Promise<void> => {
+    await page.getByRole("gridcell", { name: new RegExp(`^Row ${String(row)}, column ${String(col)},`) }).click();
+    await page.keyboard.press(digit);
+  };
+
+  test("a finished row glows on the board's canvas, without errors", async ({ page }) => {
+    const errors: string[] = [];
+    page.on("console", (message) => {
+      if (message.type() === "error") errors.push(message.text());
+    });
+    await page.goto("/play?level=easy&seed=0");
+    await expect(page.getByRole("grid")).toBeVisible();
+    await place(page, 1, 2, "4");
+    await place(page, 1, 3, "2");
+    await place(page, 1, 4, "3");
+    expect(await lit(page)).toBe(0);
+    await place(page, 1, 5, "1");
+    await expect.poll(() => lit(page)).toBeGreaterThan(0);
+    // It ends, and the canvas is clear again.
+    await expect.poll(() => lit(page), { timeout: 5000 }).toBe(0);
+    expect(errors).toEqual([]);
+  });
+
+  test.describe("with reduced motion", () => {
+    test("no firework", async ({ page }) => {
+      await page.emulateMedia({ reducedMotion: "reduce" });
+      await page.goto("/play?level=easy&seed=0");
+      await expect(page.getByRole("grid")).toBeVisible();
+      await place(page, 6, 6, "3");
+      await page.waitForTimeout(400);
+      expect(await lit(page)).toBe(0);
+    });
+  });
+});

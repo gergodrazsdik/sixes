@@ -225,3 +225,52 @@ describe("Check and Hint", () => {
     expect(valueAt(play.position, 1)).toBe(4);
   });
 });
+
+describe("celebrations", () => {
+  // Row 1 is 6 _ _ _ _ 5, to be 6 4 2 3 1 5. The corners 30 and 35 are empty.
+  const place = (play: Play, cell: number, digit: number): void => {
+    play.select(cell);
+    play.press(digit);
+  };
+
+  it("say which row, column or box a digit finished", () => {
+    const play = start();
+    place(play, 1, 4);
+    place(play, 2, 2);
+    place(play, 3, 3);
+    expect(play.celebration?.lines).toEqual([]);
+    place(play, 4, 1);
+    expect(play.celebration).toMatchObject({
+      cell: 4,
+      digit: 1,
+      lines: [[0, 1, 2, 3, 4, 5]],
+      boxes: [],
+      firework: false,
+    });
+  });
+
+  it("set off the firework for a 3 in an empty corner, and not for notes or a clue", () => {
+    const play = start();
+    place(play, 35, 3);
+    expect(play.celebration).toMatchObject({ cell: 35, firework: true });
+    const id = play.celebration?.id;
+    play.toggleNotes();
+    place(play, 30, 3);
+    expect(play.celebration?.id).toBe(id);
+    play.toggleNotes();
+    place(play, 0, 3);
+    expect(play.celebration?.id).toBe(id);
+  });
+
+  it("mark a digit's sixth placement, and the solve", () => {
+    const play = start();
+    let last = 0;
+    PUZZLE.solution.forEach((digit, cell) => {
+      if (PUZZLE.puzzle[cell]) return;
+      place(play, cell, digit);
+      last = cell;
+    });
+    expect(play.celebration).toMatchObject({ cell: last, solved: true, digitDone: true });
+    expect(play.celebration?.lines.length).toBeGreaterThan(0);
+  });
+});

@@ -2,12 +2,14 @@
 <!--
   The digit keys (docs/design.md, "Keys and tools"): each shows its digit and how many are still to
   place; spotlit in amber, finished with a check. Notes mode doesn't change them: the Notes tool shows it.
+  A digit's sixth placement plays the region outline around its key, on a canvas over the keys.
 -->
 <script lang="ts">
   import { countOf } from "../../game/position";
   import type { Play } from "../../game/play.svelte";
   import { fill, type Catalogue } from "../../i18n/messages";
   import Icon from "../components/Icon.svelte";
+  import { createEffects, reducedMotion, type Effects } from "./effects";
 
   interface Props {
     play: Play;
@@ -17,32 +19,70 @@
   const { play, m }: Props = $props();
 
   const DIGITS = [1, 2, 3, 4, 5, 6];
+
+  const keyEls: HTMLElement[] = [];
+  let keysEl: HTMLElement | undefined = $state();
+  let fxCanvas: HTMLCanvasElement | undefined = $state();
+  let fx: Effects | null = null;
+
+  $effect(() => {
+    if (!fxCanvas || !keysEl) return;
+    const effects = createEffects(fxCanvas, keysEl, reducedMotion);
+    fx = effects;
+    return () => {
+      effects.destroy();
+      fx = null;
+    };
+  });
+
+  $effect(() => {
+    const c = play.celebration;
+    const key = c ? keyEls[c.digit - 1] : undefined;
+    if (c?.digitDone && key) fx?.outline([key]);
+  });
 </script>
 
-<div class="keys" role="group" aria-label={m["keys.label"]}>
-  {#each DIGITS as digit (digit)}
-    {@const left = 6 - countOf(play.position, digit)}
-    <button
-      class="key"
-      class:spot={play.spotlight === digit}
-      class:done={left <= 0}
-      type="button"
-      aria-label={left <= 0 ? fill(m["key.allPlaced"], { digit }) : fill(m["key.left"], { digit, left })}
-      onclick={() => {
-        play.press(digit);
-      }}
-    >
-      {digit}
-      {#if left <= 0}
-        <Icon name="check" size={12} stroke={3} />
-      {:else}
-        <span class="caption">×{left}</span>
-      {/if}
-    </button>
-  {/each}
+<div class="stage">
+  <div bind:this={keysEl} class="keys" role="group" aria-label={m["keys.label"]}>
+    {#each DIGITS as digit (digit)}
+      {@const left = 6 - countOf(play.position, digit)}
+      <button
+        bind:this={keyEls[digit - 1]}
+        class="key"
+        class:spot={play.spotlight === digit}
+        class:done={left <= 0}
+        type="button"
+        aria-label={left <= 0 ? fill(m["key.allPlaced"], { digit }) : fill(m["key.left"], { digit, left })}
+        onclick={() => {
+          play.press(digit);
+        }}
+      >
+        {digit}
+        {#if left <= 0}
+          <Icon name="check" size={12} stroke={3} />
+        {:else}
+          <span class="caption">×{left}</span>
+        {/if}
+      </button>
+    {/each}
+  </div>
+  <canvas bind:this={fxCanvas} class="fx" aria-hidden="true"></canvas>
 </div>
 
 <style>
+  .stage {
+    position: relative;
+  }
+
+  .fx {
+    position: absolute;
+    top: -16px;
+    left: -16px;
+    width: calc(100% + 32px);
+    height: calc(100% + 32px);
+    pointer-events: none;
+  }
+
   .keys {
     display: grid;
     grid-template-columns: repeat(6, minmax(0, 1fr));
