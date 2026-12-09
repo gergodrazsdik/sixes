@@ -87,7 +87,7 @@ This is version 1.0.
 - [ ] T-0026 Measure the performance targets on a mid-range phone and record the numbers
 - [ ] T-0027 Offline: service worker generated at build time, web app manifest and icons (Q-0011); Home's offline tag and Settings' offline and version card (01, 12); the browser test loads the app with the network off
 - [ ] T-0028 Hungarian catalogue; then remove `handover/`, the lint exclusions for it and `tests/engine/poc-parity.test.ts` (it reads the proof of concept), and move what's still useful into `docs/`
-- [x] T-0029 A finished row that reads 1 to 6 left to right, or a column top to bottom: its digits light up in sequence with the outline (maintainer's idea, 2026-12-10; proposed in docs/design.md, "Effects"). Done 2026-12-10
+- [x] T-0029 A finished row that reads 1 to 6 left to right, or a column top to bottom: its digits light up in sequence with the outline (maintainer's idea, 2026-12-10; proposed in docs/design.md, "Effects"). Done 2026-12-10, [#41](https://github.com/gergodrazsdik/sixes/pull/41)
 
 ## Findings
 
