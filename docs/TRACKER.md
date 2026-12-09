@@ -10,7 +10,6 @@ Next free IDs: T-0029, F-0011, Q-0010, MT-0003.
 
 <!-- the next 3–5 items, in order; agents pick work from here -->
 
-1. T-0009 Engine port: the proof of concept's engine as TypeScript modules in `src/engine/`
 1. T-0010 Seeded randomness and `generate(level, seed)`, with the generator version
 1. T-0011 Engine tests: technique fixtures, per-level batches, hint playthroughs, the recorded seed list
 1. T-0012 `src/worker/`: the worker and its typed message protocol
@@ -20,8 +19,8 @@ Next free IDs: T-0029, F-0011, Q-0010, MT-0003.
 Things only the maintainer does. Agents prepare them and say when one is due.
 
 - [x] Merge the handover pull request. Pull requests "collaborators only" is now part of `just github-settings` (Q-0007)
-- [ ] Apply the settings and the ruleset once T-0007 is merged: `just github-settings`, then `just github-settings-check`
-- [ ] Run the bootstrap once T-0004 is merged: `bootstrap-first-run`, `bootstrap-apply`, `bootstrap-migrate`
+- [x] Apply the settings and the ruleset once T-0007 is merged: `just github-settings`, then `just github-settings-check`. Done 2026-12-09 ("All settings match")
+- [x] Run the bootstrap once T-0004 is merged: `bootstrap-first-run`, `bootstrap-apply`, `bootstrap-migrate`. Done 2026-12-09; the local state files are deleted
 - [x] Approve the first `infra-apply` (T-0005), then ask the `@dns` session for the `sixes` record, or let the agent ask (T-0008). Done 2026-12-09: the app exists, and the agent asked
 - [x] T-0008 in dg-dns: merge #36 and run its bootstrap apply (Reader on `rg-sixes-prod`), then merge #37; the `dns` session reports when the CNAME is applied. Done 2026-12-09
 - [x] T-0008 here, after that: set the repository variable `CUSTOM_DOMAIN` to `true` and run `infra-apply` by hand (approve it in `infra-prod`). Done 2026-12-09; the apply failed after creating the domain (F-0010)
@@ -49,7 +48,7 @@ Done when a pull request gets a preview URL and `main` deploys a placeholder pag
 
 Done when the generator tests pass for all five levels.
 
-- [ ] T-0009 Port `handover/poc/engine.js` to TypeScript modules in `src/engine/`: grid model, the thirteen techniques in their six tiers, solver, grader, `hint`, brute-force solution counter. Same results as the proof of concept for the same random stream
+- [x] T-0009 Port `handover/poc/engine.js` to TypeScript modules in `src/engine/`: grid model, the thirteen techniques in their six tiers, solver, grader, `hint`, brute-force solution counter. Same results as the proof of concept for the same random stream. Done 2026-12-09; `tests/engine/poc-parity.test.ts` checks it
 - [ ] T-0010 Seeded randomness (one specified generator, mulberry32 unless there's a reason) and `generate(level, seed)`; the generator version constant
 - [ ] T-0011 Engine tests (BRIEF.md, "Quality"): a fixed position per technique, per-level batches, hint playthroughs, and the recorded seed list. `handover/poc/engine-check.js` is the script the proof of concept was verified with
 - [ ] T-0012 `src/worker/`: the worker entry, the typed message protocol, and generating the next puzzle while the current one is played
@@ -83,7 +82,7 @@ This is version 1.0.
 - [ ] T-0025 Keyboard and screen-reader pass; axe in the browser tests
 - [ ] T-0026 Measure the performance targets on a mid-range phone and record the numbers
 - [ ] T-0027 Offline: service worker generated at build time, web app manifest and icons; the browser test loads the app with the network off
-- [ ] T-0028 Hungarian catalogue; then remove `handover/` and the lint exclusions for it, and move what's still useful into `docs/`
+- [ ] T-0028 Hungarian catalogue; then remove `handover/`, the lint exclusions for it and `tests/engine/poc-parity.test.ts` (it reads the proof of concept), and move what's still useful into `docs/`
 
 ## Findings
 
