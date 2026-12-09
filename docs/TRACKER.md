@@ -4,7 +4,7 @@ What's open and next. Agents keep it current; humans skim it. Rules are in [AGEN
 
 Legend: [ ] todo · [~] in progress · [x] done · [-] dropped · [!] blocked/needs a decision
 
-Next free IDs: T-0029, F-0011, Q-0011, MT-0003.
+Next free IDs: T-0029, F-0011, Q-0012, MT-0003.
 
 ## Now
 
@@ -84,7 +84,7 @@ This is version 1.0.
 - [ ] T-0024 Responsive passes: phone landscape, tablet, desktop, with screenshots against the mockups
 - [ ] T-0025 Keyboard and screen-reader pass; axe in the browser tests
 - [ ] T-0026 Measure the performance targets on a mid-range phone and record the numbers
-- [ ] T-0027 Offline: service worker generated at build time, web app manifest and icons; the browser test loads the app with the network off
+- [ ] T-0027 Offline: service worker generated at build time, web app manifest and icons (Q-0011); the browser test loads the app with the network off
 - [ ] T-0028 Hungarian catalogue; then remove `handover/`, the lint exclusions for it and `tests/engine/poc-parity.test.ts` (it reads the proof of concept), and move what's still useful into `docs/`
 
 ## Findings
@@ -107,13 +107,14 @@ For the maintainer. An agent that reaches one asks before building on a guess.
 - [x] Q-0001 Does `infra/app` own the Static Web App, with a narrow `listSecrets` role for the plan identity, or does the bootstrap own it and `infra/app` hold only what's left (F-0001)? Answered 2026-12-08 in ADR 0001: `infra/app`, through azapi, so no identity needs `listSecrets`
 - [x] Q-0002 How does the deploy job authenticate: the deployment token as a GitHub secret written by OpenTofu, or fetched at deploy time by the apply identity? Pull request previews need it in pull request runs, where Dependabot gets no secrets. Answered 2026-12-08 in ADR 0001: fetched at deploy time by a deploy identity (`prod` only); previews from a trusted `workflow_run` workflow
 - [x] Q-0003 How is a wrong digit marked after Check? The brief asks for more than colour (struck through). Proposed in [#30](https://github.com/gergodrazsdik/sixes/pull/30): struck through in red after Check; a repeated digit red at once. Answered 2026-12-09: the strike is hard to see in Chakra Petch at that size; a red cell and digit that flashes instead, and the repeated digit stays ([#33](https://github.com/gergodrazsdik/sixes/pull/33))
-- [ ] Q-0004 The states the design doesn't draw (docs/design.md, "Not drawn yet"): propose each with a screenshot. Agreed 2026-12-09 and in design.md: the focus ring, and hover, pressed and disabled for buttons ([#21](https://github.com/gergodrazsdik/sixes/pull/21)), and generating a puzzle, with a neon animation ([#25](https://github.com/gergodrazsdik/sixes/pull/25)). Proposed: the long-press cue ([#26](https://github.com/gergodrazsdik/sixes/pull/26)). Still open: the rest of design.md's "Not drawn yet"
+- [ ] Q-0004 The states the design doesn't draw (docs/design.md, "Not drawn yet"): propose each with a screenshot. Agreed 2026-12-09 and in design.md: the focus ring, and hover, pressed and disabled for buttons ([#21](https://github.com/gergodrazsdik/sixes/pull/21)), generating a puzzle, with a neon animation ([#25](https://github.com/gergodrazsdik/sixes/pull/25)), and the long-press cue ([#26](https://github.com/gergodrazsdik/sixes/pull/26)) and the Check and Solved panels ([#30](https://github.com/gergodrazsdik/sixes/pull/30)). Still open: the rest of design.md's "Not drawn yet"
 - [ ] Q-0005 The brief stores a day streak in `sixes.scores`, and no screen shows it. Show it on Home or Best times, or drop it?
 - [ ] Q-0006 Paused and Solved show "wrong digits", which the brief's `sixes.game` document doesn't list. Count them (found by Check), or drop the line?
 - [x] Q-0007 Repository settings: pull requests "collaborators only" (agents still open them), issues on? Answered 2026-12-09: issues on (wiki and projects off), pull requests from collaborators only, both set by `just github-settings`
 - [x] Q-0008 Should production deploys wait for an approval in a `prod` environment, as in hu-transit-mcp-remote, or deploy on merge? Answered 2026-12-08 in ADR 0001: deploy on merge; `infra-apply` keeps its reviewer
 - [x] Q-0009 Should Sixes have hu-transit-mcp-remote's weekly `drift` workflow? [handover/infra.md](../handover/infra.md) lists it among what to take; the brief's workflow list (lint, app, infra-static, infra-plan, infra-apply) doesn't have it. Decide with T-0005. Answered 2026-12-08: yes, added with T-0005
 - [x] Q-0010 The Hungarian tool labels: "Visszavonás" and "Ellenőriz" don't fit a tool button on a phone. Proposed in [#24](https://github.com/gergodrazsdik/sixes/pull/24): "Vissza" for Undo and "Hibák" for Check. Answered 2026-12-09: yes, and "Jelöl" for Notes, since "Jegyzet" sits too close to the border, and the digit keys drop their notes-mode caption in both languages ([#25](https://github.com/gergodrazsdik/sixes/pull/25))
+- [ ] Q-0011 The app icon (favicon, the manifest's icons, the Apple touch icon) isn't drawn. Propose it with a screenshot in T-0027: a magenta neon 6 on `--ground` in a cyan-lined tile, as Home's digit tiles, with a maskable version
 
 ## Maintenance
 
