@@ -81,6 +81,8 @@ A 6×6 grid on `--panel` with a 1.5 px cyan border and the cyan glow. Thin lines
 | Hint: cells the step reads | inset 2 px amber outline, fill `rgba(255, 178, 62, 0.1)`; the candidate the step is about is an amber block |
 | Hint: cell the step changes | inset 2 px amber outline, fill `rgba(255, 178, 62, 0.3)`; a candidate it removes is struck through in `--text`, bold |
 | Coloured cell | its tint replaces the fill; outlines still apply on top |
+| Wrong digit, after Check | fill `#582D33` (the red tint), inset 2 px `#FF5A5A` outline (magenta if selected), the digit in `#FF5A5A` with a red glow. The cell flashes `#FF5A5A` at 60% three times in a second, on every Check (not with reduced motion or the Animations setting off). The panel says how many are wrong and the spoken label says "wrong", so colour is not the only signal. Agreed 2026-12-09 (Q-0003) |
+| Repeated digit | a digit that repeats one in its row, column or box is `#FF5A5A` with a red glow, at once, without Check |
 
 The spotlight follows the selected cell's digit, or the digit pressed while nothing is selected.
 
@@ -164,9 +166,8 @@ Colours here: outlines and their sparks in cyan with amber and `--text` glints; 
 
 ## Not drawn yet
 
-These states have no mockup. Propose each in its pull request with a screenshot (tracker Q-0003 and Q-0004):
+These states have no mockup. Propose each in its pull request with a screenshot (tracker Q-0004):
 
-- Check: how a wrong digit is marked. The brief requires more than colour: strike it through.
 - "Link copied" feedback.
 - The long-press cue before a touch drag starts selecting (about 400 ms).
 - The switch's off state.
