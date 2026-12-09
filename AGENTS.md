@@ -14,14 +14,14 @@ Where the truth lives:
 - [docs/TRACKER.md](docs/TRACKER.md): what's open and next.
 - [handover/](handover/README.md): temporary. The proof of concept, the screen mockups and the infrastructure notes this project starts from. The last task of version 1.0 removes it (T-0028).
 
-**Current phase: milestone 2, the engine port.** Milestone 1 is done: the tooling, the app scaffold with a placeholder page, the infrastructure, production deploys on merge, pull request previews and the custom domain. Until a section's task is done, the section says what to build, not what exists.
+**Current phase: milestone 3, the play screen.** Milestone 1 (the pipeline: tooling, scaffold, infrastructure, deploys, previews, the custom domain) and milestone 2 (the engine in `src/engine/`, its tests, and the worker in `src/worker/`) are done. Until a section's task is done, the section says what to build, not what exists.
 
 ## Layout
 
 ```text
 AGENTS.md CLAUDE.md README.md LICENSE
-src/               the app: main.ts, engine/ (the pure puzzle engine), ui/ (Svelte components), styles/ (tokens, font, base), i18n/ (catalogues)
-tests/             e2e/ (Playwright: smoke test, screenshots), engine/, i18n/ and site/ (Vitest)
+src/               the app: main.ts, engine/ (the pure puzzle engine), worker/ (the engine's Web Worker and its client), ui/ (Svelte components), styles/ (tokens, font, base), i18n/ (catalogues)
+tests/             e2e/ (Playwright: smoke test, screenshots), engine/, worker/, i18n/ and site/ (Vitest)
 public/            copied into the build as is: staticwebapp.config.json
 infra/bootstrap/   OpenTofu root the maintainer runs locally: state, identities, GitHub environments (README.md)
 infra/app/         OpenTofu root CI plans and applies: the Static Web App and its custom domain (README.md)
@@ -41,7 +41,7 @@ handover/          temporary: poc/ (the proof of concept), design/ (static mocku
 
 The lint configs sit at the root: `.editorconfig`, `.editorconfig-checker.json`, `.markdownlint-cli2.yaml`, `.yamllint.yaml`, `_typos.toml`, `.gitleaksignore`. Each skips `handover/` and `docs/BRIEF.md`. The app's are there too: `eslint.config.js`, `.prettierrc.json`, `tsconfig.json`, `svelte.config.js`, `vite.config.ts` (with Vitest's settings), `playwright.config.ts`, `.nvmrc`. The infrastructure's: `.tflint.hcl`, `.checkov.yaml`, `.github/actionlint.yaml`.
 
-Planned, as the brief's "Repository and CI" section draws it: `src/worker/`, `src/game/`, `src/storage/`.
+Planned, as the brief's "Repository and CI" section draws it: `src/game/`, `src/storage/`.
 
 Keep this tree current when you add top-level folders.
 
@@ -69,7 +69,7 @@ The `gergodrazsdik.com` zone belongs to another repository, dg-dns. Nothing here
 ## Code principles
 
 - **The engine is pure.** `src/engine/` imports nothing from outside itself: no Svelte, no DOM, no `Math.random`, no clock. Randomness comes from the seeded generator passed in, so the same level and seed always give the same puzzle. That's what makes it testable in Node and what share links depend on. ESLint enforces it for `src/engine/**` (imports, globals, `Math.random`).
-- **The engine runs in a Web Worker.** The UI talks to it through the message protocol in `src/worker/`, with coarse calls: once per puzzle or hint, never per cell.
+- **The engine runs in a Web Worker.** The UI talks to it through `EngineClient` in `src/worker/client.ts` and the message protocol in `src/worker/protocol.ts`, with coarse calls: once per puzzle or hint, never per cell. The worker makes puzzles in short slices, so a hint never waits for a generation, and `prefetch` makes the next puzzle while the current one is played.
 - **The generator has a version.** Any change that makes a level and seed produce a different puzzle raises it (`GENERATOR_VERSION` in `src/engine/generate.ts`), on purpose and in the same pull request, together with `just record-seeds`. The recorded seed list test (`tests/engine/seeds.test.ts`) fails otherwise.
 - **TypeScript is strict.** No `any`, no non-null assertions to quiet the compiler.
 - **Few dependencies.** Svelte is the only runtime dependency planned. A new one needs a line in the pull request saying why the platform doesn't do it.
