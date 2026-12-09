@@ -45,7 +45,7 @@
     cursor: pointer;
   }
 
-  /* Proposed (Q-0004), as the secondary button. */
+  /* docs/design.md, "Control states", as the secondary button. */
   .icon-button:hover {
     border-color: var(--cyan);
   }

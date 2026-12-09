@@ -33,7 +33,7 @@ for (const page of pages) {
   }
 }
 
-// The proposed keyboard focus ring (design.md, "Not drawn yet"; tracker Q-0004), on the link.
+// The keyboard focus ring (design.md, "Control states"), on the link.
 test("home with keyboard focus", async ({ browser }) => {
   const context = await browser.newContext({ viewport: viewports[0], deviceScaleFactor: 2 });
   const tab = await context.newPage();
@@ -54,7 +54,7 @@ test("components in Hungarian at phone", async ({ browser }) => {
   await context.close();
 });
 
-// The states the design doesn't draw (Q-0004), on the first secondary button: hover, pressed, focus.
+// The control states (design.md, "Control states") on the first secondary button: hover, pressed, focus.
 test("components: hover, pressed and focus", async ({ browser }) => {
   const context = await browser.newContext({ viewport: viewports[0], deviceScaleFactor: 2 });
   const tab = await context.newPage();
