@@ -14,7 +14,7 @@ Where the truth lives:
 - [docs/TRACKER.md](docs/TRACKER.md): what's open and next.
 - [handover/](handover/README.md): temporary. The proof of concept, the screen mockups and the infrastructure notes this project starts from. The last task of version 1.0 removes it (T-0028).
 
-**Current phase: milestone 1, pipeline first.** The tooling (T-0001) and the app scaffold with a placeholder page (T-0002) exist; the infrastructure and deploys (T-0003 to T-0008) come next. Until a section's task is done, the section says what to build, not what exists.
+**Current phase: milestone 2, the engine port.** Milestone 1 is done: the tooling, the app scaffold with a placeholder page, the infrastructure, production deploys on merge, pull request previews and the custom domain. Until a section's task is done, the section says what to build, not what exists.
 
 ## Layout
 

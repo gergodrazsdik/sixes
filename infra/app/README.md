@@ -5,7 +5,7 @@ The production Static Web App, applied by the `infra-apply` workflow: the read-o
 | File | Resources |
 | --- | --- |
 | `main.tf` | Static Web App `stapp-sixes` on the Free plan, in `eastus2` (tracker F-0002), through azapi: a plain read lists no secrets, so no identity needs `listSecrets` and no state holds the deployment token. Preview environments on (`previews`) |
-| `domain.tf` | With `custom_domain`: `SITE_HOSTNAME` as the app's custom domain, validated through its CNAME, with a managed DigiCert certificate. An `import` block adopts the domain the first, failed apply created (F-0010); remove it once an `infra-apply` has imported it |
+| `domain.tf` | With `custom_domain`: `SITE_HOSTNAME` as the app's custom domain, validated through its CNAME, with a managed DigiCert certificate. |
 
 The site's routes, caching and security headers aren't here: they're `public/staticwebapp.config.json`, deployed with the site.
 
