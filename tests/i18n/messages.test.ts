@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import { describe, expect, it } from "vitest";
-import { catalogues, languages, pickLanguage } from "../../src/i18n/messages";
+import { catalogues, fill, languages, pickLanguage } from "../../src/i18n/messages";
 
 describe("the message catalogues", () => {
   it("have the same keys in every language, none of them empty", () => {
@@ -10,6 +10,24 @@ describe("the message catalogues", () => {
       expect(Object.keys(catalogue).sort(), language).toEqual(keys);
       for (const [key, text] of Object.entries(catalogue)) expect(text.trim(), `${language} ${key}`).not.toBe("");
     }
+  });
+});
+
+describe("placeholders", () => {
+  const names = (text: string) => [...text.matchAll(/\{(\w+)\}/g)].map((m) => m[1]).sort();
+
+  it("are the same in every language", () => {
+    for (const [key, text] of Object.entries(catalogues.en)) {
+      for (const language of languages) {
+        const other = catalogues[language][key as keyof typeof catalogues.en];
+        expect(names(other), `${language} ${key}`).toEqual(names(text));
+      }
+    }
+  });
+
+  it("are filled by fill(), and a missing value stays visible", () => {
+    expect(fill("Row {row}, column {col}", { row: 2, col: 5 })).toBe("Row 2, column 5");
+    expect(fill("{a} and {b}", { a: "x" })).toBe("x and {b}");
   });
 });
 

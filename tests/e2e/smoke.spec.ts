@@ -67,3 +67,54 @@ test.describe("in Hungarian", () => {
     await expect(page.getByRole("heading", { level: 2 }).first()).toHaveText("Építés alatt");
   });
 });
+
+test.describe("the play screen", () => {
+  // Easy, seed 0: 600005 005040 306500 050003 001036 063250. Row 1, column 2 is open.
+  test("places a digit, undoes it, takes notes and moves with the keyboard, without CSP violations", async ({
+    page,
+  }) => {
+    const errors: string[] = [];
+    page.on("console", (message) => {
+      if (message.type() === "error") errors.push(message.text());
+    });
+
+    await page.goto("/play?level=easy&seed=0");
+    const board = page.getByRole("grid", { name: "Sudoku board" });
+    await expect(board).toBeVisible();
+    await expect(page.getByRole("gridcell", { name: "Row 1, column 1, clue 6" })).toBeVisible();
+    const undo = page.getByRole("button", { name: "Undo" });
+    await expect(undo).toBeDisabled();
+
+    // Select a cell and place a digit with the on-screen key.
+    await page.getByRole("gridcell", { name: "Row 1, column 2, empty" }).click();
+    await page.getByRole("button", { name: "Digit 1, 5 left" }).click();
+    await expect(page.getByRole("gridcell", { name: "Row 1, column 2, your 1" })).toBeVisible();
+    await expect(page.getByRole("button", { name: "Digit 1, 4 left" })).toBeVisible();
+    await expect(page.getByRole("progressbar")).toHaveAttribute("aria-valuenow", "1");
+
+    // Undo it.
+    await undo.click();
+    await expect(page.getByRole("gridcell", { name: "Row 1, column 2, empty" })).toBeVisible();
+    await expect(undo).toBeDisabled();
+
+    // Notes from the keyboard.
+    await page.getByRole("gridcell", { name: "Row 1, column 2, empty" }).click();
+    await page.keyboard.press("n");
+    await expect(page.getByRole("button", { name: "Notes" })).toHaveAttribute("aria-pressed", "true");
+    await page.keyboard.press("2");
+    await page.keyboard.press("3");
+    await expect(page.getByRole("gridcell", { name: "Row 1, column 2, notes 2 3" })).toBeVisible();
+
+    // The arrows move the selection, and focus follows it.
+    await page.keyboard.press("ArrowRight");
+    const next = page.getByRole("gridcell", { name: "Row 1, column 3, empty" });
+    await expect(next).toHaveAttribute("aria-selected", "true");
+    await expect(next).toBeFocused();
+
+    // Esc drops the selection.
+    await page.keyboard.press("Escape");
+    await expect(page.locator("[role=gridcell][aria-selected=true]")).toHaveCount(0);
+
+    expect(errors).toEqual([]);
+  });
+});
