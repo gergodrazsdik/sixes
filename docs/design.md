@@ -145,13 +145,19 @@ Tablet (600 to 1023 px) has no mockup: the brief's "Responsive layout" table say
 
 All effects draw on a canvas laid over the board (and one over the digit keys), never in the DOM. They are off when the system asks for reduced motion or the Animations setting is off; then a finished outline may still glow once without sparks.
 
-The proof of concept has the working code (`handover/poc/template.html`, `makeFx`), with these behaviours:
+The proof of concept has the working code (`handover/poc/template.html`, `makeFx`). The outlines below are its behaviour; the firework is a newer version of its own.
 
 - **Finished row, column, box or grid:** the region's outline glows once (about 0.8 s, 3 px line) and sheds small sparks outwards from its edge, about one per 28 px of perimeter and at least 12. When one digit finishes several regions they play in sequence, 0.62 s apart: rows and columns first, then the box, then the whole grid if the puzzle is solved. The whole-grid version is bigger: a 5 px line, 90 sparks, 1.35 times as long.
 - **A digit's sixth placement:** the same outline and sparks around that digit's key.
-- **A 3 placed in an empty corner cell:** eleven shells fly from the cell in a narrow cone (±0.2 rad) aimed at the centre of the grid, starting in three waves 0.13 s apart, and each bursts into sixteen sparks when it has gone 84% to 102% of the way to the centre.
+- **A 3 placed in an empty corner cell: a firework.** Agreed on 2026-12-09 after a motion preview; it extends the proof of concept's cone of eleven shells, which had plain line rockets and sixteen sparks each.
+  - **Rockets:** nineteen in three depth layers, each with a depth z: eleven near (z 0 to 0.3) and eight far (z 0.45 to 1). They fly from the cell in a narrow cone aimed at the centre of the grid (±0.2 rad, up to 60% wider with depth), in three waves 0.13 s apart (far ones up to 0.22 s later), easing out. Each flight lasts 0.47 to 0.64 s, 10% slower than the proof of concept, and up to 30% longer with depth. A rocket bursts when it has gone 84% to 102% of the way to the centre, up to 22% less with depth.
+  - **Trail:** the rocket's last 0.12 s of path, from transparent at the tail to full at the head, its width growing from 45% to 100%.
+  - **Smoke:** soft puffs of the rocket's colour every 28 ms along its path, at 20% opacity, growing 34 px a second, gone in 0.3 to 0.5 s. A third of the sparks leave smaller puffs (14%, gone in 0.22 to 0.36 s) during the first 60% of their life.
+  - **Burst:** twenty-six sparks per rocket, 20% more than the proof of concept with depth, flung out and falling as in the proof of concept, as short streaks.
+  - **Depth:** size times (1 − 0.45z), opacity times (1 − 0.55z), the burst's reach times (1 − 0.45z). The far layers draw first and are softer: drawn at half and about a quarter of the resolution and scaled up, never with a canvas blur filter, which is far too slow on phones. Each colour's smoke puff is drawn once and stamped.
+  - Tried and dropped: a sideways jitter along the path, and asterisk-shaped sparks.
 
-Colours here: outlines and their sparks in cyan with amber and `--text` glints; the whole-grid outline may use amber; firework shells cycle amber, magenta and cyan.
+Colours here: outlines and their sparks in cyan with amber and `--text` glints; the whole-grid outline may use amber; firework rockets cycle amber, magenta and cyan, and a third of each burst's sparks are `--text` glints.
 
 ## Not drawn yet
 
