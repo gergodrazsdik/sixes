@@ -35,6 +35,21 @@ test.describe("axe", () => {
     await clean(page);
   });
 
+  test("Share's Link copied, on Home and in Settings", async ({ page, context }) => {
+    await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+    await page.addInitScript(() => {
+      Object.defineProperty(Navigator.prototype, "share", { value: undefined });
+    });
+    await page.goto("/");
+    await page.getByRole("button", { name: "Share Sixes" }).click();
+    await expect(page.locator(".tag")).toBeVisible();
+    await clean(page);
+    await page.getByRole("button", { name: "Settings" }).click();
+    await page.getByRole("button", { name: "Share", exact: true }).click();
+    await expect(page.getByRole("button", { name: "Link copied" })).toBeVisible();
+    await clean(page);
+  });
+
   test("an older share link", async ({ page }) => {
     await page.goto("/play?level=easy&seed=0&g=999");
     await expect(page.getByRole("heading", { level: 2 })).toBeVisible();

@@ -4,7 +4,7 @@ What's open and next. Agents keep it current; humans skim it. Rules are in [AGEN
 
 Legend: [ ] todo · [~] in progress · [x] done · [-] dropped · [!] blocked/needs a decision
 
-Next free IDs: T-0037, F-0015, Q-0013, MT-0003.
+Next free IDs: T-0038, F-0015, Q-0013, MT-0003.
 
 ## Now
 
@@ -93,6 +93,10 @@ This is version 1.0.
 - [x] T-0036 A puzzle's address holds one short code, `/play?p=17bdb`, in place of three parameters; the old links still open (maintainer, 2026-12-10; ADR 0002). Done 2026-12-10, [#54](https://github.com/gergodrazsdik/sixes/pull/54)
 - [x] T-0029 A finished row that reads 1 to 6 left to right, or a column top to bottom: its digits light up in sequence with the outline (maintainer's idea, 2026-12-10; proposed in docs/design.md, "Effects"). Done 2026-12-10, [#41](https://github.com/gergodrazsdik/sixes/pull/41)
 - [x] T-0030 When the puzzle is ready, the generating board's sweep goes on over the board to its end; a board that appears without a wait sweeps once (maintainer's idea, 2026-12-10; proposed in docs/design.md, "Generating a puzzle"). Done 2026-12-10, [#42](https://github.com/gergodrazsdik/sixes/pull/42)
+
+### After 1.0
+
+- [x] T-0037 Share the game: a Share button on Home (in the top bar) and in Settings opens the system's share sheet with the game's address, or copies it where the browser has none (maintainer, 2026-12-11). Done 2026-12-11, [#65](https://github.com/gergodrazsdik/sixes/pull/65)
 
 ## Findings
 

@@ -2,7 +2,7 @@
 <!--
   Settings (docs/design.md, "Screens", 12-settings), a sheet over Home: the language as a segmented
   control, the Animations switch, the offline status and the version (offline.svelte.ts), How to
-  play, the source code and the maker's site.
+  play and Share (T-0037), the source code and the maker's site.
 -->
 <script lang="ts">
   import { version } from "../../../package.json";
@@ -15,6 +15,7 @@
   import { offline } from "../offline.svelte";
   import { prefs } from "../prefs.svelte";
   import { router } from "../router.svelte";
+  import ShareGame from "../ShareGame.svelte";
 
   const m = $derived(locale.m);
   /** After the version: whether a newer one waits for the next launch, once the app is cached. */
@@ -99,6 +100,7 @@
       {#snippet icon()}<Icon name="help" />{/snippet}
       {m["action.howToPlay"]}
     </Button>
+    <ShareGame />
     <Button href={source} newTab={m["link.newTab"]}>{m["settings.source"]}</Button>
     <Button href={author} newTab={m["link.newTab"]}>{m["settings.author"]}</Button>
   </div>
@@ -243,16 +245,12 @@
     font-size: 15px;
   }
 
-  /* How to play across the top (T-0035), and the two links out of the game side by side. */
+  /* How to play and Share (T-0037), then the two links out of the game, two by two. */
   .links {
     display: grid;
     grid-template-columns: 1fr 1fr;
     gap: 12px;
     margin-top: auto;
-  }
-
-  .links > :global(:first-child) {
-    grid-column: 1 / -1;
   }
 
   .footer {

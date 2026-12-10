@@ -1,7 +1,7 @@
 <!-- SPDX-License-Identifier: GPL-3.0-or-later -->
 <!--
   Home (docs/design.md, "Screens", 01-home): the offline tag (offline.svelte.ts), the language
-  button and Settings; the six neon tiles, the SIXES sign and the tagline over a faint skyline; the
+  button, Share (T-0037) and Settings; the six neon tiles, the SIXES sign and the tagline over a faint skyline; the
   day streak (Q-0005); Continue with the game in progress; New game, Best times and How
   to play.
 -->
@@ -17,6 +17,7 @@
   import { locale } from "../locale.svelte";
   import { offline } from "../offline.svelte";
   import { router } from "../router.svelte";
+  import ShareGame from "../ShareGame.svelte";
   import { formatClock } from "../time";
 
   const m = $derived(locale.m);
@@ -111,6 +112,7 @@
       >
         {m["language.short"]}
       </button>
+      <ShareGame compact />
       <IconButton
         icon="settings"
         label={m["nav.settings"]}

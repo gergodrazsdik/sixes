@@ -871,3 +871,51 @@ test.describe("Settings and How to play", () => {
     await expect(page.getByRole("heading", { level: 1 })).toHaveText("Sixes");
   });
 });
+
+test.describe("Share", () => {
+  test("opens the share sheet with the game's address, from Home and Settings", async ({ page, baseURL }) => {
+    await page.addInitScript(() => {
+      const calls: ShareData[] = [];
+      Object.assign(window, { shared: calls });
+      Object.defineProperty(Navigator.prototype, "share", {
+        value: (data: ShareData) => {
+          calls.push(data);
+          return Promise.resolve();
+        },
+      });
+    });
+    const shared = (): Promise<ShareData[]> =>
+      page.evaluate(() => (window as unknown as { shared: ShareData[] }).shared);
+    const game = {
+      title: "Sixes",
+      text: "A 6×6 sudoku with no guessing. Every puzzle has exactly one solution.",
+      url: `${baseURL ?? ""}/`,
+    };
+
+    await page.goto("/");
+    await page.getByRole("button", { name: "Share Sixes" }).click();
+    await expect.poll(shared).toEqual([game]);
+
+    await page.getByRole("button", { name: "Settings" }).click();
+    await page.getByRole("button", { name: "Share", exact: true }).click();
+    await expect.poll(shared).toEqual([game, game]);
+    await expect(page.getByRole("button", { name: "Share", exact: true })).toBeVisible();
+  });
+
+  test("copies the address where the browser has no share sheet", async ({ page, context, baseURL }) => {
+    await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+    await page.addInitScript(() => {
+      Object.defineProperty(Navigator.prototype, "share", { value: undefined });
+    });
+    await page.goto("/");
+    await page.getByRole("button", { name: "Share Sixes" }).click();
+    await expect(page.getByRole("status").filter({ hasText: "Link copied" })).toBeAttached();
+    expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(`${baseURL ?? ""}/`);
+    // The tag under the button goes after two seconds.
+    await expect(page.locator(".tag")).toHaveCount(0, { timeout: 4000 });
+
+    await page.getByRole("button", { name: "Settings" }).click();
+    await page.getByRole("button", { name: "Share", exact: true }).click();
+    await expect(page.getByRole("button", { name: "Link copied" })).toBeVisible();
+  });
+});
