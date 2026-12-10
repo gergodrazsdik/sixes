@@ -1,7 +1,7 @@
 <!-- SPDX-License-Identifier: GPL-3.0-or-later -->
 <!--
   The switch (docs/design.md, "Components"): a 60×30 track with a 1.5 px border and a square knob.
-  On: cyan border and knob at the right, with the glow. Off (proposed with T-0023): the knob at the
+  On: cyan border and knob at the right, with the glow. Off (T-0023): the knob at the
   left in --dim, a --line border, no fill and no glow.
 -->
 <script lang="ts">

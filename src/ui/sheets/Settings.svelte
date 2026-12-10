@@ -77,7 +77,7 @@
     </section>
   </div>
 
-  <!-- 12's offline card. Proposed: how it looks while the app is cached, or where it can't be. -->
+  <!-- 12's offline card. How it looks while the app is cached, or where it can't be. -->
   <section class="offline" class:ready={offline.state === "ready"} aria-live="polite">
     <span class="mark" aria-hidden="true">
       {#if offline.state === "ready"}<Icon name="check" size={18} stroke={3} />{/if}
@@ -243,7 +243,7 @@
     font-size: 15px;
   }
 
-  /* How to play across the top (proposed, T-0035), and the two links out of the game side by side. */
+  /* How to play across the top (T-0035), and the two links out of the game side by side. */
   .links {
     display: grid;
     grid-template-columns: 1fr 1fr;

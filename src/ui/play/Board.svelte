@@ -12,14 +12,14 @@
   Hint and Check (design.md, "The board"): a hint's cells in amber, the cells it reads outlined and
   the cells it changes filled, with the candidates it's about as amber blocks and the ones it removes
   struck through (where the player has noted them). Wrong digits after Check are struck through;
-  a digit that repeats one its row, column or box already has is red at once (proposed, Q-0003).
+  a digit that repeats one its row, column or box already has is red at once (Q-0003).
 
   Effects (design.md, "Effects"): a canvas over the board plays what each placed digit finished,
   rows and columns first, then the box, then the whole grid, and the firework for a 3 in an empty
   corner. A player's digit grows in as it's placed, as in the proof of concept.
 
   As it appears, the board finishes the generating board's scan, or sweeps once if there was none
-  (proposed with T-0030).
+  (T-0030).
 -->
 <script lang="ts">
   import { colorAt, hasNote, isClue, noteDigits, sees, valueAt } from "../../game/position";
@@ -422,7 +422,7 @@
     box-shadow: inset 0 0 0 2px var(--cyan);
   }
 
-  /* Proposed (design.md, "Not drawn yet"): the long-press cue grows into the look of a selected cell. */
+  /* The long-press cue grows into the look of a selected cell. */
   .pressing {
     background: rgba(56, 225, 255, 0.08);
     box-shadow: inset 0 0 0 1px var(--line);

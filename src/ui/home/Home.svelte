@@ -2,7 +2,7 @@
 <!--
   Home (docs/design.md, "Screens", 01-home): the offline tag (offline.svelte.ts), the language
   button and Settings; the six neon tiles, the SIXES sign and the tagline over a faint skyline; the
-  day streak (proposed, Q-0005); Continue with the game in progress; New game, Best times and How
+  day streak (Q-0005); Continue with the game in progress; New game, Best times and How
   to play.
 -->
 <script lang="ts">
@@ -95,7 +95,7 @@
 
   <div class="bar">
     {#if offline.state === "ready"}
-      <!-- 01's offline tag, once the app is cached; nothing before (proposed). -->
+      <!-- 01's offline tag, once the app is cached; nothing before. -->
       <span class="offline"><Icon name="check" size={13} stroke={3} />{m["offline.tag"]}</span>
     {:else}
       <span></span>
@@ -131,7 +131,7 @@
   <h1>{m["app.name"]}</h1>
   <p class="tagline">{m["home.tagline"]}</p>
   {#if streak > 1}
-    <!-- Proposed (Q-0005): the day streak, while it lasts. -->
+    <!-- The day streak (Q-0005), while it lasts. -->
     <p class="streak">{fill(m["home.streak"], { days: streak })}</p>
   {/if}
 

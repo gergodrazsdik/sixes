@@ -2,7 +2,7 @@
 <!--
   The panel in the footer's place (docs/design.md, "Keys and tools"; mockup 06): a hint, what Check
   found, or that the puzzle is solved. The hint panel is the design's: amber line and glow, "Hint ·
-  technique", the penalty tag, the explanation. Check and Solved are proposed in its shape, in cyan
+  technique", the penalty tag, the explanation. Check and Solved take its shape, in cyan
   (red for wrong digits); the Solved screen replaces the last one (T-0023). It's a live region, so
   a screen reader reads what appears.
 -->
