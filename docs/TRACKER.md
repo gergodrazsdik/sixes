@@ -81,7 +81,7 @@ Done when a solved puzzle shows up in best times after a reload.
 
 This is version 1.0.
 
-- [x] T-0024 Responsive passes: phone landscape, tablet, desktop, with screenshots against the mockups. Done 2026-12-10
+- [x] T-0024 Responsive passes: phone landscape, tablet, desktop, with screenshots against the mockups. Done 2026-12-10, [#43](https://github.com/gergodrazsdik/sixes/pull/43)
 - [ ] T-0025 Keyboard and screen-reader pass; axe in the browser tests
 - [ ] T-0026 Measure the performance targets on a mid-range phone and record the numbers
 - [ ] T-0027 Offline: service worker generated at build time, web app manifest and icons (Q-0011); Home's offline tag and Settings' offline and version card (01, 12); the browser test loads the app with the network off
