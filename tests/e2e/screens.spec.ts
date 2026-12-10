@@ -34,6 +34,7 @@ for (const page of pages) {
       const context = await browser.newContext({ viewport, deviceScaleFactor: 2 });
       const tab = await context.newPage();
       await tab.goto(page.path);
+      if (page.name === "home") await offlineReady(tab);
       if ("ready" in page) await boardReady(tab);
       await tab.evaluate(() => document.fonts.ready);
       await tab.screenshot({ path: `${out}/app-${page.name}-${viewport.name}.png`, fullPage: true });
@@ -73,6 +74,7 @@ test("home and new game", async ({ browser }) => {
     }
     await tab.getByRole("link", { name: locale === "hu-HU" ? "Kezdőlap" : "Home" }).click();
     await tab.locator("h1").waitFor();
+    await offlineReady(tab);
     await tab.evaluate(() => document.fonts.ready);
     const suffix = locale === "hu-HU" ? "-hu" : "";
     await tab.screenshot({ path: `${out}/app-home-continue${suffix}.png`, fullPage: true });
@@ -88,6 +90,7 @@ test("home with keyboard focus", async ({ browser }) => {
   const context = await browser.newContext({ viewport: viewports[0], deviceScaleFactor: 2 });
   const tab = await context.newPage();
   await tab.goto("/");
+  await offlineReady(tab);
   await tab.evaluate(() => document.fonts.ready);
   await tab.keyboard.press("Tab");
   await tab.screenshot({ path: `${out}/app-home-phone-focus.png`, fullPage: true });
@@ -420,6 +423,23 @@ test("play: the sweep goes on over the board", async ({ browser }) => {
   await context.close();
 });
 
+// Proposed (T-0027): Settings where the app can't be cached (a browser without service workers):
+// the card without its check; Home has no tag.
+test("offline unavailable", async ({ browser }) => {
+  const context = await browser.newContext({ viewport: viewports[0], deviceScaleFactor: 2 });
+  await context.addInitScript(() => {
+    // A browser without service workers.
+    Reflect.deleteProperty(Navigator.prototype, "serviceWorker");
+  });
+  const tab = await context.newPage();
+  await tab.goto("/");
+  await tab.getByRole("button", { name: "Settings" }).click();
+  await tab.getByText("Offline play isn't available here").waitFor();
+  await tab.evaluate(() => document.fonts.ready);
+  await tab.screenshot({ path: `${out}/app-settings-offline-unavailable.png`, fullPage: true });
+  await context.close();
+});
+
 // The component sheet in Hungarian, where labels run longest (02-home-hu wraps one).
 test("components in Hungarian at phone", async ({ browser }) => {
   const context = await browser.newContext({ viewport: viewports[0], deviceScaleFactor: 2, locale: "hu-HU" });
@@ -457,6 +477,13 @@ test("components: hover, pressed and focus", async ({ browser }) => {
 
 // The mockups load Chakra Petch from Google Fonts. Serve it from the self-hosted files instead,
 // so the screenshots show the real font without a request to another origin.
+/** The service worker has cached the app, so Home and Settings show it (offline.svelte.ts). */
+async function offlineReady(tab: Page): Promise<void> {
+  await tab.evaluate(async () => {
+    await navigator.serviceWorker.ready;
+  });
+}
+
 /** The board is there and its opening sweep (Scan.svelte) is over. */
 async function boardReady(tab: Page): Promise<void> {
   await tab.locator("[role=grid]").waitFor();
@@ -586,6 +613,7 @@ test("the other screens", async ({ browser }) => {
     await shoot("best-times");
 
     await tab.goto("/");
+    await offlineReady(tab);
     await tab.locator("button[aria-label]").nth(1).click();
     await tab.locator("[role=switch]").waitFor();
     await shoot("settings");

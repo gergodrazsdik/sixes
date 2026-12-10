@@ -1,20 +1,26 @@
 <!-- SPDX-License-Identifier: GPL-3.0-or-later -->
 <!--
   Settings (docs/design.md, "Screens", 12-settings), a sheet over Home: the language as a segmented
-  control, the Animations switch, How to play and the source code. The offline status and the
-  version join with the service worker (T-0027).
+  control, the Animations switch, the offline status and the version (offline.svelte.ts), How to
+  play and the source code.
 -->
 <script lang="ts">
-  import { languages } from "../../i18n/messages";
+  import { version } from "../../../package.json";
+  import { fill, languages } from "../../i18n/messages";
   import Button from "../components/Button.svelte";
   import Icon from "../components/Icon.svelte";
   import IconButton from "../components/IconButton.svelte";
   import Switch from "../components/Switch.svelte";
   import { locale } from "../locale.svelte";
+  import { offline } from "../offline.svelte";
   import { prefs } from "../prefs.svelte";
   import { router } from "../router.svelte";
 
   const m = $derived(locale.m);
+  /** After the version: whether a newer one waits for the next launch, once the app is cached. */
+  const status = $derived(
+    offline.state !== "ready" ? "" : offline.update ? m["offline.updateWaiting"] : m["offline.upToDate"],
+  );
   const source = "https://github.com/gergodrazsdik/sixes";
 </script>
 
@@ -69,6 +75,19 @@
     </section>
   </div>
 
+  <!-- 12's offline card. Proposed: how it looks while the app is cached, or where it can't be. -->
+  <section class="offline" class:ready={offline.state === "ready"} aria-live="polite">
+    <span class="mark" aria-hidden="true">
+      {#if offline.state === "ready"}<Icon name="check" size={18} stroke={3} />{/if}
+    </span>
+    <span class="offline-text">
+      <span class="offline-title">{m[`offline.${offline.state}`]}</span>
+      <span class="offline-version">
+        {fill(m["offline.version"], { version })}{status ? ` · ${status}` : ""}
+      </span>
+    </span>
+  </section>
+
   <div class="links">
     <Button
       onclick={() => {
@@ -116,6 +135,55 @@
     padding: 18px 16px;
     background: var(--panel);
     border: 1px solid var(--line-soft);
+  }
+
+  .offline {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+    padding: 12px 14px;
+    background: var(--panel);
+    border: 1px solid var(--line-soft);
+  }
+
+  .offline.ready {
+    background: rgba(56, 225, 255, 0.08);
+    border-color: var(--cyan);
+  }
+
+  .mark {
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    width: 32px;
+    height: 32px;
+    border: 1px solid var(--line);
+  }
+
+  .ready .mark {
+    background: var(--cyan);
+    border: 0;
+    color: var(--ground);
+  }
+
+  .offline-text {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+  }
+
+  .offline-title {
+    font-size: 15px;
+    font-weight: 700;
+    line-height: 1.2;
+    letter-spacing: var(--tracking-label);
+    text-transform: uppercase;
+  }
+
+  .offline-version {
+    color: var(--muted);
+    font-size: 13px;
+    line-height: 1.3;
   }
 
   h2 {

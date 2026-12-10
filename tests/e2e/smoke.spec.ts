@@ -609,6 +609,48 @@ test.describe("Paused, Solved and Best times", () => {
   });
 });
 
+// Offline play (src/sw/, src/ui/offline.svelte.ts): after one visit the service worker has cached
+// the app, which then loads, makes puzzles and plays with the network off.
+test.describe("offline", () => {
+  test("after one visit, the app loads and plays with the network off", async ({ page, context }) => {
+    await page.goto("/");
+    await expect(page.getByText("Ready offline")).toBeVisible();
+    await page.evaluate(async () => {
+      await navigator.serviceWorker.ready;
+    });
+    await page.getByRole("button", { name: "Settings" }).click();
+    await expect(page.getByText("Ready to play offline")).toBeVisible();
+    await expect(page.getByText(/Version \S+ · up to date/)).toBeVisible();
+
+    await context.setOffline(true);
+    // A new puzzle, made on the device, on a page loaded from the cache.
+    await page.goto("/play?level=medium&seed=7");
+    await expect(page.getByRole("grid")).toBeVisible();
+    const empty = page.getByRole("gridcell", { name: /empty$/ }).first();
+    await empty.click();
+    await page.keyboard.press("n");
+    await page.keyboard.press("1");
+    await expect(page.getByRole("gridcell", { name: /notes 1$/ }).first()).toBeVisible();
+    await page.reload();
+    await expect(page.getByRole("grid")).toBeVisible();
+    await page.goto("/scores");
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText("Best times");
+  });
+
+  test("the manifest and its icons are served, and the page links them", async ({ page, request }) => {
+    await page.goto("/");
+    await expect(page.locator('link[rel="manifest"]')).toHaveAttribute("href", "/manifest.webmanifest");
+    const response = await request.get("/manifest.webmanifest");
+    expect(response.headers()["content-type"]).toContain("application/manifest+json");
+    const manifest = (await response.json()) as { icons: { src: string; purpose: string }[]; display: string };
+    expect(manifest.display).toBe("standalone");
+    expect(manifest.icons.map((icon) => icon.purpose)).toContain("maskable");
+    for (const icon of manifest.icons) expect((await request.get(icon.src)).ok()).toBe(true);
+    expect((await request.get("/icons/apple-touch-icon.png")).ok()).toBe(true);
+    expect((await request.get("/icons/favicon-32.png")).ok()).toBe(true);
+  });
+});
+
 // The play screen's layouts (src/ui/play/layout.svelte.ts); the other tests run at the phone's.
 test.describe("layouts", () => {
   const box = async (locator: Locator): Promise<{ x: number; y: number; width: number; height: number }> => {

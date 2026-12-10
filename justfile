@@ -141,6 +141,11 @@ e2e *args:
 screens *args:
     pnpm run screens {{ args }}
 
+# Draw the app icons into public/icons/ (scripts/icons.ts), to commit after changing the drawing
+[group('dev')]
+icons:
+    pnpm run icons
+
 # Re-record the seed list (tests/engine/recorded-seeds.json); only together with a raised GENERATOR_VERSION
 [group('dev')]
 record-seeds:

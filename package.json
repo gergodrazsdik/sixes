@@ -17,11 +17,12 @@
     "preview": "vite preview",
     "typecheck": "svelte-check --tsconfig ./tsconfig.json --fail-on-warnings",
     "lint": "eslint .",
-    "format": "prettier --write src tests public index.html package.json tsconfig.json .prettierrc.json eslint.config.js svelte.config.js vite.config.ts playwright.config.ts",
-    "format:check": "prettier --check src tests public index.html package.json tsconfig.json .prettierrc.json eslint.config.js svelte.config.js vite.config.ts playwright.config.ts",
+    "format": "prettier --write src tests public index.html package.json tsconfig.json .prettierrc.json eslint.config.js svelte.config.js vite.config.ts playwright.config.ts scripts/icons.ts",
+    "format:check": "prettier --check src tests public index.html package.json tsconfig.json .prettierrc.json eslint.config.js svelte.config.js vite.config.ts playwright.config.ts scripts/icons.ts",
     "test": "vitest run",
     "e2e": "playwright test --project=chromium",
-    "screens": "playwright test --project=screens"
+    "screens": "playwright test --project=screens",
+    "icons": "node scripts/icons.ts"
   },
   "dependencies": {
     "svelte": "5.59.2"
