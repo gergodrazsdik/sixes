@@ -20,9 +20,9 @@ Where the truth lives:
 
 ```text
 AGENTS.md CLAUDE.md README.md LICENSE
-src/               the app: main.ts, engine/ (the pure puzzle engine), worker/ (the engine's Web Worker and its client), game/ (the position, the game being played, its clock, scoring and saving), storage/ (the versioned localStorage documents; imports nothing from outside itself), ui/ (Svelte screens and the router; ui/components/ the base components, ui/play/ the play screen with New game, Paused and Solved, ui/home/ Home, ui/scores/ Best times, ui/sheets/ Settings and How to play), styles/ (tokens, font, base), i18n/ (catalogues)
+src/               the app: main.ts, sw/ (the service worker and its precache rules), engine/ (the pure puzzle engine), worker/ (the engine's Web Worker and its client), game/ (the position, the game being played, its clock, scoring and saving), storage/ (the versioned localStorage documents; imports nothing from outside itself), ui/ (Svelte screens and the router; ui/components/ the base components, ui/play/ the play screen with New game, Paused and Solved, ui/home/ Home, ui/scores/ Best times, ui/sheets/ Settings and How to play), styles/ (tokens, font, base), i18n/ (catalogues)
 tests/             e2e/ (Playwright: smoke test, accessibility, screenshots), engine/, worker/, game/, storage/, ui/, i18n/ and site/ (Vitest)
-public/            copied into the build as is: staticwebapp.config.json
+public/            copied into the build as is: staticwebapp.config.json, manifest.webmanifest, icons/ (drawn by `just icons`)
 infra/bootstrap/   OpenTofu root the maintainer runs locally: state, identities, GitHub environments (README.md)
 infra/app/         OpenTofu root CI plans and applies: the Static Web App and its custom domain (README.md)
 index.html         Vite's entry page
@@ -109,6 +109,7 @@ Use `just`; `just --list` describes every recipe.
 | `just e2e` | Runs the browser smoke tests (Playwright, Chromium) against the production build, served with the Static Web App's headers |
 | `just screens` | Screenshots the app (the placeholder, and the component sheet at `/components` with its hover, pressed and focus states and a Hungarian copy) at 390×844, 844×390 and 1280×800, and each mockup at its own viewport, into `artifacts/screens/`. The app workflow attaches them to every pull request |
 | `just format` | Formats the app's code and config (Prettier) |
+| `just icons` | Draws the app icons into `public/icons/` (`scripts/icons.ts`, with Playwright's Chromium and the self-hosted font); commit them after changing the drawing |
 | `just record-seeds` | Re-records `tests/engine/recorded-seeds.json`; only together with a raised `GENERATOR_VERSION` |
 
 `just lint` is `lint-repo` (the lint workflow), `lint-app` (ESLint, Prettier, svelte-check; the app workflow) and `lint-infra` (`tofu fmt` and `validate`, TFLint, Checkov; the infra-static workflow). Install the dependencies first with `pnpm install`. `tofu` and `tflint` start plugins, so in the Claude sandbox `lint-infra` runs outside it.

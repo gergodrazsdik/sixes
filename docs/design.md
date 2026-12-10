@@ -187,3 +187,10 @@ These states have no mockup. Propose each in its pull request with a screenshot 
 - After Show solution (proposed with T-0023): the board shows the solution, the tools that change it are off, and a cyan panel in the footer's place says the game ended without a score, with New game.
 - When Solved appears (proposed with T-0023): 2.4 s after the last digit, so its outlines and firework play first; 0.6 s with reduced motion or the Animations setting off. Without a previous best, Solved shows neither "New best" nor "Previous best". Only the hardest technique's chips are amber, and none when the solve needed one tier only.
 - The day streak on Home (Q-0005; proposed with T-0022): under the tagline, a tag like the offline one (`--ground`, 1 px `--line-soft` border, `--muted` 12 px uppercase) saying "3 days in a row", from two days on and while the last solve was today or yesterday.
+- Offline (proposed with T-0027). Home's "Ready offline" tag (01) shows once the service worker has cached the app, and nothing shows before. Settings' card (12) has three states:
+  - **Ready:** as drawn, "Version 1.0 · up to date". When a newer version has downloaded, it says "update on next launch" instead, because the new version takes over only when the game is next opened.
+  - **Getting ready for offline play:** while the app is cached.
+  - **Offline play isn't available here:** in a browser without service workers, or where registration is refused.
+
+  The last two have the panel's fill and `--line-soft` border, and the check's square is an empty `--line` outline. Their second line is the version alone.
+- The app icon (Q-0011, proposed with T-0027): a magenta neon 6 in Chakra Petch 700, in a cyan-lined tile (3% of the size) on `--ground`, both glowing like Home's tiles. The tile sits 10% in from the edges (12% for the Apple touch icon, 3% for the 32 px favicon). The maskable icon sits 22% in, inside the safe circle. `just icons` draws them.

@@ -1,9 +1,9 @@
 <!-- SPDX-License-Identifier: GPL-3.0-or-later -->
 <!--
-  Home (docs/design.md, "Screens", 01-home): the language button and Settings; the six neon tiles,
-  the SIXES sign and the tagline over a faint skyline; the day streak (proposed, Q-0005); Continue
-  with the game in progress; New game, Best times and How to play. The offline tag joins with the
-  service worker (T-0027).
+  Home (docs/design.md, "Screens", 01-home): the offline tag (offline.svelte.ts), the language
+  button and Settings; the six neon tiles, the SIXES sign and the tagline over a faint skyline; the
+  day streak (proposed, Q-0005); Continue with the game in progress; New game, Best times and How
+  to play.
 -->
 <script lang="ts">
   import { savedGame } from "../../game/game.svelte";
@@ -15,6 +15,7 @@
   import IconButton from "../components/IconButton.svelte";
   import { docs } from "../docs";
   import { locale } from "../locale.svelte";
+  import { offline } from "../offline.svelte";
   import { router } from "../router.svelte";
   import { formatClock } from "../time";
 
@@ -93,7 +94,12 @@
   </svg>
 
   <div class="bar">
-    <span></span>
+    {#if offline.state === "ready"}
+      <!-- 01's offline tag, once the app is cached; nothing before (proposed). -->
+      <span class="offline"><Icon name="check" size={13} stroke={3} />{m["offline.tag"]}</span>
+    {:else}
+      <span></span>
+    {/if}
     <div class="bar-end">
       <button
         class="language"
@@ -314,6 +320,25 @@
     font-size: 16px;
     text-align: center;
     text-wrap: balance;
+  }
+
+  .offline {
+    display: inline-flex;
+    gap: 6px;
+    align-items: center;
+    padding: 6px 10px;
+    background: var(--ground);
+    border: 1px solid var(--line-soft);
+    color: var(--muted);
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 1;
+    letter-spacing: var(--tracking-label);
+    text-transform: uppercase;
+  }
+
+  .offline :global(svg) {
+    color: var(--cyan);
   }
 
   .streak {
