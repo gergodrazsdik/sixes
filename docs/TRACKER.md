@@ -4,7 +4,7 @@ What's open and next. Agents keep it current; humans skim it. Rules are in [AGEN
 
 Legend: [ ] todo · [~] in progress · [x] done · [-] dropped · [!] blocked/needs a decision
 
-Next free IDs: T-0038, F-0015, Q-0013, MT-0003.
+Next free IDs: T-0039, F-0015, Q-0013, MT-0003.
 
 ## Now
 
@@ -97,6 +97,7 @@ This is version 1.0.
 ### After 1.0
 
 - [x] T-0037 Share the game: a Share button on Home (in the top bar) and in Settings opens the system's share sheet with the game's address, or copies it where the browser has none (maintainer, 2026-12-11). Done 2026-12-11, [#65](https://github.com/gergodrazsdik/sixes/pull/65)
+- [~] T-0038 The installed app updates itself: it looks for a new version when it comes back to the foreground, and a waiting version takes over between games, or at once with Settings' Update now (maintainer, 2026-12-11; ADR 0003)
 
 ## Findings
 

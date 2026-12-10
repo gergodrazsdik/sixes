@@ -721,6 +721,102 @@ test.describe("offline", () => {
     await expect(page.getByRole("heading", { level: 1 })).toHaveText("Best times");
   });
 
+  // T-0038: a release, played here by serving the worker with one more line, so the browser sees a
+  // new version.
+  test.describe("a new version", () => {
+    let release = 0;
+
+    test.beforeEach(async ({ page, context }) => {
+      release = 0;
+      await context.route("**/sw.js", async (route) => {
+        const response = await route.fetch();
+        const body = `${await response.text()}\n// release ${String(release)}\n`;
+        // The body is sent as text: not with the original's encoding and length.
+        const headers = Object.fromEntries(
+          Object.entries(response.headers()).filter(([name]) => !/^(content-encoding|content-length|etag)$/.test(name)),
+        );
+        await route.fulfill({ status: 200, headers, body });
+      });
+      await page.goto("/");
+      await expect(page.getByText("Ready offline")).toBeVisible();
+      await expect.poll(() => page.evaluate(() => navigator.serviceWorker.controller !== null)).toBe(true);
+    });
+
+    /** Publish a release, and bring the app back to the foreground, which looks for it. */
+    async function publish(page: Page): Promise<void> {
+      release += 1;
+      await page.evaluate(() => {
+        document.dispatchEvent(new Event("visibilitychange"));
+      });
+    }
+
+    /** Mark this page, to tell it from a reloaded one. */
+    const mark = (page: Page): Promise<void> =>
+      page.evaluate(() => {
+        Object.assign(window, { marked: true });
+      });
+    const marked = (page: Page): Promise<boolean> => page.evaluate(() => "marked" in window);
+
+    test("Settings offers it, and Update now reloads into it", async ({ page }) => {
+      await page.getByRole("button", { name: "Settings" }).click();
+      await expect(page.getByText(/Version \S+ · up to date/)).toBeVisible();
+      await expect(page.getByRole("button", { name: "Update now" })).toHaveCount(0);
+      await mark(page);
+      await publish(page);
+      await expect(page.getByText(/Version \S+ · new version ready/)).toBeVisible();
+      expect(await marked(page)).toBe(true);
+      const reloaded = page.waitForEvent("load");
+      await page.getByRole("button", { name: "Update now" }).click();
+      await reloaded;
+      await expect(page.getByText(/Version \S+ · up to date/)).toBeVisible();
+      expect(await marked(page)).toBe(false);
+      await expect(page.getByRole("heading", { level: 1 })).toHaveText("Settings");
+      await expect(page.getByRole("button", { name: "Update now" })).toHaveCount(0);
+    });
+
+    test("it waits through a game, and takes over on the way home", async ({ page }) => {
+      await page.goto("/play?level=easy&seed=0");
+      await expect(page.getByRole("grid")).toBeVisible();
+      await page.getByRole("gridcell", { name: "Row 1, column 2, empty" }).click();
+      await page.keyboard.press("4");
+      await mark(page);
+      await publish(page);
+      await expect
+        .poll(() => page.evaluate(async () => (await navigator.serviceWorker.getRegistration())?.waiting !== null))
+        .toBe(true);
+      // Coming back to the game doesn't reload it.
+      await page.evaluate(() => {
+        document.dispatchEvent(new Event("visibilitychange"));
+      });
+      await expect(page.getByRole("gridcell", { name: "Row 1, column 2, your 4" })).toBeVisible();
+      expect(await marked(page)).toBe(true);
+
+      const reloaded = page.waitForEvent("load");
+      await page.getByRole("link", { name: "Home" }).click();
+      await reloaded;
+      expect(await marked(page)).toBe(false);
+      await expect(page.getByRole("link", { name: /^Continue/ })).toContainText("1 of 20 filled");
+      await page.getByRole("button", { name: "Settings" }).click();
+      await expect(page.getByText(/Version \S+ · up to date/)).toBeVisible();
+    });
+
+    test("on Home, it takes over when the app goes to the background", async ({ page }) => {
+      await mark(page);
+      await publish(page);
+      await expect
+        .poll(() => page.evaluate(async () => (await navigator.serviceWorker.getRegistration())?.waiting !== null))
+        .toBe(true);
+      expect(await marked(page)).toBe(true);
+      const reloaded = page.waitForEvent("load");
+      await page.evaluate(() => {
+        document.dispatchEvent(new Event("visibilitychange"));
+      });
+      await reloaded;
+      expect(await marked(page)).toBe(false);
+      await expect(page.getByRole("button", { name: "New game" })).toBeVisible();
+    });
+  });
+
   test("with the worker running, robots.txt and sitemap.xml open as themselves (F-0013)", async ({ page }) => {
     await page.goto("/");
     await page.evaluate(async () => {

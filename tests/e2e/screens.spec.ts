@@ -478,6 +478,36 @@ test("components: hover, pressed and focus", async ({ browser }) => {
 // The mockups load Chakra Petch from Google Fonts. Serve it from the self-hosted files instead,
 // so the screenshots show the real font without a request to another origin.
 /** The service worker has cached the app, so Home and Settings show it (offline.svelte.ts). */
+// A new version waiting while Settings is open (T-0038): the card's Update now. The release is
+// the worker served with one more line.
+test("settings, update waiting", async ({ browser }) => {
+  for (const locale of ["en-GB", "hu-HU"]) {
+    const suffix = locale === "hu-HU" ? "-hu" : "";
+    const context = await browser.newContext({ viewport: viewports[0], deviceScaleFactor: 2, locale });
+    let release = 0;
+    await context.route("**/sw.js", async (route) => {
+      const response = await route.fetch();
+      const headers = Object.fromEntries(
+        Object.entries(response.headers()).filter(([name]) => !/^(content-encoding|content-length|etag)$/.test(name)),
+      );
+      await route.fulfill({ status: 200, headers, body: `${await response.text()}\n// release ${String(release)}\n` });
+    });
+    const tab = await context.newPage();
+    await tab.goto("/");
+    await offlineReady(tab);
+    await tab.locator("button[aria-label]").nth(2).click();
+    await tab.locator("[role=switch]").waitFor();
+    release = 1;
+    await tab.evaluate(() => {
+      document.dispatchEvent(new Event("visibilitychange"));
+    });
+    await tab.locator(".update button").waitFor();
+    await tab.evaluate(() => document.fonts.ready);
+    await tab.screenshot({ path: `${out}/app-settings-update${suffix}.png`, fullPage: true });
+    await context.close();
+  }
+});
+
 async function offlineReady(tab: Page): Promise<void> {
   await tab.evaluate(async () => {
     await navigator.serviceWorker.ready;

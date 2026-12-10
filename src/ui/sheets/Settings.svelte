@@ -1,7 +1,8 @@
 <!-- SPDX-License-Identifier: GPL-3.0-or-later -->
 <!--
   Settings (docs/design.md, "Screens", 12-settings), a sheet over Home: the language as a segmented
-  control, the Animations switch, the offline status and the version (offline.svelte.ts), How to
+  control, the Animations switch, the offline status and the version (offline.svelte.ts), with
+  Update now while a new version waits (T-0038), How to
   play and Share (T-0037), the source code and the maker's site.
 -->
 <script lang="ts">
@@ -89,6 +90,19 @@
         {fill(m["offline.version"], { version })}{status ? ` · ${status}` : ""}
       </span>
     </span>
+    {#if offline.state === "ready" && offline.update}
+      <span class="update">
+        <Button
+          small
+          onclick={() => {
+            offline.apply();
+          }}
+        >
+          {#snippet icon()}<Icon name="restart" />{/snippet}
+          {m["offline.updateNow"]}
+        </Button>
+      </span>
+    {/if}
   </section>
 
   <div class="links">
@@ -144,6 +158,7 @@
 
   .offline {
     display: flex;
+    flex-wrap: wrap;
     gap: 12px;
     align-items: center;
     padding: 12px 14px;
@@ -189,6 +204,12 @@
     color: var(--muted);
     font-size: 13px;
     line-height: 1.3;
+  }
+
+  /* Update now, on its own line across the card, under the status. */
+  .update {
+    display: grid;
+    flex-basis: 100%;
   }
 
   h2 {

@@ -6,6 +6,13 @@
 /** The page every navigation gets: index.html, cached under the site's root. */
 export const SHELL = "/";
 
+/**
+ * What a page posts to a waiting worker to make it take over (src/ui/offline.svelte.ts, T-0038).
+ * A type, not a value: the app importing a value from here would make this file a chunk the two
+ * share, and a classic worker script can't import one.
+ */
+export type TakeOver = "take-over";
+
 /** What the build tells the worker: its version (a hash of the files) and the files' addresses. */
 export interface Manifest {
   readonly version: string;
