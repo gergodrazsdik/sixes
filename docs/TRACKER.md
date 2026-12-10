@@ -4,12 +4,13 @@ What's open and next. Agents keep it current; humans skim it. Rules are in [AGEN
 
 Legend: [ ] todo · [~] in progress · [x] done · [-] dropped · [!] blocked/needs a decision
 
-Next free IDs: T-0032, F-0013, Q-0013, MT-0003.
+Next free IDs: T-0034, F-0013, Q-0013, MT-0003.
 
 ## Now
 
 <!-- the next 3–5 items, in order; agents pick work from here -->
 
+1. T-0033 Reset the best times
 1. T-0026 Measure the performance targets
 1. T-0028 Hungarian catalogue review; remove `handover/`
 1. T-0031 Release 1.0
@@ -86,6 +87,8 @@ This is version 1.0.
 - [x] T-0027 Offline: service worker generated at build time, web app manifest and icons (Q-0011); Home's offline tag and Settings' offline and version card (01, 12); the browser test loads the app with the network off. Done 2026-12-10, [#45](https://github.com/gergodrazsdik/sixes/pull/45)
 - [ ] T-0028 Hungarian catalogue; then remove `handover/`, the lint exclusions for it and `tests/engine/poc-parity.test.ts` (it reads the proof of concept), and move what's still useful into `docs/`
 - [ ] T-0031 Release 1.0: `package.json`'s version to 1.0.0 (Q-0012), which Settings shows
+- [x] T-0032 Phones shorter than 844 px (maintainer's OnePlus Nord 2T): New game and the play screen with a hint fit without scrolling, and the installed app opens full screen. Done 2026-12-10, [#47](https://github.com/gergodrazsdik/sixes/pull/47)
+- [ ] T-0033 Reset the best times (maintainer, 2026-12-10)
 - [x] T-0029 A finished row that reads 1 to 6 left to right, or a column top to bottom: its digits light up in sequence with the outline (maintainer's idea, 2026-12-10; proposed in docs/design.md, "Effects"). Done 2026-12-10, [#41](https://github.com/gergodrazsdik/sixes/pull/41)
 - [x] T-0030 When the puzzle is ready, the generating board's sweep goes on over the board to its end; a board that appears without a wait sweeps once (maintainer's idea, 2026-12-10; proposed in docs/design.md, "Generating a puzzle"). Done 2026-12-10, [#42](https://github.com/gergodrazsdik/sixes/pull/42)
 

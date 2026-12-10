@@ -642,8 +642,13 @@ test.describe("offline", () => {
     await expect(page.locator('link[rel="manifest"]')).toHaveAttribute("href", "/manifest.webmanifest");
     const response = await request.get("/manifest.webmanifest");
     expect(response.headers()["content-type"]).toContain("application/manifest+json");
-    const manifest = (await response.json()) as { icons: { src: string; purpose: string }[]; display: string };
-    expect(manifest.display).toBe("standalone");
+    const manifest = (await response.json()) as {
+      icons: { src: string; purpose: string }[];
+      display: string;
+      display_override: string[];
+    };
+    expect(manifest.display).toBe("fullscreen");
+    expect(manifest.display_override).toEqual(["fullscreen", "standalone"]);
     expect(manifest.icons.map((icon) => icon.purpose)).toContain("maskable");
     for (const icon of manifest.icons) expect((await request.get(icon.src)).ok()).toBe(true);
     expect((await request.get("/icons/apple-touch-icon.png")).ok()).toBe(true);

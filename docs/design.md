@@ -156,7 +156,7 @@ The play screen has three layouts (T-0024; `src/ui/play/layout.svelte.ts`):
 - **Side**, held sideways below 1024 px (phones, and tablets: proposed, as tablets have no mockup): 14 and 15. The board is at the left, as tall as the screen and at most 560 px, and leaves the panel at least 314 px. The panel holds the bar, the progress, the keys and the tools side by side (3×2 each, 74 px keys), and the footer or the selection bar at the bottom. A hint is taller than the footer's place: the page scrolls a little and the board stays in view (proposed).
 - **Wide**, 1024 px and up: 16. The board is at the left, up to 620 px and short enough to sit below the bar. The panel at the right is 320 to 440 px wide. The bar's Copy link is labelled "Copy link". The tools show their keys (Z, Del, N, C, H; Color has none). The footer line gives way to the line on the shortcuts.
 
-The other screens stay one centred column in every layout, scrolling when held sideways.
+The other screens stay one centred column in every layout, scrolling when held sideways. On phones shorter than the mockups' 844 px (T-0032), New game's cards and gaps tighten below 860 px of height, and the play screen's gaps below 820 px, so Start and a hint stay on screen. How to play and Best times may scroll. The installed app opens full screen (the manifest's `display`), falling back to standalone.
 
 ## Effects
 
