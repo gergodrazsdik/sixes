@@ -649,6 +649,40 @@ test.describe("Paused, Solved and Best times", () => {
   });
 });
 
+// For search engines and link previews (T-0034): the page's description, canonical address, Open
+// Graph tags and structured data, and robots.txt, sitemap.xml, llms.txt and the preview image,
+// served as themselves and not as the app's page.
+test("search engines and link previews find what they read", async ({ page, request }) => {
+  const violations: string[] = [];
+  page.on("console", (message) => {
+    if (message.text().includes("Content Security Policy")) violations.push(message.text());
+  });
+  await page.goto("/");
+  const site = "https://sixes.gergodrazsdik.com";
+  await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", `${site}/`);
+  await expect(page.locator('meta[property="og:image"]')).toHaveAttribute("content", `${site}/og-image.png`);
+  await expect(page.locator('meta[name="twitter:card"]')).toHaveAttribute("content", "summary_large_image");
+  await expect(page.locator('meta[name="description"]')).toHaveAttribute("content", /6×6 sudoku/);
+  const data = JSON.parse((await page.locator('script[type="application/ld+json"]').textContent()) ?? "{}") as {
+    "@type": string;
+  };
+  expect(data["@type"]).toBe("WebApplication");
+  expect(violations).toEqual([]);
+
+  for (const [path, type, text] of [
+    ["/robots.txt", "text/plain", "Sitemap: https://sixes.gergodrazsdik.com/sitemap.xml"],
+    ["/sitemap.xml", "xml", "<loc>https://sixes.gergodrazsdik.com/</loc>"],
+    ["/llms.txt", "text/plain", "# Sixes"],
+  ] as const) {
+    const response = await request.get(path);
+    expect(response.ok()).toBe(true);
+    expect(response.headers()["content-type"]).toContain(type);
+    expect(await response.text()).toContain(text);
+  }
+  const image = await request.get("/og-image.png");
+  expect(image.headers()["content-type"]).toBe("image/png");
+});
+
 // Offline play (src/sw/, src/ui/offline.svelte.ts): after one visit the service worker has cached
 // the app, which then loads, makes puzzles and plays with the network off.
 test.describe("offline", () => {

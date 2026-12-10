@@ -95,7 +95,7 @@
     if (now === shownScreen) return;
     shownScreen = now;
     untrack(() => {
-      void focusView(m["app.name"]);
+      void focusView(m["app.name"], m["app.title"]);
     });
   });
 

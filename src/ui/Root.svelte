@@ -24,15 +24,16 @@
   $effect(() => {
     if (route.visit === 0) return;
     untrack(() => {
-      void focusView(locale.m["app.name"]);
+      void focusView(locale.m["app.name"], locale.m["app.title"]);
     });
   });
 
   // The tab's name follows the language too (and names the first view).
   $effect(() => {
     const name = locale.m["app.name"];
+    const title = locale.m["app.title"];
     void tick().then(() => {
-      nameTab(name);
+      nameTab(name, title);
     });
   });
 </script>
