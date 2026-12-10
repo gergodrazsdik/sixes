@@ -11,7 +11,7 @@
   import { onMount, untrack } from "svelte";
   import type { Level } from "../../engine";
   import { Game, savedGame } from "../../game/game.svelte";
-  import { isLevel, puzzleLink, readLink } from "../../game/link";
+  import { isLevel, levelLink, puzzleLink, readLink } from "../../game/link";
   import { progress } from "../../game/position";
   import { fill } from "../../i18n/messages";
   import Clock from "../components/Clock.svelte";
@@ -145,8 +145,7 @@
 
   /** A new puzzle of a level: the prefetched one for this level, else a random seed. */
   function nextPuzzle(): void {
-    const query = nextSeed === null ? `level=${level}` : `level=${level}&seed=${String(nextSeed)}`;
-    router.go(`/play?${query}`, { replace: true });
+    router.go(nextSeed === null ? levelLink(level) : puzzleLink(level, nextSeed), { replace: true });
   }
 
   /** The desktop top bar's New game: a new entry, so back returns to this game. */

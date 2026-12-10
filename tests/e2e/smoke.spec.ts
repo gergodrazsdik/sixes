@@ -411,9 +411,10 @@ test.describe("saving", () => {
 });
 
 test.describe("routing and share links", () => {
-  test("links move between views without reloading, and the address is the puzzle's link", async ({ page }) => {
+  test("links move between views without reloading, and the address is the puzzle's code", async ({ page }) => {
+    // A link from before the code opens, and the address becomes the code: Easy, seed 0, version 1.
     await page.goto("/play?level=easy&seed=0");
-    await expect(page).toHaveURL(/\/play\?level=easy&seed=0&g=1$/);
+    await expect(page).toHaveURL(/\/play\?p=10$/);
     await page.getByRole("gridcell", { name: "Row 1, column 2, empty" }).click();
     await page.keyboard.press("4");
     await page.evaluate(() => {
@@ -431,8 +432,15 @@ test.describe("routing and share links", () => {
 
   test("a level alone gets a new puzzle, and its link", async ({ page }) => {
     await page.goto("/play?level=medium");
-    await expect(page).toHaveURL(/\/play\?level=medium&seed=\d+&g=1$/);
+    await expect(page).toHaveURL(/\/play\?p=1[0-9a-z]+$/);
     await expect(page.getByRole("grid")).toBeVisible();
+  });
+
+  test("a code from another generator version says it can't be made", async ({ page }) => {
+    // Version 2; 19 = seed 3 × 5 + 4, Master.
+    await page.goto("/play?p=2k");
+    await expect(page.getByRole("heading", { name: "An older puzzle link" })).toBeVisible();
+    await expect(page.getByRole("link", { name: "New Master puzzle" })).toBeVisible();
   });
 
   test("a link from another generator version says it can't be made, and offers a new puzzle", async ({ page }) => {
@@ -440,7 +448,7 @@ test.describe("routing and share links", () => {
     await expect(page.getByRole("heading", { name: "An older puzzle link" })).toBeVisible();
     await expect(page.getByRole("grid")).toHaveCount(0);
     await page.getByRole("link", { name: "New Hard puzzle" }).click();
-    await expect(page).toHaveURL(/\/play\?level=hard&seed=\d+&g=1$/);
+    await expect(page).toHaveURL(/\/play\?p=1[0-9a-z]+$/);
     await expect(page.getByRole("grid")).toBeVisible();
   });
 });
@@ -460,7 +468,7 @@ test.describe("Home and New game", () => {
     await page.getByRole("button", { name: /^Hard/ }).click();
     await expect(page.getByRole("button", { name: /^Hard/ })).toHaveAttribute("aria-pressed", "true");
     await page.getByRole("button", { name: "Start Hard puzzle" }).click();
-    await expect(page).toHaveURL(/\/play\?level=hard&seed=\d+&g=1$/);
+    await expect(page).toHaveURL(/\/play\?p=1[0-9a-z]+$/);
     await expect(page.getByRole("grid")).toBeVisible();
 
     // Back from the game goes home, not to New game.
@@ -476,7 +484,7 @@ test.describe("Home and New game", () => {
     const resume = page.getByRole("link", { name: /^Continue/ });
     await expect(resume).toContainText(/Easy · 00:0\d · 1 of 20 filled/);
     await resume.click();
-    await expect(page).toHaveURL(/\/play\?level=easy&seed=0&g=1$/);
+    await expect(page).toHaveURL(/\/play\?p=10$/);
     await expect(page.getByRole("gridcell", { name: "Row 1, column 2, your 4" })).toBeVisible();
   });
 
@@ -585,9 +593,9 @@ test.describe("Paused, Solved and Best times", () => {
     await expect(page.getByText("No hints")).toBeVisible();
 
     await page.getByRole("button", { name: "Next Easy puzzle" }).click();
-    await expect(page).toHaveURL(/\/play\?level=easy&seed=\d+&g=1$/);
+    await expect(page).toHaveURL(/\/play\?p=1[0-9a-z]+$/);
     await expect(page.getByRole("grid")).toBeVisible();
-    expect(page.url()).not.toContain("seed=0&");
+    expect(page.url()).not.toMatch(/p=10$/);
 
     await page.goto("/play?level=easy&seed=0");
     await solve(page);
@@ -643,9 +651,7 @@ test.describe("Paused, Solved and Best times", () => {
     await page.getByRole("button", { name: "Pause" }).click();
     await page.getByRole("button", { name: "Copy link to this puzzle" }).click();
     await expect(page.getByRole("button", { name: "Link copied" })).toBeVisible();
-    expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(
-      `${baseURL ?? ""}/play?level=easy&seed=0&g=1`,
-    );
+    expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(`${baseURL ?? ""}/play?p=10`);
   });
 });
 
@@ -772,9 +778,7 @@ test.describe("layouts", () => {
 
       await page.getByRole("button", { name: "Copy link" }).click();
       await expect(page.getByRole("button", { name: "Link copied" })).toBeVisible();
-      expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(
-        `${baseURL ?? ""}/play?level=easy&seed=0&g=1`,
-      );
+      expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(`${baseURL ?? ""}/play?p=10`);
 
       await page.getByRole("button", { name: "New game" }).click();
       await expect(page.getByRole("heading", { level: 1 })).toHaveText("New game");
