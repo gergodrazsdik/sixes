@@ -12,7 +12,7 @@ Where the truth lives:
 - [docs/adr/](docs/adr/README.md): decisions made after the brief. Where an ADR and the brief differ, the ADR is current. The README lists them with their status; a proposed ADR isn't a decision yet.
 - [docs/design.md](docs/design.md): the Neon noir design: tokens, components, cell and key states, screens and effects.
 - [docs/TRACKER.md](docs/TRACKER.md): what's open and next.
-- [handover/](handover/README.md): temporary. The proof of concept, the screen mockups and the infrastructure notes this project starts from. The last task of version 1.0 removes it (T-0028).
+- [docs/proof-of-concept.md](docs/proof-of-concept.md): what Sixes started from, the proof of concept, and what is still worth knowing from it. The proof of concept, the screen mockups and the first infrastructure notes were in `handover/` until T-0028 removed it; the history has them.
 
 **Current phase: milestone 5, polish and release.** Milestone 1 (the pipeline: tooling, scaffold, infrastructure, deploys, previews, the custom domain), milestone 2 (the engine in `src/engine/`, its tests, and the worker in `src/worker/`), milestone 3 (the play screen in `src/ui/play/` and `src/game/`, the hint templates in `src/i18n/`) and milestone 4 (the game shell: storage, routing and share links, and every screen) are done. Until a section's task is done, the section says what to build, not what exists.
 
@@ -34,12 +34,12 @@ lefthook.yml       git hooks: the lint checks on staged files, the commit messag
 scripts/           helpers the recipes, hooks and workflows call
 docs/BRIEF.md      the design brief (exported; not edited by agents)
 docs/design.md     the Neon noir design
+docs/proof-of-concept.md  what the proof of concept was and did
 docs/adr/          architecture decision records
 docs/TRACKER.md    work tracker
-handover/          temporary: poc/ (the proof of concept), design/ (static mockups), infra.md
 ```
 
-The lint configs sit at the root: `.editorconfig`, `.editorconfig-checker.json`, `.markdownlint-cli2.yaml`, `.yamllint.yaml`, `_typos.toml`, `.gitleaksignore`. Each skips `handover/` and `docs/BRIEF.md`. The app's are there too: `eslint.config.js`, `.prettierrc.json`, `tsconfig.json`, `svelte.config.js`, `vite.config.ts` (with Vitest's settings), `playwright.config.ts`, `.nvmrc`. The infrastructure's: `.tflint.hcl`, `.checkov.yaml`, `.github/actionlint.yaml`.
+The lint configs sit at the root: `.editorconfig`, `.editorconfig-checker.json`, `.markdownlint-cli2.yaml`, `.yamllint.yaml`, `_typos.toml`, `.gitleaksignore`. Each skips `docs/BRIEF.md`. The app's are there too: `eslint.config.js`, `.prettierrc.json`, `tsconfig.json`, `svelte.config.js`, `vite.config.ts` (with Vitest's settings), `playwright.config.ts`, `.nvmrc`. The infrastructure's: `.tflint.hcl`, `.checkov.yaml`, `.github/actionlint.yaml`.
 
 Keep this tree current when you add top-level folders.
 
@@ -62,7 +62,7 @@ Keep this tree current when you add top-level folders.
 
 ## DNS
 
-The `gergodrazsdik.com` zone belongs to another repository, dg-dns. Nothing here creates or changes DNS records, with OpenTofu, `az` or the portal. When the custom domain needs its record, ask the `@dns` peer session (the Claude Code session named `dns`, started with `just claude` in `~/projects/dg-dns`) to add it, and say exactly what it needs: [handover/infra.md](handover/infra.md#the-custom-domain) has the record and the order. If no `dns` session answers, give the maintainer the same request to pass on.
+The `gergodrazsdik.com` zone belongs to another repository, dg-dns. Nothing here creates or changes DNS records, with OpenTofu, `az` or the portal. When the custom domain needs its record, ask the `@dns` peer session (the Claude Code session named `dns`, started with `just claude` in `~/projects/dg-dns`) to add it, and say exactly what it needs: [infra/app/README.md](infra/app/README.md#the-custom-domain) has the record and the order. If no `dns` session answers, give the maintainer the same request to pass on.
 
 ## Code principles
 
@@ -79,7 +79,7 @@ The `gergodrazsdik.com` zone belongs to another repository, dg-dns. Nothing here
 
 ## Infrastructure
 
-Two OpenTofu roots, as in the maintainer's other repositories (`~/projects/hu-transit-mcp-remote` and `~/projects/weesite` are the models; read them, don't copy deployment values from them). [handover/infra.md](handover/infra.md) has what was learnt before the first line was written.
+Two OpenTofu roots, as in the maintainer's other repositories (`~/projects/hu-transit-mcp-remote` and `~/projects/weesite` are the models; read them, don't copy deployment values from them). [ADR 0001](docs/adr/0001-static-web-app-and-deploys.md) has why the Static Web App is set up as it is.
 
 - `infra/bootstrap`: run locally by the maintainer. Encrypted remote state, the resource group, the plan, apply and deploy identities (GitHub OIDC, no client secrets; ADR 0001), and the GitHub environments, secrets and variables. Its [README](infra/bootstrap/README.md) has the roles and the steps.
 - `infra/app`: the Static Web App (through azapi, ADR 0001) and its custom domain. CI plans it on pull requests with a read-only identity and applies it on `main` after the maintainer's approval; `drift` plans it weekly. Its [README](infra/app/README.md) has the workflows.
@@ -91,7 +91,7 @@ Two OpenTofu roots, as in the maintainer's other repositories (`~/projects/hu-tr
 - Vitest for everything that runs without a browser: the engine (`tests/engine/`: one fixed position per technique in `techniques.test.ts`; for each level a batch of seeded puzzles with exactly one solution by brute force, solvable by the solver, graded in the level's band and playable to the end by hints alone in `batches.test.ts`; the recorded seed list in `seeds.test.ts`), storage migrations, and the message catalogues (every key in both languages, a hint template per technique).
 - Playwright for the browser smoke test on every pull request: start a game, place a digit, undo, finish a puzzle, see the score saved, reload and find it again, then load the app with the network off. The smoke tests run at the phone's viewport (390×844); a test of another layout sets its own. `tests/e2e/a11y.spec.ts` runs axe (`@axe-core/playwright`, every rule) on every screen and state and in each layout, and checks where focus goes; a new screen or state gets a scan there.
 - Add or update tests with every behaviour change.
-- After any UI change, take screenshots at the mockup's viewport (390×844, 844×390, 1280×800; tablets, which have no mockup, at 820×1180 and 960×600) and compare them with [handover/design/](handover/design/README.md) before calling the change done.
+- After any UI change, take screenshots at the design's viewports (390×844, 844×390, 1280×800; tablets at 820×1180 and 960×600) and compare them with [docs/design.md](docs/design.md) and the screenshots of the last run on `main` before calling the change done.
 
 ## Commands
 
@@ -107,7 +107,7 @@ Use `just`; `just --list` describes every recipe.
 | `just build` | Builds the site into `dist/` |
 | `just test` | Runs the unit tests (Vitest) |
 | `just e2e` | Runs the browser smoke tests (Playwright, Chromium) against the production build, served with the Static Web App's headers |
-| `just screens` | Screenshots the app (the placeholder, and the component sheet at `/components` with its hover, pressed and focus states and a Hungarian copy) at 390×844, 844×390 and 1280×800, and each mockup at its own viewport, into `artifacts/screens/`. The app workflow attaches them to every pull request |
+| `just screens` | Screenshots every screen and state the design describes (and the component sheet at `/components` with its hover, pressed and focus states), at 390×844, 844×390 and 1280×800 and two tablet sizes, in English and Hungarian where labels run long, into `artifacts/screens/`. The app workflow attaches them to every pull request |
 | `just format` | Formats the app's code and config (Prettier) |
 | `just icons` | Draws the app icons into `public/icons/` and the link preview into `public/og-image.png` (`scripts/icons.ts`, with Playwright's Chromium and the self-hosted font); commit them after changing the drawing |
 | `just record-seeds` | Re-records `tests/engine/recorded-seeds.json`; only together with a raised `GENERATOR_VERSION` |

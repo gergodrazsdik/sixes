@@ -1,6 +1,6 @@
 <!-- SPDX-License-Identifier: GPL-3.0-or-later -->
 <!--
-  The stroke icons from the Neon noir mockups (handover/design/): a 24×24 box, round caps and joins,
+  The stroke icons from the Neon noir mockups: a 24×24 box, round caps and joins,
   drawn in the current colour. Decorative: the control that holds one carries the label.
 -->
 <script lang="ts">

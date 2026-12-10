@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // The thirteen techniques in six tiers. Each returns the first step it finds, or null. Ported from
-// handover/poc/engine.js line for line: the loops and their order decide which step comes first,
+// the proof of concept's engine.js line for line: the loops and their order decide which step comes first,
 // and so which puzzle a seed gives. Change them only with a new generator version.
 
 import {

@@ -4,7 +4,6 @@ coverage/
 artifacts/
 test-results/
 playwright-report/
-handover/
 pnpm-lock.yaml
 *.md
 *.yml

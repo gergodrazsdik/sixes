@@ -71,7 +71,7 @@ lint-app:
     pnpm run format:check
     pnpm run typecheck
 
-# Markdown, YAML, spelling and editorconfig (handover/ and docs/BRIEF.md are excluded in each tool's config)
+# Markdown, YAML, spelling and editorconfig (docs/BRIEF.md is excluded in each tool's config)
 [group('check')]
 lint-docs:
     git ls-files -z '*.md' | xargs -0 scripts/with-tool.sh markdownlint-cli2

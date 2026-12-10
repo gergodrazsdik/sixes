@@ -10,7 +10,7 @@ import ts from "typescript-eslint";
 import svelteConfig from "./svelte.config.js";
 
 export default defineConfig(
-  { ignores: ["dist/", "coverage/", "artifacts/", "test-results/", "playwright-report/", "handover/"] },
+  { ignores: ["dist/", "coverage/", "artifacts/", "test-results/", "playwright-report/"] },
   js.configs.recommended,
   ts.configs.strictTypeChecked,
   svelte.configs.recommended,

@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // The one random number generator: mulberry32, seeded with an unsigned 32-bit integer. Every random
 // choice the generator makes comes from it, so a level and a seed always give the same puzzle. It's
-// the generator handover/poc/engine-check.js verified the proof of concept with. Changing it changes
+// the generator the proof of concept was verified with (its engine-check.js). Changing it changes
 // every seed's puzzle: that needs a new generator version (generate.ts).
 
 import type { Random } from "./generator";

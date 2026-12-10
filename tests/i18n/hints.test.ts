@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Hint sentences (BRIEF.md, "Quality": every technique has a hint template in both languages). One
-// step of each technique, built by hand; the English wording is checked against the proof of
-// concept's in tests/engine/poc-parity.test.ts.
+// step of each technique, built by hand. The English wording matched the proof of concept's, which
+// tests/engine/poc-parity.test.ts checked until T-0028 removed the proof of concept.
 import { describe, expect, it } from "vitest";
 import { TECH_TIER, type Step, type TechId, type Unit, type UnitKind } from "../../src/engine";
 import { describeStep, techName } from "../../src/i18n/hints";

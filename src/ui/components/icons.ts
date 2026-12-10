@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// The stroke icons from the Neon noir mockups (handover/design/), as SVG paths in a 24×24 box.
+// The stroke icons from the Neon noir mockups, as SVG paths in a 24×24 box.
 
 export const ICON_PATHS = {
   back: "M15 5l-7 7 7 7",

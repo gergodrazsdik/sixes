@@ -1,8 +1,8 @@
 # The Neon noir design
 
-How Sixes looks and why. The static mockups in [handover/design/](../handover/design/README.md) show every screen; this file is the specification they were drawn from, and it wins where a mockup and it differ.
+How Sixes looks and why. Sixteen static mockups showed every screen until version 1.0 (they were in `handover/design/`, removed in T-0028; the history has them). This file is the specification they were drawn from, and the built screens follow it; `just screens` shows them.
 
-The mockups were generated from this specification and were not rendered and checked by their author. Treat sizes as intent: if a screen overflows or a label doesn't fit when you build it, fix it within these rules and say so in the pull request.
+Treat sizes as intent: if a screen overflows or a label doesn't fit, fix it within these rules and say so in the pull request.
 
 ## The idea
 
@@ -127,7 +127,7 @@ Notes mode and a selection of several cells leave the keys as they are: the lit 
 
 ## Screens
 
-Phone first (390×844), then landscape (844×390) and desktop (1280×800 and up). File names are in `handover/design/`.
+Phone first (390×844), then landscape (844×390) and desktop (1280×800 and up). The mockup numbers below (`01` to `16`) name the screens; the screenshots of `just screens` show them now.
 
 | Screen | Mockup | Notes |
 | --- | --- | --- |
@@ -162,7 +162,7 @@ The other screens stay one centred column in every layout, scrolling when held s
 
 All effects draw on a canvas laid over the board (and one over the digit keys), never in the DOM. They are off when the system asks for reduced motion or the Animations setting is off; then a finished outline may still glow once without sparks.
 
-The proof of concept has the working code (`handover/poc/template.html`, `makeFx`). The outlines below are its behaviour; the firework is a newer version of its own.
+The proof of concept had the working code (`makeFx`, [proof-of-concept.md](proof-of-concept.md)). The outlines below are its behaviour; the firework is a newer version of its own.
 
 - **Finished row, column, box or grid:** the region's outline glows once (about 0.8 s, 3 px line) and sheds small sparks outwards from its edge, about one per 28 px of perimeter and at least 12. When one digit finishes several regions they play in sequence, 0.62 s apart: rows and columns first, then the box, then the whole grid if the puzzle is solved. The whole-grid version is bigger: a 5 px line, 90 sparks, 1.35 times as long.
 - **A digit's sixth placement:** the same outline and sparks around that digit's key.
