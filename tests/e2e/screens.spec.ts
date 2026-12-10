@@ -43,7 +43,7 @@ for (const page of pages) {
   }
 }
 
-// Home as 01 and 02 draw it: a game in progress to continue, and (proposed, Q-0005) a streak. Then
+// Home as 01 and 02 draw it: a game in progress to continue, and (Q-0005) a streak. Then
 // New game (03) with a best time on three levels, in English and Hungarian.
 test("home and new game", async ({ browser }) => {
   for (const locale of ["en-GB", "hu-HU"]) {
@@ -173,7 +173,7 @@ test("play while the puzzle is made", async ({ browser }) => {
 });
 
 // Several cells and colours (05-play-cells-selected-color-popup), in both languages, and the
-// proposed long-press cue halfway through (design.md, "Not drawn yet").
+// long-press cue halfway through (design.md, "Not drawn yet").
 test("play with several cells", async ({ browser }) => {
   // 05 in English and Hungarian, and 15 sideways.
   for (const [locale, viewport] of [
@@ -231,7 +231,7 @@ test("play with several cells", async ({ browser }) => {
 });
 
 // Hint (06-play-hint, on Master seed 1 without the mockup's notes), Check with a wrong digit, and
-// Solved (proposed until the Solved screen, T-0023), in English and the hint in Hungarian.
+// Solved (T-0023), in English and the hint in Hungarian.
 test("play with a hint, a check and a solve", async ({ browser }) => {
   // 06 in English and Hungarian, sideways (not drawn), and 16 on desktop.
   for (const [locale, viewport] of [
@@ -339,7 +339,7 @@ test("play effects", async ({ browser }) => {
   rmSync(`${out}/video`, { recursive: true, force: true });
 });
 
-// A row and a column that read 1 to 6 in order (proposed with T-0029): frames of their digits
+// A row and a column that read 1 to 6 in order (T-0029): frames of their digits
 // lighting up one after another, and a video.
 test("play effects: in order", async ({ browser }) => {
   test.setTimeout(30_000);
@@ -388,7 +388,7 @@ test("play effects: in order", async ({ browser }) => {
   rmSync(`${out}/video`, { recursive: true, force: true });
 });
 
-// The board finishing the generating board's sweep (proposed with T-0030): the real worker's
+// The board finishing the generating board's sweep (T-0030): the real worker's
 // puzzle is held until 1.0 s into a sweep, and the shot is 0.4 s after it arrives.
 test("play: the sweep goes on over the board", async ({ browser }) => {
   const context = await browser.newContext({ viewport: viewports[0], deviceScaleFactor: 2 });
@@ -423,7 +423,7 @@ test("play: the sweep goes on over the board", async ({ browser }) => {
   await context.close();
 });
 
-// Proposed (T-0027): Settings where the app can't be cached (a browser without service workers):
+// Settings where the app can't be cached (T-0027) (a browser without service workers):
 // the card without its check; Home has no tag.
 test("offline unavailable", async ({ browser }) => {
   const context = await browser.newContext({ viewport: viewports[0], deviceScaleFactor: 2 });
@@ -534,7 +534,7 @@ for (const file of mockups) {
   });
 }
 
-// Proposed: a share link from another generator version.
+// A share link from another generator version.
 test("play from an older link", async ({ browser }) => {
   const context = await browser.newContext({ viewport: viewports[0], deviceScaleFactor: 2 });
   const tab = await context.newPage();
@@ -545,8 +545,8 @@ test("play from an older link", async ({ browser }) => {
   await context.close();
 });
 
-// Paused (09), Solved (10) after a hint and a new best, Best times (11) with results and (proposed)
-// with none, Settings (12) with the switch on and (proposed) off, How to play (13), and (proposed)
+// Paused (09), Solved (10) after a hint and a new best, Best times (11) with results and
+// with none, Settings (12) with the switch on and off, How to play (13), and
 // the board after Show solution. Solved, Best times and Settings in Hungarian too.
 test("the other screens", async ({ browser }) => {
   // Easy, seed 0.
@@ -611,7 +611,7 @@ test("the other screens", async ({ browser }) => {
     await tab.goto("/scores");
     await tab.locator("h1").waitFor();
     await shoot("best-times");
-    // Proposed (T-0033): the reset, asking first.
+    // The reset, asking first (T-0033).
     await tab.locator("button.reset").click();
     await tab.locator("dialog[open]").waitFor();
     await shoot("best-times-reset");

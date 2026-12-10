@@ -2,8 +2,8 @@
 <!--
   Best times (docs/design.md, "Screens", 11-best-times), at /scores: the puzzles solved and how many
   without hints; per level the solves, the average and the best time with its hints, or Try it;
-  the recent games. Before anything is solved (proposed): the same screen with nothing yet, and a
-  line in place of the recent games. Reset (proposed, T-0033): once anything is recorded, a button
+  the recent games. Before anything is solved: the same screen with nothing yet, and a
+  line in place of the recent games. Reset (T-0033): once anything is recorded, a button
   under the recent games asks in a dialog, then clears the scores (the levels, the recent games and
   the day streak); the game in progress stays.
 -->

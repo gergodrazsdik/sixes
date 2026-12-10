@@ -1,6 +1,6 @@
 <!-- SPDX-License-Identifier: GPL-3.0-or-later -->
 <!--
-  Copy link to this puzzle (Paused and Solved, and the desktop top bar). Proposed "Link copied" feedback (design.md, "Not
+  Copy link to this puzzle (Paused and Solved, and the desktop top bar). "Link copied" feedback (design.md, "Not
   drawn yet"): the label says so, with a check, for two seconds, and a screen reader hears it.
 -->
 <script lang="ts">

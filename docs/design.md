@@ -64,7 +64,7 @@ Measured contrast: `--text` on `--panel` 15:1 or better, `--muted` on `--ground`
 | Hover | Secondary and icon buttons: the line goes from `--line` to full `--cyan` |
 | Pressed | Secondary and icon buttons: the `rgba(56, 225, 255, 0.16)` fill of a control that's on (`--cyan-fill`). The primary button drops its glow |
 | Disabled | A `--line-soft` line, `--dim` text and icon, no fill and no glow, like a digit key whose six are placed. Disabled Undo is this |
-| A view's heading, focused | No ring (proposed with T-0025). A new view, or Paused and Solved taking the play screen's place, moves focus to its level-one heading, so a screen reader says where the player is and Tab starts from the top. The heading isn't a control, so it shows nothing |
+| A view's heading, focused | No ring (T-0025). A new view, or Paused and Solved taking the play screen's place, moves focus to its level-one heading, so a screen reader says where the player is and Tab starts from the top. The heading isn't a control, so it shows nothing |
 
 ## The board
 
@@ -123,7 +123,7 @@ Notes mode and a selection of several cells leave the keys as they are: the lit 
 
 **Check and Solved panels.** Agreed 2026-12-09 (Q-0004): the hint panel's shape in cyan (1 px `--cyan` border, soft cyan glow, cyan heading). Check says how many cells are left, or turns red (`#FF5A5A` border, glow and heading) and says how many digits are wrong. Solved says the time; the Solved screen replaces it in T-0023.
 
-**Generating a puzzle.** Agreed on 2026-12-09 (tracker Q-0004). While the worker makes the puzzle, the board's place shows the empty board, unlit: a 1.5 px `--line-soft` border with no glow, `--line-soft` lines between the boxes and `rgba(56, 225, 255, 0.08)` between cells. A 2 px cyan line with a cyan glow and a fading trail above it sweeps down the board every 2.2 s. In the middle, a plate (`--panel`, 1 px `--line-soft` border) holds "MAKING A PUZZLE" in cyan, 13 px uppercase, which flickers on once like a neon tube and then breathes its glow, and under it the tries so far in `--muted`. With reduced motion, or the Animations setting off (T-0023), the lines and a steady title stay and nothing moves. When the puzzle is ready (the maintainer's idea, proposed with T-0030), the board takes the plate's place and the sweep goes on over it from where it was, to the bottom, once. A board that appears without a wait (a resumed game, or a puzzle made at once) sweeps once from the top. Not with motion reduced or off.
+**Generating a puzzle.** Agreed on 2026-12-09 (tracker Q-0004). While the worker makes the puzzle, the board's place shows the empty board, unlit: a 1.5 px `--line-soft` border with no glow, `--line-soft` lines between the boxes and `rgba(56, 225, 255, 0.08)` between cells. A 2 px cyan line with a cyan glow and a fading trail above it sweeps down the board every 2.2 s. In the middle, a plate (`--panel`, 1 px `--line-soft` border) holds "MAKING A PUZZLE" in cyan, 13 px uppercase, which flickers on once like a neon tube and then breathes its glow, and under it the tries so far in `--muted`. With reduced motion, or the Animations setting off (T-0023), the lines and a steady title stay and nothing moves. When the puzzle is ready (the maintainer's idea, T-0030), the board takes the plate's place and the sweep goes on over it from where it was, to the bottom, once. A board that appears without a wait (a resumed game, or a puzzle made at once) sweeps once from the top. Not with motion reduced or off.
 
 ## Screens
 
@@ -153,7 +153,7 @@ On a phone, Copy link lives on Paused and Solved, so that six-letter level names
 The play screen has three layouts (T-0024; `src/ui/play/layout.svelte.ts`):
 
 - **Column**, held upright below 1024 px: 04's single column. On a tablet the column is up to 600 px wide, so the board is up to 560 px and centred.
-- **Side**, held sideways below 1024 px (phones, and tablets: proposed, as tablets have no mockup): 14 and 15. The board is at the left, as tall as the screen and at most 560 px, and leaves the panel at least 314 px. The panel holds the bar, the progress, the keys and the tools side by side (3×2 each, 74 px keys), and the footer or the selection bar at the bottom. A hint is taller than the footer's place: the page scrolls a little and the board stays in view (proposed).
+- **Side**, held sideways below 1024 px (phones, and tablets, which have no mockup): 14 and 15. The board is at the left, as tall as the screen and at most 560 px, and leaves the panel at least 314 px. The panel holds the bar, the progress, the keys and the tools side by side (3×2 each, 74 px keys), and the footer or the selection bar at the bottom. A hint is taller than the footer's place: the page scrolls a little and the board stays in view.
 - **Wide**, 1024 px and up: 16. The board is at the left, up to 620 px and short enough to sit below the bar. The panel at the right is 320 to 440 px wide. The bar's Copy link is labelled "Copy link". The tools show their keys (Z, Del, N, C, H; Color has none). The footer line gives way to the line on the shortcuts.
 
 The other screens stay one centred column in every layout, scrolling when held sideways. On phones shorter than the mockups' 844 px (T-0032), New game's cards and gaps tighten below 860 px of height, and the play screen's gaps below 820 px, so Start and a hint stay on screen. How to play and Best times may scroll. The installed app opens full screen (the manifest's `display`), falling back to standalone.
@@ -179,25 +179,25 @@ Colours here: outlines and their sparks in cyan with amber and `--text` glints; 
 
 ## Not drawn yet
 
-These states have no mockup. Propose each in its pull request with a screenshot (tracker Q-0004):
+These states have no mockup. Each was proposed in its pull request with a screenshot, and all were agreed on 2026-12-10 (tracker Q-0004). A new one is proposed the same way.
 
-- "Link copied" feedback (proposed with T-0023): the button's label becomes "Link copied" and its icon a check, for two seconds; a screen reader hears it.
-- The switch's off state (proposed with T-0023): the knob at the left in `--dim`, a `--line` border, no fill and no glow.
-- A share link from an older generator version (proposed with T-0021: a panel in the board's place, with a button for a new puzzle of the same level), and the first-run state of Home (no game to continue; proposed with T-0022: the Continue card is left out) and Best times (nothing solved; proposed with T-0023: zeros, every level "Not solved yet" with Try it, and a line in place of the recent games).
-- After Show solution (proposed with T-0023): the board shows the solution, the tools that change it are off, and a cyan panel in the footer's place says the game ended without a score, with New game.
-- When Solved appears (proposed with T-0023): 2.4 s after the last digit, so its outlines and firework play first; 0.6 s with reduced motion or the Animations setting off. Without a previous best, Solved shows neither "New best" nor "Previous best". Only the hardest technique's chips are amber, and none when the solve needed one tier only.
-- The day streak on Home (Q-0005; proposed with T-0022): under the tagline, a tag like the offline one (`--ground`, 1 px `--line-soft` border, `--muted` 12 px uppercase) saying "3 days in a row", from two days on and while the last solve was today or yesterday.
-- Offline (proposed with T-0027). Home's "Ready offline" tag (01) shows once the service worker has cached the app, and nothing shows before. Settings' card (12) has three states:
+- "Link copied" feedback (T-0023): the button's label becomes "Link copied" and its icon a check, for two seconds; a screen reader hears it.
+- The switch's off state (T-0023): the knob at the left in `--dim`, a `--line` border, no fill and no glow.
+- A share link from an older generator version (T-0021: a panel in the board's place, with a button for a new puzzle of the same level), and the first-run state of Home (no game to continue; T-0022: the Continue card is left out) and Best times (nothing solved; T-0023: zeros, every level "Not solved yet" with Try it, and a line in place of the recent games).
+- After Show solution (T-0023): the board shows the solution, the tools that change it are off, and a cyan panel in the footer's place says the game ended without a score, with New game.
+- When Solved appears (T-0023): 2.4 s after the last digit, so its outlines and firework play first; 0.6 s with reduced motion or the Animations setting off. Without a previous best, Solved shows neither "New best" nor "Previous best". Only the hardest technique's chips are amber, and none when the solve needed one tier only.
+- The day streak on Home (Q-0005; T-0022): under the tagline, a tag like the offline one (`--ground`, 1 px `--line-soft` border, `--muted` 12 px uppercase) saying "3 days in a row", from two days on and while the last solve was today or yesterday.
+- Offline (T-0027). Home's "Ready offline" tag (01) shows once the service worker has cached the app, and nothing shows before. Settings' card (12) has three states:
   - **Ready:** as drawn, "Version 1.0 · up to date". When a newer version has downloaded, it says "update on next launch" instead, because the new version takes over only when the game is next opened.
   - **Getting ready for offline play:** while the app is cached.
   - **Offline play isn't available here:** in a browser without service workers, or where registration is refused.
 
   The last two have the panel's fill and `--line-soft` border, and the check's square is an empty `--line` outline. Their second line is the version alone.
-- Resetting the best times (the maintainer's request, proposed with T-0033):
+- Resetting the best times (the maintainer's request, T-0033):
   - Once anything is recorded, Best times has a quiet text button under the recent games, "Reset best times", in `--muted` with an underline.
   - It opens a dialog: a panel with a 1 px `--paint-red` border and a soft red glow, over an 80% `--ground` backdrop. The title is in `--paint-red`, and the text says what goes and what stays.
   - The buttons are Cancel (secondary) and Reset, which has the secondary button's shape in `--paint-red`. Esc cancels.
   - Reset clears the levels, the recent games and the day streak, but not the game in progress. The page then shows the empty state, and focus goes to its heading.
-- The link preview (proposed with T-0034): `public/og-image.png`, 1200×630. Home's six tiles, the SIXES sign and the tagline sit on the ground with its rain, and `just icons` draws it. Home's tab reads "Sixes · 6×6 no-guess sudoku", so the game's name and what it is show in search results. Other views keep "Best times · Sixes".
-- Settings' links (proposed with T-0035): How to play takes the whole width. Under it, Source code and Author ("Készítő") sit side by side, and both open in a new tab. Author opens gergodrazsdik.com.
+- The link preview (T-0034): `public/og-image.png`, 1200×630. Home's six tiles, the SIXES sign and the tagline sit on the ground with its rain, and `just icons` draws it. Home's tab reads "Sixes · 6×6 no-guess sudoku", so the game's name and what it is show in search results. Other views keep "Best times · Sixes".
+- Settings' links (T-0035): How to play takes the whole width. Under it, Source code and Author ("Készítő") sit side by side, and both open in a new tab. Author opens gergodrazsdik.com.
 - The app icon (Q-0011; agreed 2026-12-10): a magenta neon 6 in Chakra Petch 700, in a cyan-lined tile (3% of the size) on `--ground`, both glowing like Home's tiles. The tile sits 10% in from the edges (12% for the Apple touch icon, 3% for the 32 px favicon). The maskable icon sits 22% in, inside the safe circle. `just icons` draws them.

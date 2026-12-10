@@ -341,7 +341,7 @@
       {#if play}
         <Board {play} {m} {sweepFrom} />
       {:else if stale}
-        <!-- Proposed: a link from another generator version, in the board's place. -->
+        <!-- A link from another generator version, in the board's place. -->
         <section class="stale" aria-labelledby="stale-title">
           <h2 id="stale-title">{m["link.staleTitle"]}</h2>
           <p>{m["link.staleText"]}</p>
@@ -376,7 +376,7 @@
       {#if stale}
         <!-- The stale link's panel says it all. -->
       {:else if game?.revealed}
-        <!-- Proposed: after Show solution, the board shows it and this panel ends the game. -->
+        <!-- After Show solution, the board shows it and this panel ends the game. -->
         <section class="revealed" role="status" aria-labelledby="revealed-title">
           <h2 id="revealed-title">{m["revealed.title"]}</h2>
           <p>{m["revealed.text"]}</p>
