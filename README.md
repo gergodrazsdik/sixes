@@ -2,7 +2,7 @@
 
 Sixes is a 6×6 no-guess sudoku game that runs entirely in the browser. Every puzzle has exactly one solution and can be solved by logic alone, at five levels from Easy to Master. There is no backend and no account: puzzles are generated on the device, and scores stay on it.
 
-It lives at <https://sixes.gergodrazsdik.com>. **Status: milestone 3, the play screen.** The pipeline is in place (every merge deploys, every pull request gets a preview), and the puzzle engine is done: generator, solver and hints, tested, running in a Web Worker. The site still shows a placeholder page until the play screen arrives.
+It lives at <https://sixes.gergodrazsdik.com>. **Status: version 1.0.** Five levels, notes, cell colours, Check and step-by-step hints, best times and a day streak, in English and Hungarian. It works on phones, tablets and desktops, plays offline after the first visit, and installs as an app. Share links open the same puzzle on another device.
 
 To run it: Node 26 (`.nvmrc`) and pnpm (`packageManager` in `package.json`), then `pnpm install` and `just dev`. `just --list` shows the other recipes.
 
