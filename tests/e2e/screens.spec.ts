@@ -575,7 +575,8 @@ test("the other screens", async ({ browser }) => {
 
     await tab.goto("/");
     await offlineReady(tab);
-    await tab.locator("button[aria-label]").nth(1).click();
+    // The language button, Share, then Settings.
+    await tab.locator("button[aria-label]").nth(2).click();
     await tab.locator("[role=switch]").waitFor();
     await shoot("settings");
     if (!hu) {
@@ -593,6 +594,34 @@ test("the other screens", async ({ browser }) => {
       await tab.locator("section.revealed").waitFor();
       await shoot("play-revealed");
     }
+    await context.close();
+  }
+});
+
+// Share (T-0037) where the browser has no share sheet: the address is copied, and Home's icon
+// button and Settings' button say so.
+test("share, copied", async ({ browser }) => {
+  for (const locale of ["en-GB", "hu-HU"]) {
+    const suffix = locale === "hu-HU" ? "-hu" : "";
+    const context = await browser.newContext({ viewport: viewports[0], deviceScaleFactor: 2, locale });
+    await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+    await context.addInitScript(() => {
+      Object.defineProperty(Navigator.prototype, "share", { value: undefined });
+    });
+    const tab = await context.newPage();
+    await tab.goto("/");
+    await offlineReady(tab);
+    await tab.locator("button[aria-label]").nth(1).click();
+    await tab.locator(".tag").waitFor();
+    await tab.mouse.move(0, 0);
+    await tab.evaluate(() => document.fonts.ready);
+    await tab.screenshot({ path: `${out}/app-home-share-copied${suffix}.png`, fullPage: true });
+    await tab.locator("button[aria-label]").nth(2).click();
+    await tab.locator("[role=switch]").waitFor();
+    await tab.locator(".links button").nth(1).click();
+    await tab.mouse.move(0, 0);
+    await tab.evaluate(() => document.fonts.ready);
+    await tab.screenshot({ path: `${out}/app-settings-share-copied${suffix}.png`, fullPage: true });
     await context.close();
   }
 });
