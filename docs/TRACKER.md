@@ -10,7 +10,6 @@ Next free IDs: T-0034, F-0013, Q-0013, MT-0003.
 
 <!-- the next 3–5 items, in order; agents pick work from here -->
 
-1. T-0026 Measure the performance targets
 1. T-0028 Hungarian catalogue review; remove `handover/`
 1. T-0031 Release 1.0
 
@@ -82,7 +81,7 @@ This is version 1.0.
 
 - [x] T-0024 Responsive passes: phone landscape, tablet, desktop, with screenshots against the mockups. Done 2026-12-10, [#43](https://github.com/gergodrazsdik/sixes/pull/43)
 - [x] T-0025 Keyboard and screen-reader pass; axe in the browser tests. Done 2026-12-10, [#44](https://github.com/gergodrazsdik/sixes/pull/44)
-- [ ] T-0026 Measure the performance targets on a mid-range phone and record the numbers
+- [x] T-0026 Measure the performance targets on a mid-range phone and record the numbers. Done 2026-12-10 on the maintainer's OnePlus Nord 2T, installed, with a warm cache: an Easy game starts at once (target under 1 s), a Master puzzle takes about 1 s (target under 2 s), and the sweep stays smooth while it's made. The shell is 60 KB gzipped (target 100 KB): JavaScript 52.3, CSS 7.2, HTML 0.5, with 3.6 for the engine worker and 0.7 for the service worker, [#50](https://github.com/gergodrazsdik/sixes/pull/50)
 - [x] T-0027 Offline: service worker generated at build time, web app manifest and icons (Q-0011); Home's offline tag and Settings' offline and version card (01, 12); the browser test loads the app with the network off. Done 2026-12-10, [#45](https://github.com/gergodrazsdik/sixes/pull/45)
 - [ ] T-0028 Hungarian catalogue; then remove `handover/`, the lint exclusions for it and `tests/engine/poc-parity.test.ts` (it reads the proof of concept), and move what's still useful into `docs/`
 - [ ] T-0031 Release 1.0: `package.json`'s version to 1.0.0 (Q-0012), which Settings shows
