@@ -96,7 +96,7 @@ This is version 1.0.
 
 ### After 1.0
 
-- [~] T-0037 Share the game: a Share button on Home (in the top bar) and in Settings opens the system's share sheet with the game's address, or copies it where the browser has none (maintainer, 2026-12-11)
+- [x] T-0037 Share the game: a Share button on Home (in the top bar) and in Settings opens the system's share sheet with the game's address, or copies it where the browser has none (maintainer, 2026-12-11). Done 2026-12-11, [#65](https://github.com/gergodrazsdik/sixes/pull/65)
 
 ## Findings
 
