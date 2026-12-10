@@ -801,6 +801,9 @@ test.describe("Settings and How to play", () => {
     await expect(source).toHaveAttribute("target", "_blank");
     await expect(source).toHaveAttribute("rel", "noopener noreferrer");
     await expect(source).toHaveAttribute("href", "https://github.com/gergodrazsdik/sixes");
+    const author = page.getByRole("link", { name: "Author (opens in a new tab)" });
+    await expect(author).toHaveAttribute("target", "_blank");
+    await expect(author).toHaveAttribute("href", "https://gergodrazsdik.com");
 
     const animations = page.getByRole("switch", { name: "Sparks and fireworks" });
     await expect(animations).toHaveAttribute("aria-checked", "true");
