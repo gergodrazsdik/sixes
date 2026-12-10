@@ -17,18 +17,30 @@
      */
     newTab?: string;
     disabled?: boolean;
+    /** 48 px tall with a 14 px label: the desktop top bar's (mockup 16). */
+    small?: boolean;
     onclick?: (event: MouseEvent) => void;
     /** An Icon before the label. */
     icon?: Snippet;
     children: Snippet;
   }
 
-  const { variant = "secondary", href, newTab, disabled = false, onclick, icon, children }: Props = $props();
+  const {
+    variant = "secondary",
+    href,
+    newTab,
+    small = false,
+    disabled = false,
+    onclick,
+    icon,
+    children,
+  }: Props = $props();
 </script>
 
 {#if href && !disabled}
   <a
     class="button {variant}"
+    class:small
     {href}
     target={newTab ? "_blank" : undefined}
     rel={newTab ? "noopener noreferrer" : undefined}
@@ -39,7 +51,7 @@
     {#if newTab}<span class="note">{newTab}</span>{/if}
   </a>
 {:else}
-  <button class="button {variant}" type="button" {disabled} {onclick}>
+  <button class="button {variant}" class:small type="button" {disabled} {onclick}>
     {@render icon?.()}
     <span>{@render children()}</span>
   </button>
@@ -101,6 +113,18 @@
 
   .secondary:active {
     background: var(--cyan-fill);
+  }
+
+  .small.primary,
+  .small.secondary {
+    height: 48px;
+    min-height: 0;
+    padding: 0 16px;
+    font-size: 14px;
+  }
+
+  .small.primary {
+    padding: 0 20px;
   }
 
   /* Pressing the primary button drops its glow. */

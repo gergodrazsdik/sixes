@@ -2,7 +2,9 @@
 <!--
   The tools (docs/design.md, "Keys and tools"): Undo, Erase, Notes, Color, Check, Hint. Outlined;
   Hint is the one solid amber button; Notes and Color show when they're on. Hint asks the engine
-  worker, which the screen owns, so it comes in as `onhint`.
+  worker, which the screen owns, so it comes in as `onhint`. One row of six on a phone; a 3×2 block
+  beside the board when held sideways (mockup 14); on desktop two columns of wide buttons, each with
+  its keyboard shortcut (mockup 16).
 -->
 <script lang="ts">
   import type { Play } from "../../game/play.svelte";
@@ -13,41 +15,48 @@
     play: Play;
     m: Catalogue;
     onhint: () => void;
+    form?: "row" | "block" | "list";
   }
 
-  const { play, m, onhint }: Props = $props();
+  const { play, m, onhint, form = "row" }: Props = $props();
 </script>
 
-<div class="tools" role="group" aria-label={m["tools.label"]}>
+<div class="tools {form}" role="group" aria-label={m["tools.label"]}>
   <button
     class="tool"
     type="button"
     disabled={!play.canUndo}
+    aria-keyshortcuts="Z"
     onclick={() => {
       play.undo();
     }}
   >
     <Icon name="undo" size={20} />{m["tool.undo"]}
+    {#if form === "list"}<kbd aria-hidden="true">{m["shortcut.undo"]}</kbd>{/if}
   </button>
   <button
     class="tool"
     type="button"
+    aria-keyshortcuts="Delete"
     onclick={() => {
       play.erase();
     }}
   >
     <Icon name="erase" size={20} />{m["tool.erase"]}
+    {#if form === "list"}<kbd aria-hidden="true">{m["shortcut.erase"]}</kbd>{/if}
   </button>
   <button
     class="tool"
     class:on={play.notesMode}
     type="button"
     aria-pressed={play.notesMode}
+    aria-keyshortcuts="N"
     onclick={() => {
       play.toggleNotes();
     }}
   >
     <Icon name="notes" size={20} />{m["tool.notes"]}
+    {#if form === "list"}<kbd aria-hidden="true">{m["shortcut.notes"]}</kbd>{/if}
   </button>
   <button
     class="tool"
@@ -63,14 +72,17 @@
   <button
     class="tool"
     type="button"
+    aria-keyshortcuts="C"
     onclick={() => {
       play.check();
     }}
   >
     <Icon name="check" size={20} />{m["tool.check"]}
+    {#if form === "list"}<kbd aria-hidden="true">{m["shortcut.check"]}</kbd>{/if}
   </button>
-  <button class="tool hint" type="button" disabled={play.solved} onclick={onhint}>
+  <button class="tool hint" type="button" disabled={play.solved} aria-keyshortcuts="H" onclick={onhint}>
     <Icon name="hint" size={20} />{m["tool.hint"]}
+    {#if form === "list"}<kbd aria-hidden="true">{m["shortcut.hint"]}</kbd>{/if}
   </button>
 </div>
 
@@ -102,6 +114,50 @@
     text-transform: uppercase;
     white-space: nowrap;
     cursor: pointer;
+  }
+
+  .block {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  .block .tool {
+    height: 74px;
+  }
+
+  .list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+
+  .list .tool {
+    flex-direction: row;
+    gap: 12px;
+    justify-content: flex-start;
+    height: 52px;
+    padding: 0 12px 0 14px;
+    font-size: 14px;
+  }
+
+  kbd {
+    margin-left: auto;
+    padding: 4px 8px;
+    border: 1px solid var(--line);
+    color: var(--muted);
+    font-family: var(--font);
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 1;
+  }
+
+  .hint kbd {
+    border-color: var(--ground);
+    color: var(--ground);
+  }
+
+  .tool:disabled kbd {
+    border-color: var(--line-soft);
+    color: var(--dim);
   }
 
   .tool :global(svg) {

@@ -609,6 +609,65 @@ test.describe("Paused, Solved and Best times", () => {
   });
 });
 
+// The play screen's layouts (src/ui/play/layout.svelte.ts); the other tests run at the phone's.
+test.describe("layouts", () => {
+  const box = async (locator: Locator): Promise<{ x: number; y: number; width: number; height: number }> => {
+    const found = await locator.boundingBox();
+    if (!found) throw new Error("not on screen");
+    return found;
+  };
+  const fits = (page: Page): Promise<boolean> =>
+    page.evaluate(() => document.documentElement.scrollHeight <= window.innerHeight);
+
+  test.describe("sideways", () => {
+    test.use({ viewport: { width: 844, height: 390 } });
+
+    test("the board at the left, the keys and the tools 3×2 beside it, all on one screen", async ({ page }) => {
+      await page.goto("/play?level=easy&seed=0");
+      const board = await box(page.getByRole("grid"));
+      const one = await box(page.getByRole("button", { name: /^Digit 1,/ }));
+      const four = await box(page.getByRole("button", { name: /^Digit 4,/ }));
+      const undo = await box(page.getByRole("button", { name: "Undo" }));
+      expect(one.x).toBeGreaterThan(board.x + board.width);
+      expect(four.x).toBe(one.x);
+      expect(four.y).toBeGreaterThan(one.y);
+      expect(undo.y).toBe(one.y);
+      expect(undo.x).toBeGreaterThan(one.x);
+      expect(await fits(page)).toBe(true);
+    });
+  });
+
+  test.describe("on desktop", () => {
+    test.use({ viewport: { width: 1280, height: 800 } });
+
+    test("the top bar's links, the shortcuts, all on one screen", async ({ page, context, baseURL }) => {
+      await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+      await page.goto("/play?level=easy&seed=0");
+      await expect(page.getByRole("grid")).toBeVisible();
+      expect(await fits(page)).toBe(true);
+      await expect(page.getByRole("button", { name: "Undo" })).toHaveAttribute("aria-keyshortcuts", "Z");
+      await expect(page.getByText("Drag or Ctrl-click selects several cells.")).toBeVisible();
+      await expect(page.getByText(/^0 of \d+ filled$/)).toBeVisible();
+
+      await page.getByRole("button", { name: "Copy link" }).click();
+      await expect(page.getByRole("button", { name: "Link copied" })).toBeVisible();
+      expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(
+        `${baseURL ?? ""}/play?level=easy&seed=0&g=1`,
+      );
+
+      await page.getByRole("button", { name: "New game" }).click();
+      await expect(page.getByRole("heading", { level: 1 })).toHaveText("New game");
+      await page.goBack();
+      await expect(page.getByRole("grid")).toBeVisible();
+      await page.getByRole("link", { name: "Best times" }).click();
+      await expect(page.getByRole("heading", { level: 1 })).toHaveText("Best times");
+      await page.goBack();
+      await page.getByRole("link", { name: "Sixes" }).click();
+      await expect(page).toHaveURL(`${baseURL ?? ""}/`);
+    });
+  });
+});
+
 test.describe("Settings and How to play", () => {
   test("Settings changes the language and the animations, and both stay", async ({ page }) => {
     await page.goto("/");

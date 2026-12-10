@@ -69,10 +69,6 @@
 </section>
 
 <style>
-  .panel {
-    margin-top: auto;
-  }
-
   .panel-amber,
   .panel-cyan {
     display: flex;

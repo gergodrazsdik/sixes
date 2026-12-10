@@ -89,9 +89,9 @@ Two OpenTofu roots, as in the maintainer's other repositories (`~/projects/hu-tr
 ## Testing
 
 - Vitest for everything that runs without a browser: the engine (`tests/engine/`: one fixed position per technique in `techniques.test.ts`; for each level a batch of seeded puzzles with exactly one solution by brute force, solvable by the solver, graded in the level's band and playable to the end by hints alone in `batches.test.ts`; the recorded seed list in `seeds.test.ts`), storage migrations, and the message catalogues (every key in both languages, a hint template per technique).
-- Playwright for the browser smoke test on every pull request: start a game, place a digit, undo, finish a puzzle, see the score saved, reload and find it again, then load the app with the network off.
+- Playwright for the browser smoke test on every pull request: start a game, place a digit, undo, finish a puzzle, see the score saved, reload and find it again, then load the app with the network off. The smoke tests run at the phone's viewport (390×844); a test of another layout sets its own.
 - Add or update tests with every behaviour change.
-- After any UI change, take screenshots at the mockup's viewport (390×844, 844×390, 1280×800) and compare them with [handover/design/](handover/design/README.md) before calling the change done.
+- After any UI change, take screenshots at the mockup's viewport (390×844, 844×390, 1280×800; tablets, which have no mockup, at 820×1180 and 960×600) and compare them with [handover/design/](handover/design/README.md) before calling the change done.
 
 ## Commands
 

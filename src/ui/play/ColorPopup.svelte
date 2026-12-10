@@ -13,12 +13,14 @@
   interface Props {
     play: Play;
     m: Catalogue;
+    /** Over the keys' 3×2 block: four by two. */
+    block?: boolean;
   }
 
-  const { play, m }: Props = $props();
+  const { play, m, block = false }: Props = $props();
 </script>
 
-<div class="popup" role="group" aria-label={m["colors.label"]}>
+<div class="popup" class:block role="group" aria-label={m["colors.label"]}>
   {#each COLORS as name, i (name)}
     <button
       class="swatch"
@@ -55,6 +57,10 @@
     background: var(--panel);
     border: 1.5px solid var(--cyan);
     box-shadow: 0 0 18px rgba(56, 225, 255, 0.4);
+  }
+
+  .block {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
   }
 
   .swatch {
