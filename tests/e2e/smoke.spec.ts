@@ -717,6 +717,21 @@ test.describe("offline", () => {
     await expect(page.getByRole("heading", { level: 1 })).toHaveText("Best times");
   });
 
+  test("with the worker running, robots.txt and sitemap.xml open as themselves (F-0013)", async ({ page }) => {
+    await page.goto("/");
+    await page.evaluate(async () => {
+      await navigator.serviceWorker.ready;
+    });
+    await expect.poll(() => page.evaluate(() => navigator.serviceWorker.controller !== null)).toBe(true);
+    await page.goto("/robots.txt");
+    await expect(page.locator("body")).toContainText("User-agent: *");
+    await expect(page.locator("#app")).toHaveCount(0);
+    await page.goto("/sitemap.xml");
+    await expect(page.locator("#app")).toHaveCount(0);
+    await page.goto("/scores");
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText("Best times");
+  });
+
   test("the manifest and its icons are served, and the page links them", async ({ page, request }) => {
     await page.goto("/");
     await expect(page.locator('link[rel="manifest"]')).toHaveAttribute("href", "/manifest.webmanifest");

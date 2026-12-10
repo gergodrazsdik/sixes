@@ -49,6 +49,12 @@ describe("route", () => {
     expect(get(`${origin}/scores`, "navigate")).toBe("shell");
   });
 
+  it("leaves a file opened as a page to the network (F-0013)", () => {
+    for (const file of ["/robots.txt", "/sitemap.xml", "/llms.txt", "/og-image.png", "/sw.js"])
+      expect(get(`${origin}${file}`, "navigate")).toBe("network");
+    expect(get(`${origin}/assets/index-abc.js`, "navigate")).toBe("cache");
+  });
+
   it("answers a precached file from the cache", () => {
     expect(get(`${origin}/assets/index-abc.js`)).toBe("cache");
   });
