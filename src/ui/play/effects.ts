@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // The completion effects (docs/design.md, "Effects"), drawn on a canvas laid over the board or the
-// digit keys, never in the DOM. outline() is the proof of concept's makeFx (handover/poc/template.html)
+// digit keys, never in the DOM. outline() is the proof of concept's makeFx (its template.html)
 // in the design's colours; firework() is the version agreed on 2026-12-09 after a motion preview:
 // a fading trail, smoke, and three depth layers, the far ones drawn small and scaled up because a
 // canvas blur filter is far too slow on phones.

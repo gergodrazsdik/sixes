@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // The 6×6 grid: cells 0–35 row by row, six rows, six columns and six 2×3 boxes, and digit sets as
-// 6-bit masks (bit d-1 for digit d). Ported from handover/poc/engine.js; the scan orders here are
+// 6-bit masks (bit d-1 for digit d). Ported from the proof of concept's engine.js; the scan orders here are
 // the proof of concept's, because they decide which step a technique finds first.
 
 /** A grid of 36 cells, row by row; 0 is empty, 1–6 a digit. */

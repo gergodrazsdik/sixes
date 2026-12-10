@@ -1,8 +1,7 @@
 # typos configuration (https://github.com/crate-ci/typos). Adapted from hu-transit-mcp-remote (MIT-0).
 [files]
-# The licence is verbatim; the handover material and the exported brief aren't linted
-# (TRACKER.md, T-0001 and T-0028).
-extend-exclude = ["LICENSE", "handover/", "docs/BRIEF.md"]
+# The licence is verbatim; the exported brief isn't linted (TRACKER.md, T-0001).
+extend-exclude = ["LICENSE", "docs/BRIEF.md"]
 
 [default]
 # Unicode code points and ranges (src/styles/fonts.css: U+0100-02BA) are hex, not words.

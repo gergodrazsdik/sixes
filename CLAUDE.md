@@ -13,5 +13,5 @@ Additions for Claude Code only; everything shared is in AGENTS.md (imported abov
   - the dev and preview servers (`just dev`, `pnpm run dev`, `pnpm run preview`): a sandboxed server can't be reached from the browser;
   - `just hooks` (`lefthook install`): the sandbox keeps `.git/hooks` read-only;
   - `az`, and anything that starts OpenTofu providers or TFLint plugins (`tofu init` with providers, `validate`, `plan`, `tflint`). A sandboxed `tofu init` can't write the shared plugin cache: set `TF_PLUGIN_CACHE_DIR` to a directory under `~/.cache` for that call.
-- **Looking at the UI:** open pages with Playwright at the mockup's viewport and read the screenshots; the mockups in `handover/design/` open as plain files.
+- **Looking at the UI:** open pages with Playwright at the design's viewports (390×844, 844×390, 1280×800) and read the screenshots; `just screens` takes them all.
 - **Subagents:** give each one its own git worktree and branch, explicit file ownership and its own pull request. Shared files (the tracker, AGENTS.md) belong to the main agent.

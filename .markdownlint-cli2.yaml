@@ -8,8 +8,7 @@ config:
   MD033: false
   MD041: false  # CLAUDE.md starts with its import
   MD060: false  # table column style: compact and aligned both allowed
-# The handover material and the exported brief aren't linted (TRACKER.md, T-0001 and T-0028).
+# The exported brief isn't linted (TRACKER.md, T-0001).
 ignores:
-  - "handover/**"
   - "docs/BRIEF.md"
   - "node_modules/**"

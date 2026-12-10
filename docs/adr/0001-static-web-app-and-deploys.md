@@ -7,7 +7,7 @@
 
 ## Context and problem statement
 
-The models (hu-transit-mcp-remote, weesite) deploy Container Apps. A Static Web App differs in ways that decide the OpenTofu layout ([handover/infra.md](../../handover/infra.md#what-a-static-web-app-changes)):
+The models (hu-transit-mcp-remote, weesite) deploy Container Apps. A Static Web App differs in ways that decide the OpenTofu layout (`handover/infra.md`, "What a Static Web App changes", removed in T-0028; the history has it):
 
 1. **One deployment token does everything.** The deploy action (`Azure/static-web-apps-deploy`) authenticates with the app's deployment token. There is one token per app, and it can deploy to production and to every preview environment. It can't be scoped to an environment, and it lasts until someone resets it. The "GitHub" deployment authorization policy (an OIDC `github_id_token` instead of the token) works only for apps linked to the repository through Azure's own GitHub integration, which an app created by OpenTofu isn't.
 2. **azurerm reads the token on every refresh.** `azurerm_static_web_app` calls `listSecrets` to fill `api_key`. So whoever plans the root needs `Microsoft.Web/staticSites/listSecrets/action`, and the token sits in that root's state (F-0001). In hu-transit-mcp-remote, the plan identity's `listSecrets` role on the Container App is harmless, because those secrets are Key Vault references. Here it would hand over the production deploy credential to the identity that plans every pull request.

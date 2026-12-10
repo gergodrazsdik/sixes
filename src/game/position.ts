@@ -2,7 +2,7 @@
 // A position on the board: the clues, every cell's digit, the player's notes and cell colours.
 // Immutable: each
 // move returns a new position (or the same one if nothing changed), so undo keeps old positions.
-// The rules are the proof of concept's (handover/poc/template.html, enter()).
+// The rules are the proof of concept's (template.html, enter(); docs/proof-of-concept.md).
 
 import { CELLS, boxOf, colOf, rowOf, type Grid } from "../engine";
 

@@ -2,7 +2,7 @@
 // Hint sentences (docs/BRIEF.md, "Languages"): a solving step from the engine, told in a language.
 // The words are the catalogue's hint.* templates; this fills them from the step's data, so the
 // engine stays language-free. The English sentences are the proof of concept's (describe() in
-// handover/poc/engine.js).
+// engine.js; docs/proof-of-concept.md).
 //
 // A template can use, besides {digit}, {cells} and the like:
 // - a unit's name, as "unit" or "unitIn" (Hungarian puts unit names in a case), and either

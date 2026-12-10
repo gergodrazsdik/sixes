@@ -30,3 +30,19 @@ Each posts change counts and resource addresses only, never the plan: the reposi
 3. The job summary prints the dg-dns entry: the app's default host name, which is the CNAME target for T-0008.
 
 Until the custom domain is on, the site is at its generated `*.azurestaticapps.net` address, with nothing deployed yet (T-0006).
+
+## The custom domain
+
+Moved here from the handover notes (`handover/infra.md`, removed in T-0028).
+
+`sixes.gergodrazsdik.com`. The zone is managed by dg-dns, and nothing in this repository touches DNS.
+
+**The record.** A CNAME named `sixes` pointing at the Static Web App's default host name (`<generated-name>.azurestaticapps.net`). dg-dns doesn't keep it as a static entry: since dg-dns #37 (2026-12-09, F-0006) its `static_web_apps` reader (`dns/static_web_apps.tf`) reads `stapp-sixes` in `rg-sixes-prod` and writes the CNAME from the app's live `defaultHostname`, so the record follows the app if it's replaced. dg-dns's identities have Reader on `rg-sixes-prod` for that (dg-dns #36). No `asuid` TXT record is needed with CNAME validation, and no CAA change: the zone allows DigiCert, which issues Static Web Apps' managed certificates.
+
+**Who adds it.** The `@dns` peer session: the Claude Code session named `dns`, started with `just claude` in `~/projects/dg-dns`. Sixes asked it on 2026-12-09 (T-0008), and the domain has served since then. If the app's resource group, name or hostname ever change, tell it, so it updates its `static_web_apps` entry. If no `dns` session is running, tell the maintainer.
+
+**The order** it was set up in (T-0008), as in dg-dns's MTA-STS site and hu-transit's domain, for a new app or hostname:
+
+1. Apply `infra/app` with the custom domain variable off. The app exists and has its default host name; take it from the root's outputs.
+2. dg-dns writes the CNAME from the live app: the maintainer merges dg-dns #36 and runs its bootstrap apply (Reader on `rg-sixes-prod`), then merges #37, which dg-dns's CI applies.
+3. Turn the custom domain variable on and apply: `azurerm_static_web_app_custom_domain` with `validation_type = "cname-delegation"`. Azure issues the certificate and renews it for as long as the CNAME stays.

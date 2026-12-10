@@ -14,7 +14,6 @@ pre-commit:
     - name: markdownlint
       glob: "*.md"
       exclude:
-        - "handover/**"
         - "docs/BRIEF.md"
       run: scripts/with-tool.sh markdownlint-cli2 {staged_files}
     - name: typos
@@ -33,13 +32,10 @@ pre-commit:
     - name: prettier
       glob: "*.{ts,js,svelte,css,json,html}"
       exclude:
-        - "handover/**"
         - "pnpm-lock.yaml"
       run: scripts/with-tool.sh pnpm exec prettier --check {staged_files}
     - name: eslint
       glob: "*.{ts,js,svelte}"
-      exclude:
-        - "handover/**"
       run: scripts/with-tool.sh pnpm exec eslint {staged_files}
     - name: tofu fmt
       glob: "*.{tf,tofu}"

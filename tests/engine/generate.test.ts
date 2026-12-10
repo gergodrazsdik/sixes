@@ -16,7 +16,7 @@ import {
 const LEVEL_KEYS = Object.keys(LEVELS) as Level[];
 
 describe("mulberry32", () => {
-  // From the reference implementation, handover/poc/engine-check.js line 2, which verified the proof
+  // From the reference implementation, the proof of concept's engine-check.js, which verified the proof
   // of concept: a change here changes every seed's puzzle and needs a new generator version.
   const vectors: [number, number[]][] = [
     [0, [0.26642920868471265, 0.0003297457005828619, 0.2232720274478197, 0.1462021479383111]],

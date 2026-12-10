@@ -51,8 +51,8 @@ jobs:
         run: pnpm exec playwright install --with-deps chromium
       - name: Browser smoke tests (Playwright)
         run: pnpm run e2e
-      # The screenshots a UI pull request is compared by (AGENTS.md, "Testing"): the app at the
-      # mockups' viewports, and the mockups themselves while handover/ exists.
+      # The screenshots a UI pull request is reviewed by (AGENTS.md, "Testing"): the app at the
+      # design's viewports and in the states docs/design.md describes.
       - name: Screenshots
         if: github.event_name == 'pull_request'
         run: pnpm run screens
