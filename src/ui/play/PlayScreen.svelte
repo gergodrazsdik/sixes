@@ -35,8 +35,11 @@
   import DigitKeys from "./DigitKeys.svelte";
   import SelectionBar from "./SelectionBar.svelte";
   import Tools from "./Tools.svelte";
+  import CopyLink from "./CopyLink.svelte";
+  import { layout } from "./layout.svelte";
 
   const m = $derived(locale.m);
+  const view = $derived(layout.current);
   const language = $derived(locale.language);
 
   interface Props {
@@ -129,6 +132,11 @@
   function nextPuzzle(): void {
     const query = nextSeed === null ? `level=${level}` : `level=${level}&seed=${String(nextSeed)}`;
     router.go(`/play?${query}`, { replace: true });
+  }
+
+  /** The desktop top bar's New game: a new entry, so back returns to this game. */
+  function newGame(): void {
+    router.go("/play", { state: { newGame: true } });
   }
 
   function chooseLevel(): void {
@@ -268,90 +276,253 @@
     onreveal={reveal}
   />
 {:else}
-  <main>
-    <div class="bar">
-      <IconButton icon="back" label={m["nav.home"]} href="/" />
-      <LevelSign label={m[`level.${level}`]} />
-      <Clock seconds={shown} label={m["clock.label"]} />
-      <IconButton
-        icon="pause"
-        label={m["nav.pause"]}
-        stroke={2.6}
-        disabled={!game || game.play.solved}
-        onclick={pause}
+  <main class="play {view}">
+    {#if view === "wide"}
+      <!-- Desktop (mockup 16): the wordmark, the level, the clock and pause; then Copy link, Best times and New game. -->
+      <div class="bar wide-bar">
+        <div class="bar-group">
+          <a class="wordmark" href="/">{m["app.name"]}</a>
+          <LevelSign label={m[`level.${level}`]} />
+          <Clock seconds={shown} label={m["clock.label"]} />
+          <IconButton
+            icon="pause"
+            label={m["nav.pause"]}
+            stroke={2.6}
+            disabled={!game || game.play.solved}
+            onclick={pause}
+          />
+        </div>
+        <div class="bar-group">
+          {#if play}<CopyLink {m} href={link} small />{/if}
+          <Button href="/scores" small>{m["action.bestTimes"]}</Button>
+          <Button variant="primary" small onclick={newGame}>{m["action.newGame"]}</Button>
+        </div>
+      </div>
+    {:else}
+      <div class="bar">
+        <IconButton icon="back" label={m["nav.home"]} href="/" />
+        <LevelSign label={m[`level.${level}`]} />
+        <Clock seconds={shown} label={m["clock.label"]} />
+        <IconButton
+          icon="pause"
+          label={m["nav.pause"]}
+          stroke={2.6}
+          disabled={!game || game.play.solved}
+          onclick={pause}
+        />
+      </div>
+    {/if}
+    <div class="progress">
+      <Progress
+        value={counts.filled}
+        total={counts.total}
+        label={m["progress.label"]}
+        text={view === "wide" ? fill(m["progress.filled"], counts) : undefined}
       />
     </div>
-    <Progress value={counts.filled} total={counts.total} label={m["progress.label"]} />
+
+    <div class="board-place">
+      {#if play}
+        <Board {play} {m} {sweepFrom} />
+      {:else if stale}
+        <!-- Proposed: a link from another generator version, in the board's place. -->
+        <section class="stale" aria-labelledby="stale-title">
+          <h2 id="stale-title">{m["link.staleTitle"]}</h2>
+          <p>{m["link.staleText"]}</p>
+          <Button variant="primary" href="/play?level={level}">
+            {fill(m["link.newPuzzle"], { level: m[`levelIn.${level}`] })}
+          </Button>
+        </section>
+      {:else}
+        <!-- The board's place while the worker makes the puzzle (design.md, "Generating a puzzle"). -->
+        <div bind:this={making} class="making" role="status">
+          <Scan />
+          <span class="making-text">
+            <span class="making-title">{m["play.generating"]}</span>
+            <span class="making-count">{attempts ? fill(m["play.attempts"], { attempts }) : ""}</span>
+          </span>
+        </div>
+      {/if}
+    </div>
 
     {#if play}
-      <Board {play} {m} {sweepFrom} />
       <!-- The colour popup lies over the keys, so nothing below them moves. -->
       <div class="keypad">
-        <div class="key-row" inert={play.colorOpen}><DigitKeys {play} {m} /></div>
-        {#if play.colorOpen}<ColorPopup {play} {m} />{/if}
+        <div class="key-row" inert={play.colorOpen}><DigitKeys {play} {m} block={view !== "column"} /></div>
+        {#if play.colorOpen}<ColorPopup {play} {m} block={view !== "column"} />{/if}
       </div>
-      <Tools {play} {m} onhint={hint} />
-    {:else if stale}
-      <!-- Proposed: a link from another generator version, in the board's place. -->
-      <section class="stale" aria-labelledby="stale-title">
-        <h2 id="stale-title">{m["link.staleTitle"]}</h2>
-        <p>{m["link.staleText"]}</p>
-        <Button variant="primary" href="/play?level={level}">
-          {fill(m["link.newPuzzle"], { level: m[`levelIn.${level}`] })}
-        </Button>
-      </section>
-    {:else}
-      <!-- The board's place while the worker makes the puzzle (design.md, "Generating a puzzle"). -->
-      <div bind:this={making} class="making" role="status">
-        <Scan />
-        <span class="making-text">
-          <span class="making-title">{m["play.generating"]}</span>
-          <span class="making-count">{attempts ? fill(m["play.attempts"], { attempts }) : ""}</span>
-        </span>
+      <div class="tools">
+        <Tools {play} {m} onhint={hint} form={view === "wide" ? "list" : view === "side" ? "block" : "row"} />
       </div>
     {/if}
 
-    {#if stale}
-      <!-- The stale link's panel says it all. -->
-    {:else if game?.revealed}
-      <!-- Proposed: after Show solution, the board shows it and this panel ends the game. -->
-      <section class="revealed" role="status" aria-labelledby="revealed-title">
-        <h2 id="revealed-title">{m["revealed.title"]}</h2>
-        <p>{m["revealed.text"]}</p>
-        <Button variant="primary" onclick={chooseLevel}>{m["action.newGame"]}</Button>
-      </section>
-    {:else if play && (play.marks || play.solved)}
-      <MarksPanel {play} {m} {language} seconds={shown} />
-    {:else if play?.several}
-      <SelectionBar {play} {m} />
-    {:else if play?.colorOpen && play.selected === null}
-      <p class="footer">{m["colors.selectFirst"]}</p>
-    {:else}
-      <p class="footer">{m["play.footer"]}</p>
-    {/if}
+    <div class="foot">
+      {#if stale}
+        <!-- The stale link's panel says it all. -->
+      {:else if game?.revealed}
+        <!-- Proposed: after Show solution, the board shows it and this panel ends the game. -->
+        <section class="revealed" role="status" aria-labelledby="revealed-title">
+          <h2 id="revealed-title">{m["revealed.title"]}</h2>
+          <p>{m["revealed.text"]}</p>
+          <Button variant="primary" onclick={chooseLevel}>{m["action.newGame"]}</Button>
+        </section>
+      {:else if play && (play.marks || play.solved)}
+        <MarksPanel {play} {m} {language} seconds={shown} />
+      {:else if play?.several}
+        <SelectionBar {play} {m} />
+      {:else if play?.colorOpen && play.selected === null}
+        <p class="footer">{m["colors.selectFirst"]}</p>
+      {:else if view !== "wide"}
+        <p class="footer">{m["play.footer"]}</p>
+      {/if}
+      {#if view === "wide" && !stale}
+        <p class="shortcuts">{m["play.shortcuts"]}</p>
+      {/if}
+    </div>
   </main>
 {/if}
 
 <style>
+  /*
+   * Three layouts (layout.svelte.ts). Column: one column, the board at full width up to 560 px.
+   * Side: the board at the left at full height, the bar, the keys and the tools (3×2 each, side by
+   * side) and the footer at the right (mockups 14, 15). Wide: the bar across, the board at the left
+   * up to 620 px, a panel at the right (mockup 16).
+   */
   main {
-    display: flex;
-    flex-direction: column;
+    display: grid;
+    grid-template-areas: "bar" "progress" "board" "keys" "tools" "foot";
+    grid-template-rows: auto auto auto auto auto 1fr;
+    grid-template-columns: minmax(0, 1fr);
     gap: 18px;
-    max-width: 440px;
+    max-width: 600px;
     min-height: 100dvh;
     margin: 0 auto;
     padding: max(24px, env(safe-area-inset-top)) 20px max(20px, env(safe-area-inset-bottom));
   }
 
+  main.side {
+    grid-template-areas:
+      "board bar bar"
+      "board progress progress"
+      "board keys tools"
+      "board foot foot";
+    /* As in mockup 14: the bar at the top, the footer at the bottom. */
+    grid-template-rows: auto auto auto 1fr;
+    /* The board as tall as the screen, leaving the panel room for its keys. */
+    grid-template-columns: min(560px, 100dvh - 24px, 100% - 314px) minmax(0, 1fr) minmax(0, 1fr);
+    gap: 10px 14px;
+    align-content: center;
+    max-width: 1024px;
+    padding: max(12px, env(safe-area-inset-top)) max(24px, env(safe-area-inset-right))
+      max(12px, env(safe-area-inset-bottom)) max(24px, env(safe-area-inset-left));
+  }
+
+  main.wide {
+    grid-template-areas:
+      "bar bar"
+      "board progress"
+      "board keys"
+      "board tools"
+      "board foot";
+    grid-template-rows: auto auto auto auto 1fr;
+    /* Up to 620 px, and short enough for the bar above it. */
+    grid-template-columns: min(620px, 100dvh - 136px, 100% - 360px) minmax(320px, 440px);
+    gap: 20px 40px;
+    max-width: 1184px;
+    padding: 24px 32px 32px;
+  }
+
   .bar {
     display: flex;
+    grid-area: bar;
     gap: 10px;
     align-items: center;
     justify-content: space-between;
   }
 
+  .wide-bar {
+    flex-wrap: wrap;
+    gap: 16px;
+    margin-bottom: 8px;
+  }
+
+  .bar-group {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    align-items: center;
+  }
+
+  .bar-group:first-child {
+    gap: 20px;
+  }
+
+  /* The SIXES sign, smaller, as the way home (mockup 16). */
+  .wordmark {
+    color: var(--magenta);
+    font-size: 32px;
+    font-weight: 700;
+    line-height: 1;
+    letter-spacing: 0.14em;
+    text-decoration: none;
+    text-shadow:
+      0 0 12px rgba(255, 61, 154, 0.85),
+      0 0 38px rgba(255, 61, 154, 0.45);
+    text-transform: uppercase;
+  }
+
+  .progress {
+    grid-area: progress;
+  }
+
+  .side .progress {
+    padding: 14px 0;
+  }
+
+  .board-place {
+    grid-area: board;
+    min-width: 0;
+  }
+
+  /* A hint makes the panel taller than the screen: the page scrolls, and the board stays in view. */
+  .side .board-place {
+    position: sticky;
+    top: max(12px, env(safe-area-inset-top));
+    align-self: start;
+    margin-right: 8px;
+  }
+
+  .wide .board-place {
+    align-self: start;
+  }
+
   .keypad {
     position: relative;
+    grid-area: keys;
+  }
+
+  .tools {
+    grid-area: tools;
+  }
+
+  .foot {
+    display: flex;
+    flex-direction: column;
+    grid-area: foot;
+    gap: 14px;
+    justify-content: flex-end;
+  }
+
+  .wide .foot {
+    justify-content: flex-start;
+  }
+
+  .shortcuts {
+    margin: 0;
+    color: var(--muted);
+    font-size: 13px;
+    line-height: 1.5;
   }
 
   /* The empty board's lines, faint: thin cell lines, then the 2×3 boxes. */
@@ -464,7 +635,6 @@
     display: flex;
     flex-direction: column;
     gap: 10px;
-    margin-top: auto;
     padding: 14px 16px 16px;
     background: var(--panel);
     border: 1px solid var(--cyan);
@@ -486,7 +656,7 @@
   }
 
   .footer {
-    margin: auto 0 0;
+    margin: 0;
     color: var(--muted);
     font-size: 12px;
     letter-spacing: var(--tracking-label);

@@ -1,6 +1,6 @@
 <!-- SPDX-License-Identifier: GPL-3.0-or-later -->
 <!--
-  Copy link to this puzzle (Paused and Solved). Proposed "Link copied" feedback (design.md, "Not
+  Copy link to this puzzle (Paused and Solved, and the desktop top bar). Proposed "Link copied" feedback (design.md, "Not
   drawn yet"): the label says so, with a check, for two seconds, and a screen reader hears it.
 -->
 <script lang="ts">
@@ -14,9 +14,11 @@
     href: string;
     /** A full-width secondary button (Paused), or a quiet text link (Solved). */
     quiet?: boolean;
+    /** The desktop top bar's smaller button, labelled "Copy link". */
+    small?: boolean;
   }
 
-  const { m, href, quiet = false }: Props = $props();
+  const { m, href, quiet = false, small = false }: Props = $props();
 
   let copied = $state(false);
   let failed = $state(false);
@@ -38,7 +40,9 @@
     }, 2000);
   }
 
-  const label = $derived(copied ? m["link.copied"] : failed ? m["link.copyFailed"] : m["link.copy"]);
+  const label = $derived(
+    copied ? m["link.copied"] : failed ? m["link.copyFailed"] : small ? m["link.copyShort"] : m["link.copy"],
+  );
 </script>
 
 {#if quiet}
@@ -47,7 +51,7 @@
     <span>{label}</span>
   </button>
 {:else}
-  <Button onclick={copy}>
+  <Button {small} onclick={copy}>
     {#snippet icon()}<Icon name={copied ? "check" : "link"} />{/snippet}
     {label}
   </Button>

@@ -14,8 +14,13 @@ export default defineConfig({
     trace: "retain-on-failure",
   },
   projects: [
-    // The browser smoke tests (`just e2e`, and the app workflow).
-    { name: "chromium", testIgnore: /screens\.spec\.ts/, use: { ...devices["Desktop Chrome"] } },
+    // The browser smoke tests (`just e2e`, and the app workflow), at the phone layout the design
+    // starts from; tests that need another layout set their own viewport.
+    {
+      name: "chromium",
+      testIgnore: /screens\.spec\.ts/,
+      use: { ...devices["Desktop Chrome"], viewport: { width: 390, height: 844 } },
+    },
     // Screenshots at the mockups' viewports into artifacts/screens/ (`just screens`); not a test.
     { name: "screens", testMatch: /screens\.spec\.ts/ },
   ],

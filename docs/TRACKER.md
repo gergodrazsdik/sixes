@@ -10,7 +10,6 @@ Next free IDs: T-0031, F-0012, Q-0012, MT-0003.
 
 <!-- the next 3–5 items, in order; agents pick work from here -->
 
-1. T-0024 Responsive passes: phone landscape, tablet, desktop
 1. T-0025 Keyboard and screen-reader pass; axe in the browser tests
 1. T-0027 Offline: service worker, manifest and icons (Q-0011)
 1. T-0026 Measure the performance targets
@@ -82,7 +81,7 @@ Done when a solved puzzle shows up in best times after a reload.
 
 This is version 1.0.
 
-- [ ] T-0024 Responsive passes: phone landscape, tablet, desktop, with screenshots against the mockups
+- [x] T-0024 Responsive passes: phone landscape, tablet, desktop, with screenshots against the mockups. Done 2026-12-10, [#43](https://github.com/gergodrazsdik/sixes/pull/43)
 - [ ] T-0025 Keyboard and screen-reader pass; axe in the browser tests
 - [ ] T-0026 Measure the performance targets on a mid-range phone and record the numbers
 - [ ] T-0027 Offline: service worker generated at build time, web app manifest and icons (Q-0011); Home's offline tag and Settings' offline and version card (01, 12); the browser test loads the app with the network off

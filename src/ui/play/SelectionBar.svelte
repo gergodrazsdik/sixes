@@ -37,7 +37,6 @@
     gap: 12px;
     align-items: center;
     justify-content: space-between;
-    margin-top: auto;
     padding: 6px 6px 6px 14px;
     background: rgba(56, 225, 255, 0.08);
     border: 1px solid var(--cyan);

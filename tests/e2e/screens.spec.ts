@@ -15,11 +15,17 @@ const viewports = [
   { name: "desktop", width: 1280, height: 800 },
 ] as const;
 
+/** Tablets have no mockup (docs/design.md, "Screens"): a portrait one, and a small one sideways. */
+const tablets = [
+  { name: "tablet", width: 820, height: 1180 },
+  { name: "tablet-landscape", width: 960, height: 600 },
+] as const;
+
 const pages = [
   { name: "home", path: "/" },
   { name: "components", path: "/components" },
-  // Hard, seed 1: the board waits for the engine worker.
-  { name: "play", path: "/play?level=hard&seed=1", ready: "[role=grid]" },
+  // Hard, seed 1: the board waits for the engine worker, and its opening sweep.
+  { name: "play", path: "/play?level=hard&seed=1", ready: true },
 ] as const;
 
 for (const page of pages) {
@@ -28,7 +34,7 @@ for (const page of pages) {
       const context = await browser.newContext({ viewport, deviceScaleFactor: 2 });
       const tab = await context.newPage();
       await tab.goto(page.path);
-      if ("ready" in page) await tab.locator(page.ready).waitFor();
+      if ("ready" in page) await boardReady(tab);
       await tab.evaluate(() => document.fonts.ready);
       await tab.screenshot({ path: `${out}/app-${page.name}-${viewport.name}.png`, fullPage: true });
       await context.close();
@@ -91,25 +97,30 @@ test("home with keyboard focus", async ({ browser }) => {
 // The play screen in use, as 04-play draws it: notes in a few cells, digits placed, a cell selected
 // with its digit spotlit, Notes on and Undo enabled.
 test("play in use", async ({ browser }) => {
-  const context = await browser.newContext({ viewport: viewports[0], deviceScaleFactor: 2 });
-  const tab = await context.newPage();
-  await tab.goto("/play?level=hard&seed=1");
-  const cell = (row: number, col: number) => tab.locator(".row").nth(row).locator(".cell").nth(col);
-  await cell(0, 0).waitFor();
-  await tab.evaluate(() => document.fonts.ready);
-  // Hard, seed 1's empty cells (tests/engine/recorded-seeds.json): notes into two, digits into two.
-  await cell(0, 1).click();
-  await tab.keyboard.press("n");
-  for (const d of ["2", "5"]) await tab.keyboard.press(d);
-  await cell(1, 1).click();
-  for (const d of ["2", "3"]) await tab.keyboard.press(d);
-  await tab.keyboard.press("n");
-  await cell(0, 0).click();
-  await tab.keyboard.press("5");
-  await cell(2, 0).click();
-  await tab.keyboard.press("2");
-  await tab.keyboard.press("n");
-  await tab.screenshot({ path: `${out}/app-play-in-use.png`, fullPage: true });
+  // 04 at the phone, 14 sideways and 16's layout on desktop, with the same digits and notes; and tablets.
+  for (const viewport of [...viewports, ...tablets]) {
+    const context = await browser.newContext({ viewport, deviceScaleFactor: 2 });
+    const tab = await context.newPage();
+    await tab.goto("/play?level=hard&seed=1");
+    await boardReady(tab);
+    const cell = (row: number, col: number) => tab.locator(".row").nth(row).locator(".cell").nth(col);
+    await tab.evaluate(() => document.fonts.ready);
+    // Hard, seed 1's empty cells (tests/engine/recorded-seeds.json): notes into two, digits into two.
+    await cell(0, 1).click();
+    await tab.keyboard.press("n");
+    for (const d of ["2", "5"]) await tab.keyboard.press(d);
+    await cell(1, 1).click();
+    for (const d of ["2", "3"]) await tab.keyboard.press(d);
+    await tab.keyboard.press("n");
+    await cell(0, 0).click();
+    await tab.keyboard.press("5");
+    await cell(2, 0).click();
+    await tab.keyboard.press("2");
+    await tab.keyboard.press("n");
+    const suffix = viewport.name === "phone" ? "" : `-${viewport.name}`;
+    await tab.screenshot({ path: `${out}/app-play-in-use${suffix}.png`, fullPage: true });
+    await context.close();
+  }
   // Hungarian, for the longer labels (Törlés, Jelöl)
   const hu = await browser.newContext({ viewport: viewports[0], deviceScaleFactor: 2, locale: "hu-HU" });
   const huTab = await hu.newPage();
@@ -119,7 +130,6 @@ test("play in use", async ({ browser }) => {
   await huTab.evaluate(() => document.fonts.ready);
   await huTab.screenshot({ path: `${out}/app-play-hu.png`, fullPage: true });
   await hu.close();
-  await context.close();
 });
 
 // The generating state (design.md, "Generating a puzzle"): a stand-in worker that only counts its
@@ -162,8 +172,13 @@ test("play while the puzzle is made", async ({ browser }) => {
 // Several cells and colours (05-play-cells-selected-color-popup), in both languages, and the
 // proposed long-press cue halfway through (design.md, "Not drawn yet").
 test("play with several cells", async ({ browser }) => {
-  for (const locale of ["en-GB", "hu-HU"]) {
-    const context = await browser.newContext({ viewport: viewports[0], deviceScaleFactor: 2, locale });
+  // 05 in English and Hungarian, and 15 sideways.
+  for (const [locale, viewport] of [
+    ["en-GB", viewports[0]],
+    ["hu-HU", viewports[0]],
+    ["en-GB", viewports[1]],
+  ] as const) {
+    const context = await browser.newContext({ viewport, deviceScaleFactor: 2, locale });
     const tab = await context.newPage();
     await tab.goto("/play?level=hard&seed=1");
     await boardReady(tab);
@@ -188,7 +203,7 @@ test("play with several cells", async ({ browser }) => {
     await cells.nth(14).click({ modifiers: ["Control"] });
     await cells.nth(20).click({ modifiers: ["Control"] });
     await tab.evaluate(() => document.fonts.ready);
-    const suffix = locale === "hu-HU" ? "-hu" : "";
+    const suffix = (locale === "hu-HU" ? "-hu" : "") + (viewport.name === "phone" ? "" : `-${viewport.name}`);
     await tab.screenshot({ path: `${out}/app-play-colors${suffix}.png`, fullPage: true });
     // Closed, with a note in each.
     await tab.keyboard.press("Escape");
@@ -215,15 +230,21 @@ test("play with several cells", async ({ browser }) => {
 // Hint (06-play-hint, on Master seed 1 without the mockup's notes), Check with a wrong digit, and
 // Solved (proposed until the Solved screen, T-0023), in English and the hint in Hungarian.
 test("play with a hint, a check and a solve", async ({ browser }) => {
-  for (const locale of ["en-GB", "hu-HU"]) {
-    const context = await browser.newContext({ viewport: viewports[0], deviceScaleFactor: 2, locale });
+  // 06 in English and Hungarian, sideways (not drawn), and 16 on desktop.
+  for (const [locale, viewport] of [
+    ["en-GB", viewports[0]],
+    ["hu-HU", viewports[0]],
+    ["en-GB", viewports[1]],
+    ["en-GB", viewports[2]],
+  ] as const) {
+    const context = await browser.newContext({ viewport, deviceScaleFactor: 2, locale });
     const tab = await context.newPage();
     await tab.goto("/play?level=master&seed=1");
     await boardReady(tab);
     await tab.keyboard.press("h");
     await tab.locator("section[role=status]").waitFor();
     await tab.evaluate(() => document.fonts.ready);
-    const suffix = locale === "hu-HU" ? "-hu" : "";
+    const suffix = (locale === "hu-HU" ? "-hu" : "") + (viewport.name === "phone" ? "" : `-${viewport.name}`);
     await tab.screenshot({ path: `${out}/app-play-hint${suffix}.png`, fullPage: true });
     await context.close();
   }

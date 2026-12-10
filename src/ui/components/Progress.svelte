@@ -9,9 +9,11 @@
     total: number;
     /** The spoken name, from the catalogue. */
     label: string;
+    /** The count's text, when not "12 / 26" (desktop: "12 of 26 filled"). */
+    text?: string | undefined;
   }
 
-  const { value, total, label }: Props = $props();
+  const { value, total, label, text }: Props = $props();
   const percent = $derived(total > 0 ? Math.min(100, Math.max(0, (value / total) * 100)) : 0);
 </script>
 
@@ -26,7 +28,7 @@
   >
     <div class="fill" style:width="{percent}%"></div>
   </div>
-  <span class="count" aria-hidden="true">{value} / {total}</span>
+  <span class="count" aria-hidden="true">{text ?? `${String(value)} / ${String(total)}`}</span>
 </div>
 
 <style>
@@ -54,5 +56,6 @@
     font-variant-numeric: tabular-nums;
     letter-spacing: var(--tracking-label);
     line-height: 1;
+    text-transform: uppercase;
   }
 </style>

@@ -3,6 +3,7 @@
   The digit keys (docs/design.md, "Keys and tools"): each shows its digit and how many are still to
   place; spotlit in amber, finished with a check. Notes mode doesn't change them: the Notes tool shows it.
   A digit's sixth placement plays the region outline around its key, on a canvas over the keys.
+  One row of six on a phone; a 3×2 block beside the board (mockups 14 and 16).
 -->
 <script lang="ts">
   import { countOf } from "../../game/position";
@@ -15,9 +16,11 @@
   interface Props {
     play: Play;
     m: Catalogue;
+    /** Three by two, with taller keys, instead of one row. */
+    block?: boolean;
   }
 
-  const { play, m }: Props = $props();
+  const { play, m, block = false }: Props = $props();
 
   const DIGITS = [1, 2, 3, 4, 5, 6];
 
@@ -44,7 +47,7 @@
 </script>
 
 <div class="stage">
-  <div bind:this={keysEl} class="keys" role="group" aria-label={m["keys.label"]}>
+  <div bind:this={keysEl} class="keys" class:block role="group" aria-label={m["keys.label"]}>
     {#each DIGITS as digit (digit)}
       {@const left = 6 - countOf(play.position, digit)}
       <button
@@ -90,6 +93,10 @@
     gap: 8px;
   }
 
+  .block {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
   .key {
     display: flex;
     flex-direction: column;
@@ -108,6 +115,11 @@
     font-weight: 600;
     line-height: 1;
     cursor: pointer;
+  }
+
+  .block .key {
+    height: 74px;
+    font-size: 30px;
   }
 
   .caption {
