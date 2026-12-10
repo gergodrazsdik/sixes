@@ -309,7 +309,25 @@ test.describe("effects", () => {
     expect(errors).toEqual([]);
   });
 
+  test("the board sweeps once as it appears, including a resumed game", async ({ page }) => {
+    const sweep = page.locator(".stage .scan");
+    await page.goto("/play?level=easy&seed=0");
+    await expect(sweep).toHaveCount(1);
+    await expect(sweep).toHaveCount(0, { timeout: 4000 });
+    await place(page, 1, 2, "4");
+    await page.reload();
+    await expect(page.getByRole("grid")).toBeVisible();
+    await expect(sweep).toHaveCount(1);
+  });
+
   test.describe("with reduced motion", () => {
+    test("no sweep", async ({ page }) => {
+      await page.emulateMedia({ reducedMotion: "reduce" });
+      await page.goto("/play?level=easy&seed=0");
+      await expect(page.getByRole("grid")).toBeVisible();
+      await expect(page.locator(".scan")).toHaveCount(0);
+    });
+
     test("no firework", async ({ page }) => {
       await page.emulateMedia({ reducedMotion: "reduce" });
       await page.goto("/play?level=easy&seed=0");

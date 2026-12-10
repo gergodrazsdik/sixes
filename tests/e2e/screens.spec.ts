@@ -57,7 +57,7 @@ test("home and new game", async ({ browser }) => {
       if (!localStorage.getItem("sixes.scores")) localStorage.setItem("sixes.scores", value);
     }, JSON.stringify(scores));
     await tab.goto("/play?level=hard&seed=1");
-    await tab.locator("[role=grid]").waitFor();
+    await boardReady(tab);
     for (const [row, col, digit] of [
       [0, 0, "5"],
       [2, 0, "2"],
@@ -114,7 +114,7 @@ test("play in use", async ({ browser }) => {
   const hu = await browser.newContext({ viewport: viewports[0], deviceScaleFactor: 2, locale: "hu-HU" });
   const huTab = await hu.newPage();
   await huTab.goto("/play?level=hard&seed=1");
-  await huTab.locator("[role=grid]").waitFor();
+  await boardReady(huTab);
   await huTab.keyboard.press("n");
   await huTab.evaluate(() => document.fonts.ready);
   await huTab.screenshot({ path: `${out}/app-play-hu.png`, fullPage: true });
@@ -166,7 +166,7 @@ test("play with several cells", async ({ browser }) => {
     const context = await browser.newContext({ viewport: viewports[0], deviceScaleFactor: 2, locale });
     const tab = await context.newPage();
     await tab.goto("/play?level=hard&seed=1");
-    await tab.locator("[role=grid]").waitFor();
+    await boardReady(tab);
     const cells = tab.locator("[role=gridcell]");
     const swatches = tab.locator(".swatch");
     // Colour a few cells as 05 does, then select three and leave the popup open.
@@ -200,7 +200,7 @@ test("play with several cells", async ({ browser }) => {
   const context = await browser.newContext({ viewport: viewports[0], deviceScaleFactor: 2, hasTouch: true });
   const tab = await context.newPage();
   await tab.goto("/play?level=hard&seed=1");
-  await tab.locator("[role=grid]").waitFor();
+  await boardReady(tab);
   const box = await tab.locator("[role=gridcell]").nth(14).boundingBox();
   if (!box) throw new Error("no cell");
   const cdp = await context.newCDPSession(tab);
@@ -219,7 +219,7 @@ test("play with a hint, a check and a solve", async ({ browser }) => {
     const context = await browser.newContext({ viewport: viewports[0], deviceScaleFactor: 2, locale });
     const tab = await context.newPage();
     await tab.goto("/play?level=master&seed=1");
-    await tab.locator("[role=grid]").waitFor();
+    await boardReady(tab);
     await tab.keyboard.press("h");
     await tab.locator("section[role=status]").waitFor();
     await tab.evaluate(() => document.fonts.ready);
@@ -231,7 +231,7 @@ test("play with a hint, a check and a solve", async ({ browser }) => {
   const context = await browser.newContext({ viewport: viewports[0], deviceScaleFactor: 2 });
   const tab = await context.newPage();
   await tab.goto("/play?level=easy&seed=0");
-  await tab.locator("[role=grid]").waitFor();
+  await boardReady(tab);
   const cells = tab.locator("[role=gridcell]");
   // Two digits, one wrong (row 1: 6 4 2 3 1 5), and one that repeats the clue 6.
   for (const [cell, digit] of [
@@ -284,7 +284,7 @@ test("play effects", async ({ browser }) => {
   });
   const tab = await context.newPage();
   await tab.goto("/play?level=easy&seed=0");
-  await tab.locator("[role=grid]").waitFor();
+  await boardReady(tab);
   await tab.evaluate(() => document.fonts.ready);
   const cells = tab.locator("[role=gridcell]");
   const place = async (cell: number, digit: string): Promise<void> => {
@@ -351,7 +351,7 @@ test("play effects: in order", async ({ browser }) => {
     ],
   ] as const) {
     await tab.goto(`/play?level=easy&seed=${String(seed)}`);
-    await tab.locator("[role=grid]").waitFor();
+    await boardReady(tab);
     await tab.evaluate(() => document.fonts.ready);
     for (const [cell, digit] of steps) await place(cell, digit);
     await tab.waitForTimeout(330);
@@ -362,6 +362,41 @@ test("play effects: in order", async ({ browser }) => {
   await context.close();
   await video?.saveAs(`${out}/app-play-effects-in-order.webm`);
   rmSync(`${out}/video`, { recursive: true, force: true });
+});
+
+// The board finishing the generating board's sweep (proposed with T-0030): the real worker's
+// puzzle is held until 1.0 s into a sweep, and the shot is 0.4 s after it arrives.
+test("play: the sweep goes on over the board", async ({ browser }) => {
+  const context = await browser.newContext({ viewport: viewports[0], deviceScaleFactor: 2 });
+  await context.addInitScript(() => {
+    const Real = window.Worker;
+    class Held extends Real {
+      override addEventListener(type: string, listener: EventListenerOrEventListenerObject): void {
+        super.addEventListener(type, (event) => {
+          const call = (): void => {
+            if (typeof listener === "function") listener(event);
+            else listener.handleEvent(event);
+          };
+          const data: unknown = event instanceof MessageEvent ? event.data : null;
+          const isPuzzle = typeof data === "object" && data !== null && "kind" in data && data.kind === "puzzle";
+          const scan = document.querySelector(".making .scan")?.getAnimations()[0]?.currentTime;
+          if (!isPuzzle || typeof scan !== "number") {
+            call();
+            return;
+          }
+          // The next time the sweep is 1.0 s in, at least one sweep from now.
+          setTimeout(call, 2200 + ((1000 - (scan % 2200) + 2200) % 2200));
+        });
+      }
+    }
+    Object.defineProperty(window, "Worker", { value: Held });
+  });
+  const tab = await context.newPage();
+  await tab.goto("/play?level=easy&seed=0");
+  await tab.locator("[role=grid]").waitFor({ timeout: 10_000 });
+  await tab.waitForTimeout(400);
+  await tab.screenshot({ path: `${out}/app-play-sweep.png` });
+  await context.close();
 });
 
 // The component sheet in Hungarian, where labels run longest (02-home-hu wraps one).
@@ -401,6 +436,12 @@ test("components: hover, pressed and focus", async ({ browser }) => {
 
 // The mockups load Chakra Petch from Google Fonts. Serve it from the self-hosted files instead,
 // so the screenshots show the real font without a request to another origin.
+/** The board is there and its opening sweep (Scan.svelte) is over. */
+async function boardReady(tab: Page): Promise<void> {
+  await tab.locator("[role=grid]").waitFor();
+  await tab.locator(".stage .scan").waitFor({ state: "detached" });
+}
+
 async function serveFontLocally(tab: Page): Promise<void> {
   const files = `${root}node_modules/@fontsource/chakra-petch/files`;
   // Latin Extended first: of two faces without a unicode-range, the one declared last is tried first.
