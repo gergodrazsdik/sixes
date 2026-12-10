@@ -417,6 +417,14 @@
     padding: max(24px, env(safe-area-inset-top)) 20px max(20px, env(safe-area-inset-bottom));
   }
 
+  /* The smallest phones (F-0012): less margin, so the keys and tools stay 44 px wide at 320 px. */
+  @media (max-width: 359px) {
+    main {
+      padding-right: 16px;
+      padding-left: 16px;
+    }
+  }
+
   /* Phones shorter than the mockup's 844 px: tighter, so a hint fits without scrolling. */
   @media (max-height: 820px) {
     main {

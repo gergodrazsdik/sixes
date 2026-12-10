@@ -97,6 +97,13 @@
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 
+  /* The smallest phones (F-0012): narrower gaps keep the keys 44 px wide at 320 px. */
+  @media (max-width: 359px) {
+    .keys:not(.block) {
+      gap: 4px;
+    }
+  }
+
   .key {
     display: flex;
     flex-direction: column;
