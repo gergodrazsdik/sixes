@@ -246,12 +246,14 @@
     if (c.firework && from) fx.firework(from);
   });
 
-  // Focus follows the selection while the board (or nothing) has focus, so arrows are announced.
+  // Focus follows the selection while the board, the view's heading or nothing has focus, so arrows
+  // are announced.
   $effect(() => {
     const selected = play.selected;
     if (selected === null) return;
     const active = document.activeElement;
-    if (!active || active === document.body || active.closest(".board")) cellEls[selected]?.focus();
+    if (!active || active === document.body || active.tagName === "H1" || active.closest(".board"))
+      cellEls[selected]?.focus();
   });
 </script>
 

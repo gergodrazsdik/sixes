@@ -21,7 +21,7 @@ Where the truth lives:
 ```text
 AGENTS.md CLAUDE.md README.md LICENSE
 src/               the app: main.ts, engine/ (the pure puzzle engine), worker/ (the engine's Web Worker and its client), game/ (the position, the game being played, its clock, scoring and saving), storage/ (the versioned localStorage documents; imports nothing from outside itself), ui/ (Svelte screens and the router; ui/components/ the base components, ui/play/ the play screen with New game, Paused and Solved, ui/home/ Home, ui/scores/ Best times, ui/sheets/ Settings and How to play), styles/ (tokens, font, base), i18n/ (catalogues)
-tests/             e2e/ (Playwright: smoke test, screenshots), engine/, worker/, game/, storage/, ui/, i18n/ and site/ (Vitest)
+tests/             e2e/ (Playwright: smoke test, accessibility, screenshots), engine/, worker/, game/, storage/, ui/, i18n/ and site/ (Vitest)
 public/            copied into the build as is: staticwebapp.config.json
 infra/bootstrap/   OpenTofu root the maintainer runs locally: state, identities, GitHub environments (README.md)
 infra/app/         OpenTofu root CI plans and applies: the Static Web App and its custom domain (README.md)
@@ -89,7 +89,7 @@ Two OpenTofu roots, as in the maintainer's other repositories (`~/projects/hu-tr
 ## Testing
 
 - Vitest for everything that runs without a browser: the engine (`tests/engine/`: one fixed position per technique in `techniques.test.ts`; for each level a batch of seeded puzzles with exactly one solution by brute force, solvable by the solver, graded in the level's band and playable to the end by hints alone in `batches.test.ts`; the recorded seed list in `seeds.test.ts`), storage migrations, and the message catalogues (every key in both languages, a hint template per technique).
-- Playwright for the browser smoke test on every pull request: start a game, place a digit, undo, finish a puzzle, see the score saved, reload and find it again, then load the app with the network off. The smoke tests run at the phone's viewport (390×844); a test of another layout sets its own.
+- Playwright for the browser smoke test on every pull request: start a game, place a digit, undo, finish a puzzle, see the score saved, reload and find it again, then load the app with the network off. The smoke tests run at the phone's viewport (390×844); a test of another layout sets its own. `tests/e2e/a11y.spec.ts` runs axe (`@axe-core/playwright`, every rule) on every screen and state and in each layout, and checks where focus goes; a new screen or state gets a scan there.
 - Add or update tests with every behaviour change.
 - After any UI change, take screenshots at the mockup's viewport (390×844, 844×390, 1280×800; tablets, which have no mockup, at 820×1180 and 960×600) and compare them with [handover/design/](handover/design/README.md) before calling the change done.
 

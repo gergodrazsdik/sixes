@@ -27,6 +27,7 @@
     "svelte": "5.59.2"
   },
   "devDependencies": {
+    "@axe-core/playwright": "4.14.1",
     "@eslint/js": "10.0.1",
     "@fontsource/chakra-petch": "5.3.0",
     "@playwright/test": "1.65.2",
