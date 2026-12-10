@@ -19,7 +19,7 @@
   import ShareGame from "../ShareGame.svelte";
 
   const m = $derived(locale.m);
-  /** After the version: whether a newer one waits for the next launch, once the app is cached. */
+  /** After the version: whether a newer one is waiting, once the app is cached. */
   const status = $derived(
     offline.state !== "ready" ? "" : offline.update ? m["offline.updateWaiting"] : m["offline.upToDate"],
   );

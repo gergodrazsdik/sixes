@@ -131,7 +131,7 @@ Phone first (390×844), then landscape (844×390) and desktop (1280×800 and up)
 
 | Screen | Mockup | Notes |
 | --- | --- | --- |
-| Home | `01-home`, `02-home-hu` | offline tag, language button, settings; a 3×2 box of neon digit tiles; "SIXES" as a magenta sign; Continue card with progress; New game (primary); Best times and How to play. A faint skyline sits behind the top half, masked to fade out. The Hungarian one checks that longer words fit |
+| Home | `01-home`, `02-home-hu` | offline tag, language button, share (T-0037), settings; a 3×2 box of neon digit tiles; "SIXES" as a magenta sign; Continue card with progress; New game (primary); Best times and How to play. A faint skyline sits behind the top half, masked to fade out. The Hungarian one checks that longer words fit |
 | New game | `03-new-game` | five level cards with a number tile, one line on the trick the level needs, and the best time; the chosen card is magenta. Primary button starts the puzzle |
 | Play | `04-play` | home, level sign, clock, pause; progress; board; digit keys; tools; one footer line |
 | Play, cells selected | `05-…` | selection bar and the colour popup |
@@ -141,7 +141,7 @@ Phone first (390×844), then landscape (844×390) and desktop (1280×800 and up)
 | Paused | `09-paused` | "PAUSED" and the clock in amber; the grid is hidden while the clock is stopped; Resume (primary), Start over, Copy link to this puzzle, Show solution, and a line saying that Show solution ends the game without a score |
 | Solved | `10-solved` | lit digit tiles; "SOLVED" sign; "New best on Hard"; time, hint penalty, final time; the techniques the solve needed; Next puzzle (primary), Change level, Best times, Copy link |
 | Best times | `11-best-times` | two totals; one row per level with best time and a "no hints" tag or the hint count; recent games |
-| Settings | `12-settings` | language (English, Magyar), animations switch, offline status and version, How to play, Source code |
+| Settings | `12-settings` | language (English, Magyar), animations switch, offline status and version, How to play, Share, Source code, Author |
 | How to play | `13-how-to-play` | the rule with a sample box, "no guessing", and one line per tool |
 | Play, landscape | `14-…`, `15-…` | board at the left at full height; the top bar, the keys (3×2), the tools (3×2) and the footer or selection bar at the right |
 | Play, desktop | `16-play-desktop-hint` | wordmark, level sign, clock and pause at the left of the top bar; Copy link, Best times and New game at the right; board at the left (up to 620 px); progress, keys, tools, hint panel and a shortcuts line at the right |
@@ -179,7 +179,7 @@ Colours here: outlines and their sparks in cyan with amber and `--text` glints; 
 
 ## Not drawn yet
 
-These states have no mockup. Each was proposed in its pull request with a screenshot, and all were agreed on 2026-12-10 (tracker Q-0004). A new one is proposed the same way.
+These states have no mockup. Each was proposed in its pull request with a screenshot and agreed by the maintainer: on 2026-12-10 (tracker Q-0004) unless an item gives another date. A new one is proposed the same way.
 
 - "Link copied" feedback (T-0023): the button's label becomes "Link copied" and its icon a check, for two seconds; a screen reader hears it.
 - The switch's off state (T-0023): the knob at the left in `--dim`, a `--line` border, no fill and no glow.
@@ -188,7 +188,7 @@ These states have no mockup. Each was proposed in its pull request with a screen
 - When Solved appears (T-0023): 2.4 s after the last digit, so its outlines and firework play first; 0.6 s with reduced motion or the Animations setting off. Without a previous best, Solved shows neither "New best" nor "Previous best". Only the hardest technique's chips are amber, and none when the solve needed one tier only.
 - The day streak on Home (Q-0005; T-0022): under the tagline, a tag like the offline one (`--ground`, 1 px `--line-soft` border, `--muted` 12 px uppercase) saying "3 days in a row", from two days on and while the last solve was today or yesterday.
 - Offline (T-0027). Home's "Ready offline" tag (01) shows once the service worker has cached the app, and nothing shows before. Settings' card (12) has three states:
-  - **Ready:** as drawn, "Version 1.0 · up to date". When a newer version has downloaded, it says "update on next launch" instead, because the new version takes over only when the game is next opened.
+  - **Ready:** as drawn, "Version 1.0 · up to date". When a newer version has downloaded, it says "new version ready" instead, and an Update now button (secondary, 48 px, the restart icon) spans the card under the text. It takes over at once; otherwise the new version takes over between games (T-0038, ADR 0003; agreed 2026-12-11).
   - **Getting ready for offline play:** while the app is cached.
   - **Offline play isn't available here:** in a browser without service workers, or where registration is refused.
 
@@ -199,5 +199,6 @@ These states have no mockup. Each was proposed in its pull request with a screen
   - The buttons are Cancel (secondary) and Reset, which has the secondary button's shape in `--paint-red`. Esc cancels.
   - Reset clears the levels, the recent games and the day streak, but not the game in progress. The page then shows the empty state, and focus goes to its heading.
 - The link preview (T-0034): `public/og-image.png`, 1200×630. Home's six tiles, the SIXES sign and the tagline sit on the ground with its rain, and `just icons` draws it. Home's tab reads "Sixes · 6×6 no-guess sudoku", so the game's name and what it is show in search results. Other views keep "Best times · Sixes".
-- Settings' links (T-0035): How to play takes the whole width. Under it, Source code and Author ("Készítő") sit side by side, and both open in a new tab. Author opens gergodrazsdik.com.
+- Settings' links (T-0035, T-0037): two by two. How to play and Share, then Source code and Author ("Készítő"), which both open in a new tab. Author opens gergodrazsdik.com.
+- Share (T-0037; agreed 2026-12-11): on Home, an icon button with the share icon (three linked nodes) between the language button and Settings, spoken "Share Sixes"; in Settings, a secondary button "Share" with the same icon. Both open the system's share sheet with the game's address. Where the browser has none, the address is copied and the button says so for two seconds, as Copy link does: the icon becomes a check, and a screen reader hears "Link copied". Settings' button label becomes "Link copied"; under Home's icon button a tag like the offline one (`--ground`, 1 px `--line-soft` border, `--muted` 12 px uppercase) says it, right-aligned to the button.
 - The app icon (Q-0011; agreed 2026-12-10): a magenta neon 6 in Chakra Petch 700, in a cyan-lined tile (3% of the size) on `--ground`, both glowing like Home's tiles. The tile sits 10% in from the edges (12% for the Apple touch icon, 3% for the 32 px favicon). The maskable icon sits 22% in, inside the safe circle. `just icons` draws them.

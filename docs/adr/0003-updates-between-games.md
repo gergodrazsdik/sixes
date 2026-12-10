@@ -1,6 +1,6 @@
 # 0003: A new version takes over between games
 
-- Status: proposed (the maintainer asked for it on 2026-12-11; accepted when they merge it)
+- Status: accepted (maintainer, 2026-12-11)
 - Date: 2026-12-11
 - Tracker: T-0038
 - Changes: the brief's "Offline and install" section and its "Stale app after a deploy" risk, which say a new deploy takes over on the next launch
