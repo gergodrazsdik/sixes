@@ -1,0 +1,16 @@
+# Sixes
+
+> Sixes is a free 6×6 sudoku that runs entirely in the browser. Every puzzle has exactly one solution and can be solved by logic alone, without guessing. No account, no ads, no tracking: the game, the scores and the settings stay on the player's device, and it plays offline after the first visit. In English and Hungarian.
+
+## The game
+
+- The grid is 6×6, in six boxes of 2×3. Each row, column and box holds the digits 1 to 6 once.
+- Five levels, by the hardest technique a puzzle needs: Easy (hidden singles, 16 clues), Medium (naked singles), Hard (locked candidates, pairs and triples), Expert (X-wings and XY-wings) and Master (turbot fish, W-wings and XY-chains).
+- Tools: notes, undo, erase, cell colors, Check (marks wrong digits) and Hint (explains the next logical step; each hint adds one minute to the time).
+- Best times per level, recent games and a day streak, kept on the device.
+
+## Links
+
+- [Play](https://sixes.gergodrazsdik.com/): the game. A new puzzle is made on the device.
+- [Share links](https://sixes.gergodrazsdik.com/play?level=easy): `/play?level=<easy|medium|hard|expert|master>&seed=<number>&g=<version>` opens one exact puzzle; a level alone opens a new puzzle of that level.
+- [Source code](https://github.com/gergodrazsdik/sixes): Svelte and TypeScript, GPL-3.0-or-later.

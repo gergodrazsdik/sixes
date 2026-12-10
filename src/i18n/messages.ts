@@ -7,6 +7,7 @@ export type Language = (typeof languages)[number];
 
 const en = {
   "app.name": "Sixes",
+  "app.title": "Sixes · 6×6 no-guess sudoku",
   "home.tagline": "6×6 sudoku. No guessing, ever.",
   "home.footer": "Every puzzle has exactly one solution",
   "home.streak": "{days} days in a row",
@@ -226,6 +227,7 @@ export type Catalogue = Readonly<Record<MessageKey, string>>;
 
 const hu: Catalogue = {
   "app.name": "Sixes",
+  "app.title": "Sixes · 6×6-os sudoku, találgatás nélkül",
   "home.tagline": "6×6-os sudoku. Találgatás nélkül.",
   "home.footer": "Minden feladványnak egy megoldása van",
   "home.streak": "{days} napja egyhuzamban",

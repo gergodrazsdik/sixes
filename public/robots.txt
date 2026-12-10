@@ -1,0 +1,6 @@
+# Sixes: everything may be crawled but the component sheet, a page for development.
+User-agent: *
+Disallow: /components
+Allow: /
+
+Sitemap: https://sixes.gergodrazsdik.com/sitemap.xml

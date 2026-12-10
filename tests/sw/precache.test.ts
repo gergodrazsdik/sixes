@@ -3,10 +3,14 @@ import { describe, expect, it } from "vitest";
 import { cacheName, isOldCache, precacheUrls, route, SHELL } from "../../src/sw/precache";
 
 describe("precacheUrls", () => {
-  it("lists every built file but the worker, source maps and the host's config, index.html as /", () => {
+  it("lists every built file but the worker, source maps, the host's config and the crawlers', index.html as /", () => {
     expect(
       precacheUrls([
         "staticwebapp.config.json",
+        "robots.txt",
+        "sitemap.xml",
+        "llms.txt",
+        "og-image.png",
         "sw.js",
         "index.html",
         "assets/index-abc.js",

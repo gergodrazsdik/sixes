@@ -6,14 +6,58 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="color-scheme" content="dark" />
     <meta name="theme-color" content="#0A0F14" />
-    <meta name="description" content="A 6×6 no-guess sudoku that runs in your browser." />
-    <title>Sixes</title>
+    <meta
+      name="description"
+      content="Sixes is a 6×6 sudoku with one solution and no guessing: five levels, step-by-step hints, best times, offline play. Free, no ads, no account."
+    />
+    <title>Sixes · 6×6 no-guess sudoku</title>
+    <link rel="canonical" href="https://sixes.gergodrazsdik.com/" />
+    <!-- Link previews (Open Graph, and X's cards, which read it). -->
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Sixes" />
+    <meta property="og:title" content="Sixes · 6×6 no-guess sudoku" />
+    <meta
+      property="og:description"
+      content="One solution, no guessing: five levels, step-by-step hints, best times, offline play. Free, no ads, no account."
+    />
+    <meta property="og:url" content="https://sixes.gergodrazsdik.com/" />
+    <meta property="og:image" content="https://sixes.gergodrazsdik.com/og-image.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Six neon digit tiles over the SIXES sign: 6×6 sudoku. No guessing, ever." />
+    <meta property="og:locale" content="en_US" />
+    <meta property="og:locale:alternate" content="hu_HU" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <!-- Structured data for search engines: a data block, which no browser runs, so the CSP allows it. -->
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "WebApplication",
+        "name": "Sixes",
+        "url": "https://sixes.gergodrazsdik.com/",
+        "description": "A 6×6 sudoku with one solution and no guessing: five levels, step-by-step hints, best times, offline play.",
+        "image": "https://sixes.gergodrazsdik.com/og-image.png",
+        "applicationCategory": "GameApplication",
+        "genre": "Puzzle",
+        "operatingSystem": "Any (runs in a web browser)",
+        "inLanguage": ["en", "hu"],
+        "isAccessibleForFree": true,
+        "offers": {
+          "@type": "Offer",
+          "price": "0",
+          "priceCurrency": "EUR"
+        }
+      }
+    </script>
     <link rel="manifest" href="/manifest.webmanifest" />
     <link rel="icon" type="image/png" sizes="32x32" href="/icons/favicon-32.png" />
     <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
   </head>
   <body>
     <div id="app"></div>
+    <noscript>
+      <p>Sixes is a 6×6 sudoku with one solution and no guessing. It runs in your browser and needs JavaScript.</p>
+    </noscript>
     <script type="module" src="/src/main.ts"></script>
   </body>
 </html>

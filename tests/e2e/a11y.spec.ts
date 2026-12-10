@@ -92,7 +92,7 @@ test.describe("axe", () => {
 test.describe("keyboard and screen readers", () => {
   test("a new view takes focus to its heading and names the tab", async ({ page }) => {
     await page.goto("/");
-    await expect(page).toHaveTitle("Sixes");
+    await expect(page).toHaveTitle("Sixes · 6×6 no-guess sudoku");
     await page.getByRole("button", { name: "New game" }).focus();
     await page.keyboard.press("Enter");
     await expect(page.getByRole("heading", { level: 1 })).toBeFocused();
@@ -104,7 +104,7 @@ test.describe("keyboard and screen readers", () => {
     await page.getByRole("button", { name: "Back" }).focus();
     await page.keyboard.press("Enter");
     await expect(page.getByRole("heading", { level: 1 })).toBeFocused();
-    await expect(page).toHaveTitle("Sixes");
+    await expect(page).toHaveTitle("Sixes · 6×6 no-guess sudoku");
   });
 
   test("the play screen has a heading; Pause and Resume move focus, and the arrows still move", async ({ page }) => {

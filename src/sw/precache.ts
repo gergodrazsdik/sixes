@@ -12,8 +12,19 @@ export interface Manifest {
   readonly files: readonly string[];
 }
 
-/** Built files the worker doesn't cache: itself, source maps, and the host's configuration. */
-const SKIPPED = [/^sw\.js$/, /\.map$/, /^staticwebapp\.config\.json$/];
+/**
+ * Built files the worker doesn't cache: itself, source maps, the host's configuration, and what
+ * only crawlers and link previews read (robots.txt, sitemap.xml, llms.txt, og-image.png).
+ */
+const SKIPPED = [
+  /^sw\.js$/,
+  /\.map$/,
+  /^staticwebapp\.config\.json$/,
+  /^robots\.txt$/,
+  /^sitemap\.xml$/,
+  /^llms\.txt$/,
+  /^og-image\.png$/,
+];
 
 /**
  * The addresses to precache, from the build's files (paths relative to its folder, with `/`):
