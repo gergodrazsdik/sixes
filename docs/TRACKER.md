@@ -87,7 +87,7 @@ This is version 1.0.
 - [ ] T-0031 Release 1.0: `package.json`'s version to 1.0.0 (Q-0012), which Settings shows
 - [x] T-0032 Phones shorter than 844 px (maintainer's OnePlus Nord 2T): New game and the play screen with a hint fit without scrolling, and the installed app opens full screen. Done 2026-12-10, [#47](https://github.com/gergodrazsdik/sixes/pull/47)
 - [x] T-0033 Reset the best times (maintainer, 2026-12-10): a button on Best times, which asks first. Done 2026-12-10
-- [x] T-0034 Search and link previews: description, canonical address, Open Graph and structured data, robots.txt, sitemap.xml, llms.txt and a preview image (maintainer, 2026-12-10). Done 2026-12-10
+- [x] T-0034 Search and link previews: description, canonical address, Open Graph and structured data, robots.txt, sitemap.xml, llms.txt and a preview image (maintainer, 2026-12-10). Done 2026-12-10, [#51](https://github.com/gergodrazsdik/sixes/pull/51)
 - [x] T-0029 A finished row that reads 1 to 6 left to right, or a column top to bottom: its digits light up in sequence with the outline (maintainer's idea, 2026-12-10; proposed in docs/design.md, "Effects"). Done 2026-12-10, [#41](https://github.com/gergodrazsdik/sixes/pull/41)
 - [x] T-0030 When the puzzle is ready, the generating board's sweep goes on over the board to its end; a board that appears without a wait sweeps once (maintainer's idea, 2026-12-10; proposed in docs/design.md, "Generating a puzzle"). Done 2026-12-10, [#42](https://github.com/gergodrazsdik/sixes/pull/42)
 
