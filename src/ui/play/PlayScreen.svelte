@@ -418,6 +418,14 @@
     padding: max(24px, env(safe-area-inset-top)) 20px max(20px, env(safe-area-inset-bottom));
   }
 
+  /* Phones shorter than the mockup's 844 px: tighter, so a hint fits without scrolling. */
+  @media (max-height: 820px) {
+    main {
+      gap: 12px;
+      padding-top: max(16px, env(safe-area-inset-top));
+    }
+  }
+
   main.side {
     grid-template-areas:
       "board bar bar"

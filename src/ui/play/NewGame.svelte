@@ -212,4 +212,35 @@
     margin-top: auto;
     padding-top: 8px;
   }
+
+  /* Phones shorter than the mockup's 844 px: tighter cards, so Start stays on screen. */
+  @media (max-height: 860px) {
+    main {
+      gap: 12px;
+      padding-top: max(20px, env(safe-area-inset-top));
+    }
+
+    .levels {
+      gap: 6px;
+    }
+
+    .start {
+      padding-top: 0;
+    }
+
+    .level {
+      padding: 8px 12px;
+    }
+
+    .tile {
+      width: 40px;
+      height: 40px;
+      font-size: 21px;
+    }
+
+    .about {
+      font-size: 13px;
+      line-height: 1.35;
+    }
+  }
 </style>
