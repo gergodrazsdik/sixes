@@ -14,7 +14,7 @@ Where the truth lives:
 - [docs/TRACKER.md](docs/TRACKER.md): what's open and next.
 - [docs/proof-of-concept.md](docs/proof-of-concept.md): what Sixes started from, the proof of concept, and what is still worth knowing from it. The proof of concept, the screen mockups and the first infrastructure notes were in `handover/` until T-0028 removed it; the history has them.
 
-**Current phase: milestone 5, polish and release.** Milestone 1 (the pipeline: tooling, scaffold, infrastructure, deploys, previews, the custom domain), milestone 2 (the engine in `src/engine/`, its tests, and the worker in `src/worker/`), milestone 3 (the play screen in `src/ui/play/` and `src/game/`, the hint templates in `src/i18n/`) and milestone 4 (the game shell: storage, routing and share links, and every screen) are done. Until a section's task is done, the section says what to build, not what exists.
+**Version 1.0 is released** (T-0031): all five milestones of the brief are done. Milestone 1 built the pipeline (tooling, scaffold, infrastructure, deploys, previews, the custom domain), milestone 2 the engine in `src/engine/` and its worker in `src/worker/`, milestone 3 the play screen in `src/ui/play/` and `src/game/`, milestone 4 the game shell (storage, routing and share links, every screen), and milestone 5 the polish: the layouts, accessibility, offline play and install, performance, Hungarian. New work comes from the tracker's Now list, one task per pull request, and a release raises `version` in `package.json`, which Settings shows. Until a section's task is done, the section says what to build, not what exists.
 
 ## Layout
 

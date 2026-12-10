@@ -1,6 +1,6 @@
 {
   "name": "sixes",
-  "version": "0.0.0",
+  "version": "1.0.0",
   "private": true,
   "type": "module",
   "description": "A 6×6 no-guess sudoku game that runs entirely in the browser.",

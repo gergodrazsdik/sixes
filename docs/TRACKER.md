@@ -10,7 +10,7 @@ Next free IDs: T-0037, F-0015, Q-0013, MT-0003.
 
 <!-- the next 3–5 items, in order; agents pick work from here -->
 
-1. T-0031 Release 1.0
+<!-- empty: version 1.0 is out; add the next items here -->
 
 ## Maintainer steps
 
@@ -85,7 +85,7 @@ This is version 1.0.
 - [x] T-0028 Hungarian catalogue; then remove `handover/`, the lint exclusions for it and `tests/engine/poc-parity.test.ts` (it reads the proof of concept), and move what's still useful into `docs/`
   - [x] The Hungarian review: the maintainer read all 204 strings and corrected four. Done 2026-12-10, [#52](https://github.com/gergodrazsdik/sixes/pull/52)
   - [x] Remove `handover/`: the custom domain's notes moved to `infra/app/README.md`, the proof of concept's engine and behaviour notes to `docs/proof-of-concept.md`. Done 2026-12-10, [#61](https://github.com/gergodrazsdik/sixes/pull/61)
-- [ ] T-0031 Release 1.0: `package.json`'s version to 1.0.0 (Q-0012), which Settings shows
+- [x] T-0031 Release 1.0: `package.json`'s version to 1.0.0 (Q-0012), which Settings shows; README.md and AGENTS.md say so. Done 2026-12-10, [#64](https://github.com/gergodrazsdik/sixes/pull/64)
 - [x] T-0032 Phones shorter than 844 px (maintainer's OnePlus Nord 2T): New game and the play screen with a hint fit without scrolling, and the installed app opens full screen. Done 2026-12-10, [#47](https://github.com/gergodrazsdik/sixes/pull/47)
 - [x] T-0033 Reset the best times (maintainer, 2026-12-10): a button on Best times, which asks first. Done 2026-12-10
 - [x] T-0034 Search and link previews: description, canonical address, Open Graph and structured data, robots.txt, sitemap.xml, llms.txt and a preview image (maintainer, 2026-12-10). Done 2026-12-10, [#51](https://github.com/gergodrazsdik/sixes/pull/51)
