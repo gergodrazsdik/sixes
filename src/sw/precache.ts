@@ -45,10 +45,14 @@ export const cacheName = (version: string): string => `${PREFIX}${version}`;
 /** A cache an earlier version left, to delete once this one takes over. */
 export const isOldCache = (name: string, current: string): boolean => name.startsWith(PREFIX) && name !== current;
 
+/** An address of one of the app's views, as `/`, `/play` or `/scores`: no file name with a dot. */
+const isView = (pathname: string): boolean => !(pathname.split("/").pop() ?? "").includes(".");
+
 /**
- * How the worker answers: a page load gets the cached SHELL (the app routes itself), a precached
- * file comes from the cache, and anything else (another site, a POST, a file not in the build) goes
- * to the network untouched.
+ * How the worker answers: a page load of one of the app's views gets the cached SHELL (the app
+ * routes itself), a precached file comes from the cache, and anything else (another site, a POST,
+ * a file not in the build, or a file opened as a page, such as /robots.txt) goes to the network
+ * untouched (F-0013).
  */
 export function route(
   request: { readonly url: string; readonly method: string; readonly mode: string },
@@ -57,6 +61,6 @@ export function route(
 ): "shell" | "cache" | "network" {
   const url = new URL(request.url);
   if (request.method !== "GET" || url.origin !== origin) return "network";
-  if (request.mode === "navigate") return "shell";
+  if (request.mode === "navigate" && isView(url.pathname)) return "shell";
   return files.has(url.pathname) ? "cache" : "network";
 }
