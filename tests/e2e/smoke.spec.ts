@@ -685,6 +685,10 @@ test("search engines and link previews find what they read", async ({ page, requ
     expect(response.headers()["content-type"]).toContain(type);
     expect(await response.text()).toContain(text);
   }
+  // F-0014: the text files are UTF-8, and say so, or a browser shows "6Ã—6" for "6×6".
+  expect((await request.get("/llms.txt")).headers()["content-type"]).toBe("text/plain; charset=utf-8");
+  await page.goto("/llms.txt");
+  await expect(page.locator("body")).toContainText("6×6 sudoku");
   const image = await request.get("/og-image.png");
   expect(image.headers()["content-type"]).toBe("image/png");
 });

@@ -4,7 +4,7 @@ What's open and next. Agents keep it current; humans skim it. Rules are in [AGEN
 
 Legend: [ ] todo · [~] in progress · [x] done · [-] dropped · [!] blocked/needs a decision
 
-Next free IDs: T-0037, F-0014, Q-0013, MT-0003.
+Next free IDs: T-0037, F-0015, Q-0013, MT-0003.
 
 ## Now
 
@@ -109,6 +109,7 @@ This is version 1.0.
 - [x] F-0011 Settings' Source code button opened GitHub in the app's own tab (maintainer, 2026-12-10). It now opens a new tab, and a screen reader hears "(opens in a new tab)" after the label. Fixed 2026-12-10, [#40](https://github.com/gergodrazsdik/sixes/pull/40)
 - [x] F-0012 At 320 px wide (the smallest phones) the digit keys and tools are 40 to 42 px wide, under the 44 px target in AGENTS.md (WCAG 2.5.8 asks for 24 px, so AA holds). From 360 px they're 44 px or more. Found in T-0025, [#44](https://github.com/gergodrazsdik/sixes/pull/44). Fixed 2026-12-10: below 360 px the play screen's side margins and the keys' and tools' gaps narrow, so they're 44 px wide at 320 px, [#55](https://github.com/gergodrazsdik/sixes/pull/55)
 - [x] F-0013 Opened in the browser, robots.txt and sitemap.xml showed the game (maintainer, 2026-12-10): the service worker answered every page load with the app's page. It now does that only for the app's views, and leaves files to the server. Fixed 2026-12-10, [#58](https://github.com/gergodrazsdik/sixes/pull/58)
+- [x] F-0014 The live llms.txt showed "6Ã—6" for "6×6" (maintainer, 2026-12-10): the host sent `.txt` as `text/plain` with no charset, so browsers didn't read it as UTF-8. `staticwebapp.config.json` now names UTF-8 for `.txt` and `.xml`, and `vite preview` sends the host's content types, so the smoke test checks them. Fixed 2026-12-10, [#62](https://github.com/gergodrazsdik/sixes/pull/62)
 
 ## Questions
 

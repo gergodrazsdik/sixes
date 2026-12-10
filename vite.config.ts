@@ -8,9 +8,11 @@ import { defineConfig, type Plugin } from "vite";
 import { precacheUrls, type Manifest } from "./src/sw/precache";
 
 // `vite preview` sends the same headers as the Static Web App (public/staticwebapp.config.json),
-// so the browser tests run under the production Content Security Policy.
+// so the browser tests run under the production Content Security Policy, and the same content
+// types for the extensions it names (F-0014: llms.txt is UTF-8).
 interface StaticWebAppConfig {
   globalHeaders: Record<string, string>;
+  mimeTypes: Record<string, string>;
 }
 const swa = JSON.parse(
   readFileSync(new URL("./public/staticwebapp.config.json", import.meta.url), "utf8"),
@@ -62,8 +64,28 @@ function serviceWorker(): Plugin {
   };
 }
 
+/** In `vite preview`, the Static Web App's content type for each extension it names. */
+function hostMimeTypes(): Plugin {
+  return {
+    name: "sixes-host-mime-types",
+    configurePreviewServer(server) {
+      server.middlewares.use((request, response, next) => {
+        const path = (request.url ?? "").split("?")[0] ?? "";
+        const type = Object.entries(swa.mimeTypes).find(([extension]) => path.endsWith(extension))?.[1];
+        if (type) {
+          // The static server sets its own type later; the host's wins, as on Azure.
+          const setHeader = response.setHeader.bind(response);
+          response.setHeader = (name: string, value: number | string | readonly string[]) =>
+            setHeader(name, name.toLowerCase() === "content-type" ? type : value);
+        }
+        next();
+      });
+    },
+  };
+}
+
 export default defineConfig({
-  plugins: [svelte(), serviceWorker()],
+  plugins: [svelte(), serviceWorker(), hostMimeTypes()],
   build: {
     target: "es2023",
     // Never inline assets as data: URLs: the CSP allows the site's own origin only.
