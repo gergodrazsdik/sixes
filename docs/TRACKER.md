@@ -84,7 +84,7 @@ This is version 1.0.
 - [x] T-0027 Offline: service worker generated at build time, web app manifest and icons (Q-0011); Home's offline tag and Settings' offline and version card (01, 12); the browser test loads the app with the network off. Done 2026-12-10, [#45](https://github.com/gergodrazsdik/sixes/pull/45)
 - [x] T-0028 Hungarian catalogue; then remove `handover/`, the lint exclusions for it and `tests/engine/poc-parity.test.ts` (it reads the proof of concept), and move what's still useful into `docs/`
   - [x] The Hungarian review: the maintainer read all 204 strings and corrected four. Done 2026-12-10, [#52](https://github.com/gergodrazsdik/sixes/pull/52)
-  - [x] Remove `handover/`: the custom domain's notes moved to `infra/app/README.md`, the proof of concept's engine and behaviour notes to `docs/proof-of-concept.md`. Done 2026-12-10
+  - [x] Remove `handover/`: the custom domain's notes moved to `infra/app/README.md`, the proof of concept's engine and behaviour notes to `docs/proof-of-concept.md`. Done 2026-12-10, [#61](https://github.com/gergodrazsdik/sixes/pull/61)
 - [ ] T-0031 Release 1.0: `package.json`'s version to 1.0.0 (Q-0012), which Settings shows
 - [x] T-0032 Phones shorter than 844 px (maintainer's OnePlus Nord 2T): New game and the play screen with a hint fit without scrolling, and the installed app opens full screen. Done 2026-12-10, [#47](https://github.com/gergodrazsdik/sixes/pull/47)
 - [x] T-0033 Reset the best times (maintainer, 2026-12-10): a button on Best times, which asks first. Done 2026-12-10
