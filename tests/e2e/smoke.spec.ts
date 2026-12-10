@@ -746,6 +746,20 @@ test.describe("layouts", () => {
   const fits = (page: Page): Promise<boolean> =>
     page.evaluate(() => document.documentElement.scrollHeight <= window.innerHeight);
 
+  test.describe("the smallest phones", () => {
+    test.use({ viewport: { width: 320, height: 640 } });
+
+    test("the digit keys and the tools stay 44 px wide (F-0012)", async ({ page }) => {
+      await page.goto("/play?level=easy&seed=0");
+      await expect(page.getByRole("grid")).toBeVisible();
+      for (const name of [/^Digit 1,/, /^Digit 6,/, /^Undo$/, /^Hint$/]) {
+        const { width } = await box(page.getByRole("button", { name }));
+        expect(width).toBeGreaterThanOrEqual(44);
+      }
+      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
+    });
+  });
+
   test.describe("sideways", () => {
     test.use({ viewport: { width: 844, height: 390 } });
 

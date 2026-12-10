@@ -121,6 +121,13 @@
     gap: 8px;
   }
 
+  /* The smallest phones (F-0012): narrower gaps keep the tools 44 px wide at 320 px. */
+  @media (max-width: 359px) {
+    .row {
+      gap: 4px;
+    }
+  }
+
   .block .tool {
     height: 74px;
   }
