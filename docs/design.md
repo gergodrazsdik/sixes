@@ -64,6 +64,7 @@ Measured contrast: `--text` on `--panel` 15:1 or better, `--muted` on `--ground`
 | Hover | Secondary and icon buttons: the line goes from `--line` to full `--cyan` |
 | Pressed | Secondary and icon buttons: the `rgba(56, 225, 255, 0.16)` fill of a control that's on (`--cyan-fill`). The primary button drops its glow |
 | Disabled | A `--line-soft` line, `--dim` text and icon, no fill and no glow, like a digit key whose six are placed. Disabled Undo is this |
+| A view's heading, focused | No ring (proposed with T-0025). A new view, or Paused and Solved taking the play screen's place, moves focus to its level-one heading, so a screen reader says where the player is and Tab starts from the top. The heading isn't a control, so it shows nothing |
 
 ## The board
 

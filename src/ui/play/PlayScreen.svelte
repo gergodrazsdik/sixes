@@ -8,7 +8,7 @@
   the address becomes its link. Keyboard play covers the whole screen, as in the proof of concept.
 -->
 <script lang="ts">
-  import { onMount } from "svelte";
+  import { onMount, untrack } from "svelte";
   import type { Level } from "../../engine";
   import { Game, savedGame } from "../../game/game.svelte";
   import { isLevel, puzzleLink, readLink } from "../../game/link";
@@ -20,6 +20,7 @@
   import Progress from "../components/Progress.svelte";
   import Button from "../components/Button.svelte";
   import { engine } from "../engine";
+  import { focusView } from "../focus";
   import { docs } from "../docs";
   import { locale } from "../locale.svelte";
   import { prefs } from "../prefs.svelte";
@@ -83,6 +84,20 @@
   /** The seed of the next puzzle of this level, made in the background once this one is solved. */
   let nextSeed: number | null = null;
   const link = $derived(play ? puzzleLink(play.puzzle.level, play.puzzle.seed, play.puzzle.version) : "/play");
+
+  /** Which screen the view shows; a change moves focus to its heading (focus.ts). */
+  const screen = $derived(
+    choosing ? "new" : game?.recorded && showSolved ? "solved" : game && paused ? "paused" : "board",
+  );
+  let shownScreen = untrack(() => screen);
+  $effect(() => {
+    const now = screen;
+    if (now === shownScreen) return;
+    shownScreen = now;
+    untrack(() => {
+      void focusView(m["app.name"]);
+    });
+  });
 
   /** Solved shows once the last digit's outlines and firework have played. */
   const SOLVED_DELAY_MS = 2400;
@@ -277,6 +292,8 @@
   />
 {:else}
   <main class="play {view}">
+    <!-- The level sign says it to the eye; the heading says it to a screen reader, and takes focus. -->
+    <h1 class="visually-hidden">{fill(m["play.title"], { level: m[`level.${level}`] })}</h1>
     {#if view === "wide"}
       <!-- Desktop (mockup 16): the wordmark, the level, the clock and pause; then Copy link, Best times and New game. -->
       <div class="bar wide-bar">

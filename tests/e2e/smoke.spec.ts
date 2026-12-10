@@ -482,12 +482,12 @@ test.describe("Home and New game", () => {
 
   test("the language button switches the language, and it stays chosen", async ({ page }) => {
     await page.goto("/");
-    await page.getByRole("button", { name: "Language: English. Switch to Magyar" }).click();
+    await page.getByRole("button", { name: "EN, English. Switch to Magyar" }).click();
     await expect(page.locator("html")).toHaveAttribute("lang", "hu");
     await expect(page.getByRole("button", { name: "Új játék" })).toBeVisible();
     await page.reload();
     await expect(page.getByRole("button", { name: "Új játék" })).toBeVisible();
-    await page.getByRole("button", { name: "Nyelv: magyar. Váltás erre: English" }).click();
+    await page.getByRole("button", { name: "HU, magyar. Váltás erre: English" }).click();
     await expect(page.getByRole("button", { name: "New game" })).toBeVisible();
   });
 

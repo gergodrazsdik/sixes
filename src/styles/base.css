@@ -36,6 +36,21 @@ body {
   outline-offset: 3px;
 }
 
+/* A view's heading takes focus when the view opens (src/ui/focus.ts), for screen readers: no ring. */
+h1[tabindex="-1"]:focus {
+  outline: none;
+}
+
+/* Text for screen readers only. */
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  white-space: nowrap;
+  clip-path: inset(50%);
+}
+
 /* The Animations setting off (src/ui/prefs.svelte.ts) stops them the same way. */
 :root[data-animations="off"] *,
 :root[data-animations="off"] *::before,

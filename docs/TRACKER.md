@@ -4,13 +4,12 @@ What's open and next. Agents keep it current; humans skim it. Rules are in [AGEN
 
 Legend: [ ] todo · [~] in progress · [x] done · [-] dropped · [!] blocked/needs a decision
 
-Next free IDs: T-0031, F-0012, Q-0012, MT-0003.
+Next free IDs: T-0031, F-0013, Q-0012, MT-0003.
 
 ## Now
 
 <!-- the next 3–5 items, in order; agents pick work from here -->
 
-1. T-0025 Keyboard and screen-reader pass; axe in the browser tests
 1. T-0027 Offline: service worker, manifest and icons (Q-0011)
 1. T-0026 Measure the performance targets
 1. T-0028 Hungarian catalogue review; remove `handover/`
@@ -82,7 +81,7 @@ Done when a solved puzzle shows up in best times after a reload.
 This is version 1.0.
 
 - [x] T-0024 Responsive passes: phone landscape, tablet, desktop, with screenshots against the mockups. Done 2026-12-10, [#43](https://github.com/gergodrazsdik/sixes/pull/43)
-- [ ] T-0025 Keyboard and screen-reader pass; axe in the browser tests
+- [x] T-0025 Keyboard and screen-reader pass; axe in the browser tests. Done 2026-12-10
 - [ ] T-0026 Measure the performance targets on a mid-range phone and record the numbers
 - [ ] T-0027 Offline: service worker generated at build time, web app manifest and icons (Q-0011); Home's offline tag and Settings' offline and version card (01, 12); the browser test loads the app with the network off
 - [ ] T-0028 Hungarian catalogue; then remove `handover/`, the lint exclusions for it and `tests/engine/poc-parity.test.ts` (it reads the proof of concept), and move what's still useful into `docs/`
@@ -102,6 +101,7 @@ This is version 1.0.
 - [x] F-0009 The preview cleanup's first run deleted `pr11` but failed: `az staticwebapp environment delete` waits on the operation through `Microsoft.Web/locations/staticSitesOperationStatuses/read`, a subscription-level read outside the deploy role's resource group. The script now sends the delete to the REST API without waiting. The Azure CLI error printed the deploy identity's object ID in that run's public log (an identifier, not a credential). Fixed 2026-12-09, [#12](https://github.com/gergodrazsdik/sixes/pull/12)
 - [x] F-0010 The `infra-apply` that turned the custom domain on created it in Azure (it serves, with a DigiCert certificate) and then failed waiting for the operation: azurerm polls `Microsoft.Web/locations/staticSitesOperationStatuses/read` at subscription scope, outside the apply identity's resource group, so the state doesn't hold the domain. Fix: a subscription-scoped role for the apply identity (bootstrap) with `Microsoft.Web/locations/*/read`, since Azure refuses a role that names the operation-status read itself (not a listed action), an `import` block that adopts the domain, and plan scripts that count an import as a change. As with F-0009, the Azure CLI error put an identity's object ID in the public log. Fix: [#15](https://github.com/gergodrazsdik/sixes/pull/15). Fixed 2026-12-09: the `infra-apply` after #15 imported the domain (1 imported, 0 changed)
 - [x] F-0011 Settings' Source code button opened GitHub in the app's own tab (maintainer, 2026-12-10). It now opens a new tab, and a screen reader hears "(opens in a new tab)" after the label. Fixed 2026-12-10, [#40](https://github.com/gergodrazsdik/sixes/pull/40)
+- [ ] F-0012 At 320 px wide (the smallest phones) the digit keys and tools are 40 to 42 px wide, under the 44 px target in AGENTS.md (WCAG 2.5.8 asks for 24 px, so AA holds). From 360 px they're 44 px or more. Found in T-0025
 
 ## Questions
 
