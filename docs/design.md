@@ -193,4 +193,4 @@ These states have no mockup. Propose each in its pull request with a screenshot 
   - **Offline play isn't available here:** in a browser without service workers, or where registration is refused.
 
   The last two have the panel's fill and `--line-soft` border, and the check's square is an empty `--line` outline. Their second line is the version alone.
-- The app icon (Q-0011, proposed with T-0027): a magenta neon 6 in Chakra Petch 700, in a cyan-lined tile (3% of the size) on `--ground`, both glowing like Home's tiles. The tile sits 10% in from the edges (12% for the Apple touch icon, 3% for the 32 px favicon). The maskable icon sits 22% in, inside the safe circle. `just icons` draws them.
+- The app icon (Q-0011; agreed 2026-12-10): a magenta neon 6 in Chakra Petch 700, in a cyan-lined tile (3% of the size) on `--ground`, both glowing like Home's tiles. The tile sits 10% in from the edges (12% for the Apple touch icon, 3% for the 32 px favicon). The maskable icon sits 22% in, inside the safe circle. `just icons` draws them.
