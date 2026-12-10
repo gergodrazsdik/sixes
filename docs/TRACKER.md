@@ -91,7 +91,7 @@ This is version 1.0.
 - [x] T-0033 Reset the best times (maintainer, 2026-12-10): a button on Best times, which asks first. Done 2026-12-10
 - [x] T-0034 Search and link previews: description, canonical address, Open Graph and structured data, robots.txt, sitemap.xml, llms.txt and a preview image (maintainer, 2026-12-10). Done 2026-12-10, [#51](https://github.com/gergodrazsdik/sixes/pull/51)
 - [x] T-0035 An Author button in Settings, beside Source code, that opens gergodrazsdik.com in a new tab (maintainer, 2026-12-10). Done 2026-12-10, [#53](https://github.com/gergodrazsdik/sixes/pull/53)
-- [x] T-0036 A puzzle's address holds one short code, `/play?p=17bdb`, in place of three parameters; the old links still open (maintainer, 2026-12-10; ADR 0002). Done 2026-12-10
+- [x] T-0036 A puzzle's address holds one short code, `/play?p=17bdb`, in place of three parameters; the old links still open (maintainer, 2026-12-10; ADR 0002). Done 2026-12-10, [#54](https://github.com/gergodrazsdik/sixes/pull/54)
 - [x] T-0029 A finished row that reads 1 to 6 left to right, or a column top to bottom: its digits light up in sequence with the outline (maintainer's idea, 2026-12-10; proposed in docs/design.md, "Effects"). Done 2026-12-10, [#41](https://github.com/gergodrazsdik/sixes/pull/41)
 - [x] T-0030 When the puzzle is ready, the generating board's sweep goes on over the board to its end; a board that appears without a wait sweeps once (maintainer's idea, 2026-12-10; proposed in docs/design.md, "Generating a puzzle"). Done 2026-12-10, [#42](https://github.com/gergodrazsdik/sixes/pull/42)
 
