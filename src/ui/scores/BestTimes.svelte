@@ -3,12 +3,15 @@
   Best times (docs/design.md, "Screens", 11-best-times), at /scores: the puzzles solved and how many
   without hints; per level the solves, the average and the best time with its hints, or Try it;
   the recent games. Before anything is solved (proposed): the same screen with nothing yet, and a
-  line in place of the recent games.
+  line in place of the recent games. Reset (proposed, T-0033): once anything is recorded, a button
+  under the recent games asks in a dialog, then clears the scores (the levels, the recent games and
+  the day streak); the game in progress stays.
 -->
 <script lang="ts">
   import { LEVELS, type Level } from "../../engine";
   import { dayBefore, today } from "../../game/scoring";
   import { fill } from "../../i18n/messages";
+  import Button from "../components/Button.svelte";
   import Tag from "../components/Tag.svelte";
   import IconButton from "../components/IconButton.svelte";
   import { docs } from "../docs";
@@ -20,12 +23,30 @@
   const RECENT_SHOWN = 8;
 
   const m = $derived(locale.m);
-  const scores = docs.scores.read();
+  let scores = $state.raw(docs.scores.read());
   const levels = Object.keys(LEVELS) as Level[];
   const isLevel = (value: string): value is Level => Object.hasOwn(LEVELS, value);
-  const solved = Object.values(scores.levels).reduce((n, l) => n + l.solved, 0);
-  const clean = Object.values(scores.levels).reduce((n, l) => n + l.clean, 0);
-  const recent = scores.recent.filter((r) => isLevel(r.level)).slice(0, RECENT_SHOWN);
+  const solved = $derived(Object.values(scores.levels).reduce((n, l) => n + l.solved, 0));
+  const clean = $derived(Object.values(scores.levels).reduce((n, l) => n + l.clean, 0));
+  const recent = $derived(scores.recent.filter((r) => isLevel(r.level)).slice(0, RECENT_SHOWN));
+  /** Anything to reset: a solve, a recent game or a streak. */
+  const recorded = $derived(solved > 0 || scores.recent.length > 0 || scores.streak.days > 0);
+
+  let confirm: HTMLDialogElement | undefined = $state();
+  let heading: HTMLHeadingElement | undefined = $state();
+  let resetDone = $state(false);
+
+  /** Clear the scores; the reset button goes with them, so focus goes to the heading. */
+  function reset(): void {
+    docs.scores.remove();
+    scores = docs.scores.read();
+    confirm?.close();
+    resetDone = true;
+    if (heading) {
+      heading.tabIndex = -1;
+      heading.focus();
+    }
+  }
   const now = today();
 
   function dayName(day: string): string {
@@ -47,7 +68,7 @@
         router.back();
       }}
     />
-    <h1>{m["action.bestTimes"]}</h1>
+    <h1 bind:this={heading}>{m["action.bestTimes"]}</h1>
   </div>
 
   <div class="totals">
@@ -113,7 +134,35 @@
     {/if}
   </section>
 
+  {#if recorded}
+    <button
+      class="reset"
+      type="button"
+      onclick={() => {
+        confirm?.showModal();
+      }}
+    >
+      {m["scores.reset"]}
+    </button>
+  {/if}
+  <p class="sr" role="status">{resetDone ? m["scores.resetDone"] : ""}</p>
+
   <p class="footer">{m["scores.footer"]}</p>
+
+  <dialog bind:this={confirm} aria-labelledby="reset-title" aria-describedby="reset-text">
+    <h2 id="reset-title">{m["scores.resetTitle"]}</h2>
+    <p id="reset-text">{m["scores.resetText"]}</p>
+    <div class="choices">
+      <Button
+        onclick={() => {
+          confirm?.close();
+        }}
+      >
+        {m["scores.resetCancel"]}
+      </Button>
+      <button class="confirm" type="button" onclick={reset}>{m["scores.resetConfirm"]}</button>
+    </div>
+  </dialog>
 </main>
 
 <style>
@@ -325,6 +374,94 @@
     margin: 0;
     color: var(--muted);
     font-size: 14px;
+  }
+
+  /* A quiet text button: resetting is rare, and asks first. */
+  .reset {
+    align-self: center;
+    min-height: 44px;
+    padding: 0 12px;
+    background: none;
+    border: 0;
+    color: var(--muted);
+    font: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: var(--tracking-label);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    text-transform: uppercase;
+    cursor: pointer;
+  }
+
+  .reset:hover {
+    color: var(--text);
+  }
+
+  dialog {
+    max-width: min(360px, calc(100vw - 48px));
+    padding: 20px;
+    background: var(--panel);
+    border: 1px solid var(--paint-red);
+    box-shadow: 0 0 18px rgba(255, 90, 90, 0.3);
+    color: var(--text);
+  }
+
+  dialog::backdrop {
+    background: rgba(5, 8, 11, 0.8);
+  }
+
+  dialog h2 {
+    margin: 0 0 10px;
+    color: var(--paint-red);
+    font-size: 16px;
+    font-weight: 700;
+    letter-spacing: var(--tracking-label);
+    text-transform: uppercase;
+  }
+
+  dialog p {
+    margin: 0 0 18px;
+    font-size: 15px;
+    line-height: 1.45;
+  }
+
+  .choices {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+
+  /* The secondary button's shape, in the red of a wrong digit. */
+  .confirm {
+    min-height: 52px;
+    padding: 0 12px;
+    background: var(--panel);
+    border: 1px solid var(--paint-red);
+    color: var(--paint-red);
+    font: inherit;
+    font-size: 14px;
+    font-weight: 600;
+    letter-spacing: var(--tracking-label);
+    text-transform: uppercase;
+    cursor: pointer;
+  }
+
+  .confirm:hover {
+    background: rgba(255, 90, 90, 0.12);
+  }
+
+  .confirm:active {
+    background: rgba(255, 90, 90, 0.2);
+  }
+
+  .sr {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
   }
 
   .footer {

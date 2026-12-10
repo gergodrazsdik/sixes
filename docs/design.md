@@ -193,4 +193,9 @@ These states have no mockup. Propose each in its pull request with a screenshot 
   - **Offline play isn't available here:** in a browser without service workers, or where registration is refused.
 
   The last two have the panel's fill and `--line-soft` border, and the check's square is an empty `--line` outline. Their second line is the version alone.
+- Resetting the best times (the maintainer's request, proposed with T-0033):
+  - Once anything is recorded, Best times has a quiet text button under the recent games, "Reset best times", in `--muted` with an underline.
+  - It opens a dialog: a panel with a 1 px `--paint-red` border and a soft red glow, over an 80% `--ground` backdrop. The title is in `--paint-red`, and the text says what goes and what stays.
+  - The buttons are Cancel (secondary) and Reset, which has the secondary button's shape in `--paint-red`. Esc cancels.
+  - Reset clears the levels, the recent games and the day streak, but not the game in progress. The page then shows the empty state, and focus goes to its heading.
 - The app icon (Q-0011; agreed 2026-12-10): a magenta neon 6 in Chakra Petch 700, in a cyan-lined tile (3% of the size) on `--ground`, both glowing like Home's tiles. The tile sits 10% in from the edges (12% for the Apple touch icon, 3% for the 32 px favicon). The maskable icon sits 22% in, inside the safe circle. `just icons` draws them.

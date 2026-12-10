@@ -611,6 +611,11 @@ test("the other screens", async ({ browser }) => {
     await tab.goto("/scores");
     await tab.locator("h1").waitFor();
     await shoot("best-times");
+    // Proposed (T-0033): the reset, asking first.
+    await tab.locator("button.reset").click();
+    await tab.locator("dialog[open]").waitFor();
+    await shoot("best-times-reset");
+    await tab.keyboard.press("Escape");
 
     await tab.goto("/");
     await offlineReady(tab);
