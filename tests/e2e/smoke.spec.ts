@@ -597,6 +597,46 @@ test.describe("Paused, Solved and Best times", () => {
     await expect(page.getByRole("listitem").filter({ hasText: "Today" })).toHaveCount(2);
   });
 
+  test("Best times resets after asking, and keeps the game in progress", async ({ page }) => {
+    await page.goto("/play?level=easy&seed=0");
+    await solve(page);
+    await expect(page.getByRole("heading", { name: "Solved" })).toBeVisible();
+    await page.goto("/play?level=hard&seed=1");
+    await page
+      .getByRole("gridcell", { name: /empty$/ })
+      .first()
+      .click();
+    await page.keyboard.press("2");
+    await page.goto("/scores");
+    await expect(page.getByText("1 solved · avg")).toBeVisible();
+
+    // Cancel keeps them; Esc too.
+    const reset = page.getByRole("button", { name: "Reset best times" });
+    await reset.click();
+    const dialog = page.getByRole("dialog", { name: "Reset best times?" });
+    await expect(dialog).toBeVisible();
+    await dialog.getByRole("button", { name: "Cancel" }).click();
+    await expect(dialog).toBeHidden();
+    await expect(reset).toBeFocused();
+    await reset.click();
+    await page.keyboard.press("Escape");
+    await expect(dialog).toBeHidden();
+    await expect(page.getByText("1 solved · avg")).toBeVisible();
+
+    await reset.click();
+    await dialog.getByRole("button", { name: "Reset", exact: true }).click();
+    await expect(dialog).toBeHidden();
+    await expect(page.getByText("Nothing solved yet.")).toBeVisible();
+    await expect(page.getByRole("link", { name: "Try it" })).toHaveCount(5);
+    await expect(reset).toHaveCount(0);
+    await expect(page.getByRole("heading", { level: 1 })).toBeFocused();
+    await page.reload();
+    await expect(page.getByText("Nothing solved yet.")).toBeVisible();
+    // The game in progress is still there.
+    await page.goto("/");
+    await expect(page.getByRole("link", { name: /Continue/ })).toBeVisible();
+  });
+
   test("Copy link copies the puzzle's address", async ({ page, context, baseURL }) => {
     await context.grantPermissions(["clipboard-read", "clipboard-write"]);
     await page.goto("/play?level=easy&seed=0");

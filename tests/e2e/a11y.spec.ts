@@ -71,7 +71,7 @@ test.describe("axe", () => {
     });
   }
 
-  test("Solved, and Best times with scores", async ({ page }) => {
+  test("Solved, and Best times with scores and its reset dialog", async ({ page }) => {
     await page.goto("/play?level=easy&seed=0");
     const cells = page.getByRole("gridcell");
     for (let cell = 0; cell < 36; cell++) {
@@ -82,6 +82,9 @@ test.describe("axe", () => {
     await expect(page.getByRole("heading", { level: 1 })).toHaveText("Solved");
     await clean(page);
     await page.goto("/scores");
+    await clean(page);
+    await page.getByRole("button", { name: "Reset best times" }).click();
+    await expect(page.getByRole("dialog")).toBeVisible();
     await clean(page);
   });
 });
