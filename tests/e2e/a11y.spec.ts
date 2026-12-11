@@ -50,6 +50,27 @@ test.describe("axe", () => {
     await clean(page);
   });
 
+  test("Settings with a new version waiting (T-0038)", async ({ page, context }) => {
+    // The release: the worker served with one more line.
+    let release = 0;
+    await context.route("**/sw.js", async (route) => {
+      const response = await route.fetch();
+      const headers = Object.fromEntries(
+        Object.entries(response.headers()).filter(([name]) => !/^(content-encoding|content-length|etag)$/.test(name)),
+      );
+      await route.fulfill({ status: 200, headers, body: `${await response.text()}\n// release ${String(release)}\n` });
+    });
+    await page.goto("/");
+    await expect(page.getByText("Ready offline")).toBeVisible();
+    await page.getByRole("button", { name: "Settings" }).click();
+    release = 1;
+    await page.evaluate(() => {
+      document.dispatchEvent(new Event("visibilitychange"));
+    });
+    await expect(page.getByRole("button", { name: "Update now" })).toBeVisible();
+    await clean(page);
+  });
+
   test("an older share link", async ({ page }) => {
     await page.goto("/play?level=easy&seed=0&g=999");
     await expect(page.getByRole("heading", { level: 2 })).toBeVisible();
