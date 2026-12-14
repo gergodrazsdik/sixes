@@ -3,7 +3,7 @@
 // stored whole, so a saved game resumes without the worker, whatever the generator version. A
 // position is 108 characters: 36 digits, 36 note masks (one character each) and 36 colours.
 
-import { CELLS, LEVELS, TECH_TIER, type Level, type Puzzle, type TechCounts, type TechId } from "../engine";
+import { CELLS, LEVELS, TECH_TIER, type Grid, type Level, type Puzzle, type TechCounts, type TechId } from "../engine";
 import type { SavedGame } from "../storage";
 import { COLOR_COUNT, type Position } from "./position";
 
@@ -60,13 +60,17 @@ function countsOf(stored: SavedGame["counts"]): TechCounts | null {
   return counts;
 }
 
-/** The game to resume: the puzzle, the position, the undo history, the hints, Fill notes and the time. */
+/**
+ * The game to resume: the puzzle, the position, the undo history, the hints, Fill notes, the boards
+ * past hints were given for, and the time.
+ */
 export interface Restored {
   readonly puzzle: Puzzle;
   readonly position: Position;
   readonly history: readonly Position[];
   readonly hints: number;
   readonly fills: number;
+  readonly hintsAt: readonly Grid[];
   readonly elapsed: number;
 }
 
@@ -81,6 +85,10 @@ export function restore(saved: SavedGame): Restored | null {
   const position = decodePosition(saved.position, clues);
   const history = saved.history.map((code) => decodePosition(code, clues));
   if (!position || history.some((p) => p === null)) return null;
+  // A past hint's board holds the clues; else it's dropped, and the game still resumes.
+  const hintsAt = saved.hintsAt
+    .map((code) => gridOf(code, 6))
+    .filter((g): g is Uint8Array => g !== null && clues.every((d, c) => d === 0 || g[c] === d));
   const puzzle: Puzzle = {
     level,
     puzzle: clues,
@@ -98,6 +106,7 @@ export function restore(saved: SavedGame): Restored | null {
     history: history.filter((p): p is Position => p !== null),
     hints: saved.hints,
     fills: saved.fills,
+    hintsAt,
     elapsed: saved.elapsed,
   };
 }
@@ -109,6 +118,7 @@ export function toSaved(
   history: readonly Position[],
   hints: number,
   fills: number,
+  hintsAt: readonly Grid[],
   elapsed: number,
 ): SavedGame {
   return {
@@ -125,5 +135,6 @@ export function toSaved(
     elapsed,
     hints,
     fills,
+    hintsAt: hintsAt.map(gridCode),
   };
 }

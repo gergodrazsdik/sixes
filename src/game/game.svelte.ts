@@ -69,7 +69,7 @@ export class Game {
     }
     this.clock.tick();
     this.#docs.game.write(
-      toSaved(play.puzzle, play.position, play.history, play.hints, play.fills, this.clock.seconds),
+      toSaved(play.puzzle, play.position, play.history, play.hints, play.fills, play.hintsAt, this.clock.seconds),
     );
   }
 

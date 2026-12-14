@@ -315,11 +315,15 @@ test.describe("Check and Hint", () => {
     await expect(page.getByRole("timer")).toHaveText(/^01:0/);
     await expect(page.locator("[role=gridcell][aria-selected=true]")).toHaveAccessibleName(/in the hint$/);
 
-    // The next move clears the hint.
+    // Another move leaves the hint up (T-0043); its digit, 6 in row 2, column 4, ends it.
     await page.keyboard.press("Escape");
     await page.getByRole("gridcell", { name: "Row 1, column 3, empty" }).click();
     await page.keyboard.press("2");
+    await expect(panel).toContainText(/^Hint · /);
+    await page.getByRole("gridcell", { name: /^Row 2, column 4,/ }).click();
+    await page.keyboard.press("6");
     await expect(panel).toHaveCount(0);
+    await expect(page.getByRole("button", { name: "Past hints 1" })).toBeVisible();
   });
 });
 
@@ -396,6 +400,65 @@ test("a hint of several steps shows one at a time, drawn on the board, with a ke
   await expect(page.locator("[role=gridcell][aria-selected=true]")).toHaveAccessibleName(
     "Row 4, column 6, empty, in the hint",
   );
+});
+
+// T-0043: the hint stays while the player works, ticks the steps their notes show, moves on, and
+// can be seen again, free, after it's closed, and after a reload.
+test("a hint stays while the player works, ticks done steps, and comes back free", async ({ page }) => {
+  const placed = [
+    [11, 5],
+    [18, 1],
+    [2, 1],
+    [0, 3],
+    [24, 5],
+    [27, 1],
+    [29, 2],
+    [26, 4],
+    [6, 4],
+    [12, 6],
+  ] as const;
+  await page.goto("/play?level=master&seed=1");
+  const cells = page.getByRole("gridcell");
+  for (const [cell, digit] of placed) {
+    await cells.nth(cell).click();
+    await page.keyboard.press(String(digit));
+  }
+  await page.keyboard.press("f");
+  await page.keyboard.press("h");
+  const panel = page.locator("section[role=status]");
+  const steps = panel.getByRole("group", { name: "The hint's steps" }).getByRole("button");
+  await expect(steps.nth(0)).toHaveAttribute("aria-pressed", "true");
+  const clock = page.getByRole("timer");
+  await expect(clock).toHaveText(/^03:0/);
+
+  // The claiming step by hand: 6 out of r6c4 and r6c6. It's ticked, and the hint moves on.
+  await page.keyboard.press("n");
+  for (const name of [/^Row 6, column 4,/, /^Row 6, column 6,/]) {
+    await page.getByRole("gridcell", { name }).click();
+    await page.keyboard.press("6");
+  }
+  await page.keyboard.press("n");
+  await expect(steps.nth(0)).toHaveAccessibleName("Step 1: locked candidates (claiming), done");
+  await expect(steps.nth(1)).toHaveAttribute("aria-pressed", "true");
+
+  // H goes to the next step, free.
+  await page.keyboard.press("h");
+  await expect(steps.nth(2)).toHaveAttribute("aria-pressed", "true");
+  await expect(clock).toHaveText(/^03:0/);
+
+  // Closed, it's under Past hints, free: no penalty tag, and the clock doesn't move.
+  await panel.getByRole("button", { name: "Close" }).click();
+  await expect(panel).toHaveCount(0);
+  await page.getByRole("button", { name: "Past hints 1" }).click();
+  await expect(panel).toContainText(/^Past hint · turbot fish/);
+  await expect(panel).toContainText("Hint 1 of 1");
+  await expect(panel).not.toContainText("+01:00");
+  await expect(clock).toHaveText(/^03:0/);
+
+  // After a reload too.
+  await page.reload();
+  await page.getByRole("button", { name: "Past hints 1" }).click();
+  await expect(panel).toContainText(/^Past hint · turbot fish/);
 });
 
 test.describe("effects", () => {
