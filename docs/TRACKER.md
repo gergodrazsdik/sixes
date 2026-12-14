@@ -4,7 +4,7 @@ What's open and next. Agents keep it current; humans skim it. Rules are in [AGEN
 
 Legend: [ ] todo · [~] in progress · [x] done · [-] dropped · [!] blocked/needs a decision
 
-Next free IDs: T-0040, F-0015, Q-0013, MT-0003.
+Next free IDs: T-0040, F-0016, Q-0013, MT-0003.
 
 ## Now
 
@@ -116,6 +116,7 @@ This is version 1.0.
 - [x] F-0012 At 320 px wide (the smallest phones) the digit keys and tools are 40 to 42 px wide, under the 44 px target in AGENTS.md (WCAG 2.5.8 asks for 24 px, so AA holds). From 360 px they're 44 px or more. Found in T-0025, [#44](https://github.com/gergodrazsdik/sixes/pull/44). Fixed 2026-12-10: below 360 px the play screen's side margins and the keys' and tools' gaps narrow, so they're 44 px wide at 320 px, [#55](https://github.com/gergodrazsdik/sixes/pull/55)
 - [x] F-0013 Opened in the browser, robots.txt and sitemap.xml showed the game (maintainer, 2026-12-10): the service worker answered every page load with the app's page. It now does that only for the app's views, and leaves files to the server. Fixed 2026-12-10, [#58](https://github.com/gergodrazsdik/sixes/pull/58)
 - [x] F-0014 The live llms.txt showed "6Ã—6" for "6×6" (maintainer, 2026-12-10): the host sent `.txt` as `text/plain` with no charset, so browsers didn't read it as UTF-8. `staticwebapp.config.json` now names UTF-8 for `.txt` and `.xml`, and `vite preview` sends the host's content types, so the smoke test checks them. Fixed 2026-12-10, [#62](https://github.com/gergodrazsdik/sixes/pull/62)
+- [!] F-0015 The infra workflows' logs, which anyone can read in a public repository, show the state storage account's and Key Vault's names: `infra-plan`, `infra-apply` and `drift` pass the repository variables `TF_STATE_STORAGE_ACCOUNT` and `TF_STATE_KEY_VAULT_URI` to OpenTofu as `TF_VAR_*`, and GitHub prints a step's environment, unmasked for variables, at the top of every step (found 2026-12-14 in a `drift` run). The repository has only `<suffix>`, as AGENTS.md asks. Access still needs Entra ID (shared keys off, Key Vault RBAC), so the names only make the endpoints known. Proposed fix: the bootstrap turns those two values into repository and Dependabot secrets, which GitHub masks; the workflows read them as `secrets.*` and gate their jobs on `vars.TF_STATE_RESOURCE_GROUP` instead (an `if:` can't read secrets); the resource groups and the hostname, already in the repository, stay variables. The maintainer runs `just bootstrap-apply` before merging it. Older runs' logs keep the names until they expire or are deleted. hu-transit-mcp-remote and weesite pass their state names the same way
 
 ## Questions
 
