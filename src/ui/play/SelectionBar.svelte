@@ -80,8 +80,10 @@
     cursor: pointer;
   }
 
-  .clear:hover {
-    border-color: var(--cyan);
+  @media (hover: hover) {
+    .clear:hover {
+      border-color: var(--cyan);
+    }
   }
 
   .clear:active {

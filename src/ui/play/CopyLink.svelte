@@ -78,8 +78,10 @@
     cursor: pointer;
   }
 
-  .quiet:hover {
-    color: var(--text);
+  @media (hover: hover) {
+    .quiet:hover {
+      color: var(--text);
+    }
   }
 
   .sr {

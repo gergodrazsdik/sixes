@@ -136,8 +136,10 @@
     cursor: pointer;
   }
 
-  .level:hover {
-    border-color: var(--cyan);
+  @media (hover: hover) {
+    .level:hover {
+      border-color: var(--cyan);
+    }
   }
 
   .level.chosen {

@@ -70,7 +70,9 @@
     background: var(--cyan);
   }
 
-  .switch:hover {
-    border-color: var(--cyan);
+  @media (hover: hover) {
+    .switch:hover {
+      border-color: var(--cyan);
+    }
   }
 </style>

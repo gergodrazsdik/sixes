@@ -219,6 +219,19 @@ test.describe("several cells", () => {
       await expect(selected(page)).toHaveCount(3);
       await expect(page.getByRole("status")).toHaveText("3 cells selected");
     });
+
+    // F-0016: a touch screen keeps hover on the last control tapped; it mustn't look on.
+    test("Notes tapped on and off looks like the other tools", async ({ page }) => {
+      await page.goto("/play?level=easy&seed=0");
+      const notes = page.getByRole("button", { name: "Notes" });
+      const border = (name: string): Promise<string> =>
+        page.getByRole("button", { name }).evaluate((el) => getComputedStyle(el).borderColor);
+      await notes.tap();
+      await expect(notes).toHaveAttribute("aria-pressed", "true");
+      await notes.tap();
+      await expect(notes).toHaveAttribute("aria-pressed", "false");
+      expect(await border("Notes")).toBe(await border("Erase"));
+    });
   });
 });
 

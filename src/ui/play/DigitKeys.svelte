@@ -137,8 +137,10 @@
     text-transform: uppercase;
   }
 
-  .key:hover {
-    border-color: var(--cyan);
+  @media (hover: hover) {
+    .key:hover {
+      border-color: var(--cyan);
+    }
   }
 
   .key:active {

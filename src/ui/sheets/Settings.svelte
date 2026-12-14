@@ -249,8 +249,10 @@
     border-left: 1px solid var(--line);
   }
 
-  .segment:hover {
-    background: var(--cyan-fill);
+  @media (hover: hover) {
+    .segment:hover {
+      background: var(--cyan-fill);
+    }
   }
 
   .segment.chosen {

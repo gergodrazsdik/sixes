@@ -315,8 +315,10 @@
     text-transform: uppercase;
   }
 
-  .try:hover {
-    color: var(--text);
+  @media (hover: hover) {
+    .try:hover {
+      color: var(--text);
+    }
   }
 
   h2 {
@@ -394,8 +396,10 @@
     cursor: pointer;
   }
 
-  .reset:hover {
-    color: var(--text);
+  @media (hover: hover) {
+    .reset:hover {
+      color: var(--text);
+    }
   }
 
   dialog {
@@ -447,8 +451,10 @@
     cursor: pointer;
   }
 
-  .confirm:hover {
-    background: rgba(255, 90, 90, 0.12);
+  @media (hover: hover) {
+    .confirm:hover {
+      background: rgba(255, 90, 90, 0.12);
+    }
   }
 
   .confirm:active {

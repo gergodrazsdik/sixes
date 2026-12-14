@@ -6,7 +6,7 @@
 
   Several cells (docs/BRIEF.md, "Responsive layout"): drag with a mouse or pen, Ctrl-click (or
   Cmd-click), or Shift with the arrows (PlayScreen). On touch a tap selects one cell and a swipe
-  scrolls the page; a long press (400 ms, with a cue filling the cell) starts selecting, and the
+  scrolls the page; a long press (250 ms, with a cue filling the cell) starts selecting, and the
   drag that follows adds the cells it crosses.
 
   Hint and Check (design.md, "The board"): a hint's cells in amber, the cells it reads outlined and
@@ -47,7 +47,7 @@
 
   const SIX = [0, 1, 2, 3, 4, 5];
   /** How long a finger rests on a cell before the board starts selecting. */
-  const LONG_PRESS_MS = 400;
+  const LONG_PRESS_MS = 250;
   /** How far a finger may move during the press before it counts as a swipe. */
   const SLOP_PX = 10;
 
@@ -267,6 +267,7 @@
     aria-label={m["board.label"]}
     aria-multiselectable="true"
     tabindex="-1"
+    style:--press-ms="{LONG_PRESS_MS}ms"
     {onpointerdown}
     oncontextmenu={(event) => {
       event.preventDefault();
@@ -426,7 +427,7 @@
   .pressing {
     background: rgba(56, 225, 255, 0.08);
     box-shadow: inset 0 0 0 1px var(--line);
-    animation: press 400ms linear both;
+    animation: press var(--press-ms) linear both;
   }
 
   @keyframes press {

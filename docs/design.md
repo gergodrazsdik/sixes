@@ -61,7 +61,7 @@ Measured contrast: `--text` on `--panel` 15:1 or better, `--muted` on `--ground`
 | State | How it looks |
 | --- | --- |
 | Keyboard focus | A 2 px `--text` outline, 3 px outside the control, on every control. It shows for keyboard focus only (`:focus-visible`), and differs from the cyan lines and the magenta selection |
-| Hover | Secondary and icon buttons: the line goes from `--line` to full `--cyan` |
+| Hover | Secondary and icon buttons: the line goes from `--line` to full `--cyan`. Only where the pointer can hover (`@media (hover: hover)`): a touch screen keeps hover on the last control tapped, so Notes looked still on after it was turned off (F-0016) |
 | Pressed | Secondary and icon buttons: the `rgba(56, 225, 255, 0.16)` fill of a control that's on (`--cyan-fill`). The primary button drops its glow |
 | Disabled | A `--line-soft` line, `--dim` text and icon, no fill and no glow, like a digit key whose six are placed. Disabled Undo is this |
 | A view's heading, focused | No ring (T-0025). A new view, or Paused and Solved taking the play screen's place, moves focus to its level-one heading, so a screen reader says where the player is and Tab starts from the top. The heading isn't a control, so it shows nothing |
@@ -79,7 +79,7 @@ A 6×6 grid on `--panel` with a 1.5 px cyan border and the cyan glow. Thin lines
 | Row, column and box of the selected cell | fill `rgba(56, 225, 255, 0.07)` |
 | Digit spotlight | cells holding the spotlit digit get `rgba(255, 178, 62, 0.16)`; notes of that digit become amber blocks with `--ground` text, bold |
 | Several cells selected | each gets an inset 2 px cyan outline and `rgba(56, 225, 255, 0.16)` |
-| Long press, before a touch drag selects | while a finger rests on a cell, it grows over the 400 ms from no fill to the look of a cell among several selected. Agreed 2026-12-09 (Q-0004) |
+| Long press, before a touch drag selects | while a finger rests on a cell, it grows over the 250 ms from no fill to the look of a cell among several selected. Agreed 2026-12-09 (Q-0004); 250 ms in place of the brief's 400 since 2026-12-14 (maintainer, F-0017) |
 | Hint: cells the step reads | inset 2 px amber outline, fill `rgba(255, 178, 62, 0.1)`; the candidate the step is about is an amber block |
 | Hint: cell the step changes | inset 2 px amber outline, fill `rgba(255, 178, 62, 0.3)`; a candidate it removes is struck through in `--text`, bold |
 | Coloured cell | its tint replaces the fill; outlines still apply on top |
