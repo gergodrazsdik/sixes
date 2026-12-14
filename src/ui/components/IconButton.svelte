@@ -46,8 +46,10 @@
   }
 
   /* docs/design.md, "Control states", as the secondary button. */
-  .icon-button:hover {
-    border-color: var(--cyan);
+  @media (hover: hover) {
+    .icon-button:hover {
+      border-color: var(--cyan);
+    }
   }
 
   .icon-button:active {

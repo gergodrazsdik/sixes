@@ -171,8 +171,10 @@
     color: var(--cyan);
   }
 
-  .tool:hover {
-    border-color: var(--cyan);
+  @media (hover: hover) {
+    .tool:hover {
+      border-color: var(--cyan);
+    }
   }
 
   .tool:active,

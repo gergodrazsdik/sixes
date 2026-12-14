@@ -224,7 +224,7 @@ test("play with several cells", async ({ browser }) => {
   const cdp = await context.newCDPSession(tab);
   const point = { x: box.x + box.width / 2, y: box.y + box.height / 2 };
   await cdp.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [point] });
-  await tab.waitForTimeout(220);
+  await tab.waitForTimeout(125);
   await tab.screenshot({ path: `${out}/app-play-long-press.png`, clip: { x: 0, y: 200, width: 390, height: 400 } });
   await cdp.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
   await context.close();

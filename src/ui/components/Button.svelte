@@ -107,8 +107,10 @@
   }
 
   /* docs/design.md, "Control states": hover brings the line to full cyan; pressing fills it like a tool that's on. */
-  .secondary:hover {
-    border-color: var(--cyan);
+  @media (hover: hover) {
+    .secondary:hover {
+      border-color: var(--cyan);
+    }
   }
 
   .secondary:active {

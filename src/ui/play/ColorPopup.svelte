@@ -72,8 +72,10 @@
     cursor: pointer;
   }
 
-  .swatch:hover {
-    box-shadow: 0 0 10px var(--hue);
+  @media (hover: hover) {
+    .swatch:hover {
+      box-shadow: 0 0 10px var(--hue);
+    }
   }
 
   .none {
@@ -85,8 +87,10 @@
     color: var(--muted);
   }
 
-  .none:hover {
-    border-color: var(--cyan);
-    box-shadow: none;
+  @media (hover: hover) {
+    .none:hover {
+      border-color: var(--cyan);
+      box-shadow: none;
+    }
   }
 </style>

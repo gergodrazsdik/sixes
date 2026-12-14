@@ -250,8 +250,10 @@
     cursor: pointer;
   }
 
-  .language:hover {
-    border-color: var(--cyan);
+  @media (hover: hover) {
+    .language:hover {
+      border-color: var(--cyan);
+    }
   }
 
   .language:active {
@@ -374,8 +376,10 @@
     text-decoration: none;
   }
 
-  .continue:hover {
-    border-color: var(--cyan);
+  @media (hover: hover) {
+    .continue:hover {
+      border-color: var(--cyan);
+    }
   }
 
   .continue-text {
