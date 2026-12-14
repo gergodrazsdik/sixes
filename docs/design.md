@@ -74,14 +74,13 @@ A 6×6 grid on `--panel` with a 1.5 px cyan border and the cyan glow. Thin lines
 | --- | --- |
 | Clue | `--text`, 600 weight, 29 px |
 | Your digit | magenta, 500 weight, 29 px, magenta glow. On a coloured cell `#FF9CCB`, so it stays readable |
-| Notes | a 3×2 grid of small digits, 11.5 px, `--muted` (15 px on desktop). On a coloured or hint-target cell `#D2E4EC` |
+| Notes | a 3×2 grid of small digits, 11.5 px, `--muted` (15 px on desktop). On a coloured cell `#D2E4EC` |
 | Selected cell | fill `rgba(255, 61, 154, 0.2)`, inset 2 px magenta outline |
 | Row, column and box of the selected cell | fill `rgba(56, 225, 255, 0.07)` |
 | Digit spotlight | cells holding the spotlit digit get `rgba(255, 178, 62, 0.16)`; notes of that digit become amber blocks with `--ground` text, bold |
 | Several cells selected | each gets an inset 2 px cyan outline and `rgba(56, 225, 255, 0.16)` |
 | Long press, before a touch drag selects | while a finger rests on a cell, it grows over the 250 ms from no fill to the look of a cell among several selected. Agreed 2026-12-09 (Q-0004); 250 ms in place of the brief's 400 since 2026-12-14 (maintainer, F-0017) |
-| Hint: cells the step reads | inset 2 px amber outline, fill `rgba(255, 178, 62, 0.1)`; the candidate the step is about is an amber block |
-| Hint: cell the step changes | inset 2 px amber outline, fill `rgba(255, 178, 62, 0.3)`; a candidate it removes is struck through in `--text`, bold |
+| Hint | drawn on the board, one step at a time: see "A hint on the board" below |
 | Coloured cell | its tint replaces the fill; outlines still apply on top |
 | Wrong digit, after Check | fill `#582D33` (the red tint), inset 2 px `#FF5A5A` outline (magenta if selected), the digit in `#FF5A5A` with a red glow. The cell flashes `#FF5A5A` at 60% three times in a second, on every Check (not with reduced motion or the Animations setting off). The panel says how many are wrong and the spoken label says "wrong", so colour is not the only signal. Agreed 2026-12-09 (Q-0003) |
 | Repeated digit | a digit that repeats one in its row, column or box is `#FF5A5A` with a red glow, at once, without Check |
@@ -100,6 +99,15 @@ The spotlight follows the selected cell's digit, or the digit pressed while noth
 | Purple | `#B07CFF` | `#403764` | `#7357AB` |
 
 On every tint, clue digits are at 6.7:1 or better, `#FF9CCB` at 3.9:1 or better (large text) and notes in `#D2E4EC` at 5.7:1 or better. The spoken label of a coloured cell names its colour.
+
+### A hint on the board
+
+Agreed 2026-12-14 (T-0042), after screenshots of every technique; it replaced amber cell fills and amber blocks on candidates, which showed every step at once. The board draws the step the hint panel shows, in two layers measured from the cells and their notes:
+
+- **Under the cells**, so digits and notes stay readable on top: a 2 px dashed amber outline round the unit the step reasons in (1.5 px at half strength for a unit it only mentions); a 2.5 px solid amber line for a strong link (one of the two is the digit) and a 2 px dashed one for a weak link (they see each other, so not both), with arrowheads along an XY-chain; dotted `--paint-red` lines from a candidate it removes to the candidates that remove it; and for a hidden single, a dotted amber beam from each digit that keeps the digit out of the unit's other cells. A line between cells that aren't neighbours bends, links to one side and the red lines to the other, so lines along one row or column don't lie on each other.
+- **Over the cells:** a 2 px amber ring (round, filled `rgba(255, 178, 62, 0.12)`) round each candidate the step uses, or round a digit on the board it reads; a `--paint-red` cross on each candidate it removes; a smaller `--muted` cross on one an earlier step of the same hint removed; the cells a beam blocks veiled; and the cell to fill covered, outlined in amber, with the digit in amber.
+
+The cell to fill is selected when the hint's last step is shown, not before.
 
 ## Keys and tools
 
@@ -123,7 +131,7 @@ Notes mode and a selection of several cells leave the keys as they are: the lit 
 
 **Selection bar.** With several cells selected, a bar appears under the tools: `rgba(56, 225, 255, 0.08)` fill, 1 px cyan border, "3 cells selected", one line of help, and a Clear button.
 
-**Hint panel.** `--panel`, 1 px amber border, soft amber glow. Heading "Hint · technique name" in amber, a `+01:00` tag at the right, then the explanation in `--text`. On a phone it sits under the tools; on desktop in the right column. The minute is added to the clock as soon as the hint is taken, so the clock always shows the score so far.
+**Hint panel.** `--panel`, 1 px amber border, soft amber glow. Heading "Hint · technique name" in amber, a `+01:00` tag at the right, then the explanation in `--text`. A hint of several steps (T-0042) shows one at a time: a row of 44 px numbered step buttons (the shown one amber with an amber fill, earlier ones `--dim`) and Next step at the right, then that step's sentence led by its technique's name in bold. Under the sentence, a key in 12 px `--muted` names only the symbols that step draws ("used", "one of the two", "not both", "ruled out", "keeps it out", "ruled out before"); How to play lists them all with a sentence each. With the key, a hint of several steps can be a little taller than a phone's screen; the page scrolls and the board stays in view. On a phone it sits under the tools; on desktop in the right column. The minute is added to the clock as soon as the hint is taken, so the clock always shows the score so far.
 
 **Check and Solved panels.** Agreed 2026-12-09 (Q-0004): the hint panel's shape in cyan (1 px `--cyan` border, soft cyan glow, cyan heading). Check says how many cells are left, or turns red (`#FF5A5A` border, glow and heading) and says how many digits are wrong. Solved says the time; the Solved screen replaces it in T-0023.
 

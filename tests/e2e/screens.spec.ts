@@ -152,6 +152,51 @@ test("play with the notes filled", async ({ browser }) => {
   }
 });
 
+// A hint of several steps (T-0042): each step of a turbot fish hint at the phone, the turbot step
+// sideways, on desktop and in Hungarian. Master, seed 1, after these ten digits, with the notes filled.
+test("play with a hint of several steps", async ({ browser }) => {
+  const placed = [
+    [11, 5],
+    [18, 1],
+    [2, 1],
+    [0, 3],
+    [24, 5],
+    [27, 1],
+    [29, 2],
+    [26, 4],
+    [6, 4],
+    [12, 6],
+  ] as const;
+  for (const [viewport, locale, suffix, all] of [
+    [viewports[0], "en-GB", "", true],
+    [viewports[1], "en-GB", "-landscape", false],
+    [viewports[2], "en-GB", "-desktop", false],
+    [viewports[0], "hu-HU", "-hu", false],
+  ] as const) {
+    const context = await browser.newContext({ viewport, deviceScaleFactor: 2, locale });
+    const tab = await context.newPage();
+    await tab.goto("/play?level=master&seed=1");
+    await boardReady(tab);
+    const cells = tab.locator("[role=gridcell]");
+    for (const [cell, digit] of placed) {
+      await cells.nth(cell).click();
+      await tab.keyboard.press(String(digit));
+    }
+    await tab.keyboard.press("f");
+    await tab.keyboard.press("Escape");
+    await tab.keyboard.press("h");
+    const steps = tab.locator(".steps button");
+    for (const step of all ? [0, 1, 2] : [1]) {
+      await steps.nth(step).click();
+      await tab.screenshot({
+        path: `${out}/app-play-hint-steps-${String(step + 1)}${suffix}.png`,
+        fullPage: true,
+      });
+    }
+    await context.close();
+  }
+});
+
 // The generating state (design.md, "Generating a puzzle"): a stand-in worker that only counts its
 // tries up to 37, so the board's place is held for the shot and a five-second video of the motion.
 test("play while the puzzle is made", async ({ browser }) => {

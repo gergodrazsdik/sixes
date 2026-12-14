@@ -92,6 +92,8 @@ export class Play {
   canUndo = $state(false);
   /** Hint's or Check's marks, cleared by the next move. */
   marks = $state.raw<Marks | null>(null);
+  /** Which of the hint's steps the board draws and the panel tells. */
+  hintStep = $state(0);
   /** Hints given; each adds a minute to the time (scoring.ts). */
   hints = $state(0);
   /** Times Fill notes was used; each adds two minutes (scoring.ts). */
@@ -197,8 +199,7 @@ export class Play {
     if (!steps?.length || this.position !== position) return;
     this.hints += 1;
     this.marks = { kind: "hint", steps, position };
-    const last = steps.at(-1);
-    if (last && "place" in last) this.select(last.place[0]);
+    this.showHintStep(0);
   }
 
   /**
@@ -210,6 +211,18 @@ export class Play {
     const before = this.position;
     this.#apply(fillNotes(before));
     if (this.position !== before) this.fills += 1;
+  }
+
+  /**
+   * Show a step of the hint on the board, clamped to its steps. The last step's cell to fill is
+   * selected when that step is shown, not before, so the selection doesn't sit in the earlier ones.
+   */
+  showHintStep(index: number): void {
+    if (this.marks?.kind !== "hint") return;
+    const steps = this.marks.steps;
+    this.hintStep = Math.max(0, Math.min(index, steps.length - 1));
+    const shown = steps[this.hintStep];
+    if (this.hintStep === steps.length - 1 && shown && "place" in shown) this.select(shown.place[0]);
   }
 
   isChosen(cell: number): boolean {

@@ -8,6 +8,8 @@
   import Icon from "../components/Icon.svelte";
   import IconButton from "../components/IconButton.svelte";
   import type { IconName } from "../components/icons";
+  import HintKey from "../play/HintKey.svelte";
+  import { KEY_ITEMS } from "../play/hintDrawing";
   import { locale } from "../locale.svelte";
   import { router } from "../router.svelte";
 
@@ -72,6 +74,12 @@
         </li>
       {/each}
     </ul>
+  </section>
+
+  <section aria-labelledby="key-title">
+    <h3 id="key-title">{m["help.keyTitle"]}</h3>
+    <p class="intro">{m["help.keyIntro"]}</p>
+    <HintKey {m} items={KEY_ITEMS} long />
   </section>
 
   <div class="start">
@@ -166,6 +174,13 @@
     font-weight: 700;
     letter-spacing: var(--tracking-label);
     text-transform: uppercase;
+  }
+
+  .intro {
+    margin: 0 0 12px;
+    color: var(--muted);
+    font-size: 14px;
+    line-height: 1.45;
   }
 
   .tools {
