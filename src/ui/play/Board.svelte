@@ -9,6 +9,9 @@
   scrolls the page; a long press (250 ms, with a cue filling the cell) starts selecting, and the
   drag that follows adds the cells it crosses.
 
+  A double tap or double click on an empty cell whose notes hold one digit puts that digit in
+  (T-0040).
+
   Hint and Check (design.md, "The board"): a hint's cells in amber, the cells it reads outlined and
   the cells it changes filled, with the candidates it's about as amber blocks and the ones it removes
   struck through (where the player has noted them). Wrong digits after Check are struck through;
@@ -50,6 +53,8 @@
   const LONG_PRESS_MS = 250;
   /** How far a finger may move during the press before it counts as a swipe. */
   const SLOP_PX = 10;
+  /** The most time between the two taps or clicks of a double tap. */
+  const DOUBLE_TAP_MS = 350;
 
   /** Seconds between the stages of a celebration. */
   const STAGE_GAP_S = 0.62;
@@ -65,6 +70,8 @@
   let dragging = false;
   /** Until then, clicks belong to a drag that just ended and are swallowed. */
   let swallowUntil = 0;
+  /** The last tap or click on a cell, to tell a double tap. */
+  let lastTap: { cell: number; at: number } | null = null;
   /** The cell that takes the tab stop: the selected one, else the first. */
   const tabCell = $derived(play.selected ?? 0);
 
@@ -130,12 +137,23 @@
     return cell ? Number(cell.dataset.cell) : null;
   }
 
+  /** A tap or click on a cell: the second on the same cell in a short time places its only note. */
+  function tap(cell: number): void {
+    const at = performance.now();
+    const double = lastTap?.cell === cell && at - lastTap.at < DOUBLE_TAP_MS;
+    lastTap = double ? null : { cell, at };
+    if (double) play.placeNote(cell);
+    else play.select(cell);
+  }
+
   function onpointerdown(event: PointerEvent): void {
     if (event.pointerType === "touch" || event.button !== 0) return;
     const cell = cellAt(event.clientX, event.clientY);
     if (cell === null) return;
-    if ((event.ctrlKey || event.metaKey) && play.selected !== null) play.toggle(cell);
-    else play.select(cell);
+    if ((event.ctrlKey || event.metaKey) && play.selected !== null) {
+      lastTap = null;
+      play.toggle(cell);
+    } else tap(cell);
     dragging = true;
     swallowUntil = Infinity;
   }
@@ -303,7 +321,7 @@
             aria-selected={chosen}
             aria-label={label(cell)}
             onclick={() => {
-              play.select(cell);
+              tap(cell);
             }}
             onkeydown={() => {
               /* keys are handled for the whole screen (PlayScreen) */
@@ -386,6 +404,8 @@
     cursor: pointer;
     user-select: none;
     -webkit-touch-callout: none;
+    /* A double tap places a note (T-0040): it mustn't zoom. Pinching still does. */
+    touch-action: manipulation;
   }
 
   .row .cell:last-child {

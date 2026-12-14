@@ -5,7 +5,7 @@
 // game.svelte.ts.
 
 import { boxOf, colOf, rowOf, type Grid, type Puzzle, type Step } from "../engine";
-import { enterDigit, erase, isClue, paint, sees, startPosition, valueAt, type Position } from "./position";
+import { enterDigit, erase, isClue, noteDigits, paint, sees, startPosition, valueAt, type Position } from "./position";
 
 /** Undo steps kept, as in the proof of concept. */
 export const HISTORY_LIMIT = 150;
@@ -249,10 +249,27 @@ export class Play {
       this.spotDigit = this.spotDigit === digit ? null : digit;
       return;
     }
+    this.#enter(this.chosen, digit, this.notesMode);
+  }
+
+  /**
+   * A double tap or double click on a cell: if it's empty and its notes hold one digit, put that
+   * digit in, as a digit key would outside notes mode. The cell is selected either way.
+   */
+  placeNote(cell: number): void {
+    this.select(cell);
+    const notes = noteDigits(this.position, cell);
+    const digit = notes[0];
+    if (notes.length !== 1 || digit === undefined || valueAt(this.position, cell) !== 0) return;
+    this.#enter([cell], digit, false);
+  }
+
+  /** A digit into the cells, or a note; the cursor's cell is the one a placed digit celebrates. */
+  #enter(cells: readonly number[], digit: number, asNote: boolean): void {
     // A solved board is finished: digits and Erase do nothing, as in the proof of concept.
-    if (this.solved) return;
+    if (this.solved || this.selected === null) return;
     const before = this.position;
-    this.#apply(enterDigit(before, this.chosen, digit, this.notesMode));
+    this.#apply(enterDigit(before, cells, digit, asNote));
     const cell = this.selected;
     if (this.position !== before && valueAt(this.position, cell) === digit && valueAt(before, cell) !== digit)
       this.#celebrate(before, cell, digit);

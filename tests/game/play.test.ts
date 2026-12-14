@@ -110,6 +110,43 @@ describe("several cells", () => {
   });
 });
 
+describe("a double tap", () => {
+  it("puts in a cell's only note, in notes mode too, in one undo step", () => {
+    const play = start();
+    play.select(1);
+    play.toggleNotes();
+    play.press(4);
+    play.select(2);
+    play.press(4); // the same digit noted in a cell cell 1 sees
+    play.placeNote(1);
+    expect(play.selected).toBe(1);
+    expect(valueAt(play.position, 1)).toBe(4);
+    expect(hasNote(play.position, 1, 4)).toBe(false);
+    expect(hasNote(play.position, 2, 4)).toBe(false);
+    expect(play.celebration?.cell).toBe(1);
+    play.undo();
+    expect(valueAt(play.position, 1)).toBe(0);
+    expect(hasNote(play.position, 1, 4)).toBe(true);
+  });
+
+  it("only selects a cell with two notes, none, a digit or a clue", () => {
+    const play = start();
+    play.select(1);
+    play.toggleNotes();
+    play.press(2);
+    play.press(4);
+    play.select(3);
+    play.toggleNotes();
+    play.press(3);
+    const before = play.position;
+    for (const cell of [1, 2, 3, 0]) {
+      play.placeNote(cell);
+      expect(play.selected).toBe(cell);
+    }
+    expect(play.position).toBe(before);
+  });
+});
+
 describe("colours", () => {
   it("paint the selected cells, clues included, and undo with the rest", () => {
     const play = start();

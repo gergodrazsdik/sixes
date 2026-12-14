@@ -235,6 +235,43 @@ test.describe("several cells", () => {
   });
 });
 
+// T-0040: a double tap or double click on a cell whose notes hold one digit puts it in.
+test.describe("a cell's only note", () => {
+  // Easy, seed 0: row 1 is 6 4 2 3 1 5 solved, and columns 2 to 5 are open.
+  const cell = (page: Page, content: string): Locator =>
+    page.getByRole("gridcell", { name: `Row 1, column 2, ${content}` });
+
+  const noteFour = async (page: Page): Promise<void> => {
+    await page.goto("/play?level=easy&seed=0");
+    await cell(page, "empty").click();
+    await page.keyboard.press("n");
+    await page.keyboard.press("4");
+    await page.keyboard.press("n");
+    await expect(cell(page, "notes 4")).toBeVisible();
+  };
+
+  test("goes in with a double click", async ({ page }) => {
+    await noteFour(page);
+    await cell(page, "notes 4").dblclick();
+    await expect(cell(page, "your 4")).toBeVisible();
+  });
+
+  test.describe("on touch", () => {
+    test.use({ hasTouch: true });
+
+    test("goes in with a double tap, and one tap only selects", async ({ page }) => {
+      await noteFour(page);
+      await page.waitForTimeout(400);
+      await cell(page, "notes 4").tap();
+      await expect(cell(page, "notes 4")).toHaveAttribute("aria-selected", "true");
+      await page.waitForTimeout(400);
+      await cell(page, "notes 4").tap();
+      await cell(page, "notes 4").tap();
+      await expect(cell(page, "your 4")).toBeVisible();
+    });
+  });
+});
+
 test.describe("Check and Hint", () => {
   // Easy, seed 0. The solution's row 1 is 6 4 2 3 1 5.
   test("Check marks a wrong digit; Hint first points at it, then explains a step and costs a minute", async ({
