@@ -4,10 +4,10 @@
 # (GHSA-9w56-46f6-3qhx, GHSA-89v8-rhwq-hf77) fixed in 1.0.9; Checkov runs with 1.0.9 (checked on
 # Weesite's infra/app). Drop the override once Checkov allows a fixed asteval. To change a version, edit the
 # lines in the commands and run them here: uv keeps the versions this file already pins where they
-# still fit, so only what the change needs moves; take a release at least 7 days old, a major too,
-# as Dependabot does elsewhere. cyclonedx-python-lib is held at 11.12.0 while 11.13.0 (2026-11-26) waits;
-# drop that line once it's 7 days old.
-#   printf 'checkov==3.4.7\nrust-just==1.59.0\ncyclonedx-python-lib==11.12.0\n' > in.txt
+# still fit, so only what the change needs moves (to move one of Checkov's dependencies, add
+# --upgrade-package <name>); take a release at least 7 days old, a major too, as Dependabot does
+# elsewhere: --exclude-newer <date a week ago> makes uv keep to that.
+#   printf 'checkov==3.4.7\nrust-just==1.59.0\n' > in.txt
 #   printf 'asteval==1.0.9\n' > overrides.txt
 #   uv pip compile in.txt --override overrides.txt --python-version 3.12 --python-platform x86_64-unknown-linux-gnu --generate-hashes --no-header -o requirements.txt
 aiodns==3.6.1 \
@@ -570,12 +570,10 @@ contextlib2==21.6.0 \
     --hash=sha256:3fbdb64466afd23abaf6c977627b75b6139a5a3e8ce38405c5b413aed7a0471f \
     --hash=sha256:ab1e2bfe1d01d968e1b7e8d9023bc51ef3509bba217bb730cee3827e1ee82869
     # via schema
-cyclonedx-python-lib==11.12.0 \
-    --hash=sha256:0e807521a921a5c3cb8ce1153f8a61d29eedfe76a46aac2796b7c6b573391a54 \
-    --hash=sha256:16767c4039de90c04e9f03348f8f0ed4b8ff842eaa7eefcad3a95685f970dacf
-    # via
-    #   -r in.txt
-    #   checkov
+cyclonedx-python-lib==11.14.0 \
+    --hash=sha256:c0ead422aba6888b749fa167e05fb08914d08eca54e68790099efd68637263f6 \
+    --hash=sha256:c8b4bf9c27c560e501b2070bb3f2513b653d65351e8516ae88fe3788efda30b9
+    # via checkov
 decorator==5.3.1 \
     --hash=sha256:4cbcdd55a6efadb9dbea26b858f4fb3264567b52d69ca0d25b721b553f60ea82 \
     --hash=sha256:f47fe6fdbd2edd623ecfe36875d37aba411624e2670dd395dddae1358689bb3c
