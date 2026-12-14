@@ -66,4 +66,4 @@ After that, `just bootstrap-plan` and `just bootstrap-apply` use the remote, enc
 
 ## Checks
 
-`just lint-infra` (and the `infra-static` workflow) runs `tofu fmt`, `tofu validate`, TFLint and Checkov on every root. OpenTofu runs at 1.13.10 in CI, the version whose checksum `setup-infra-tools` pins; the provider versions are in `.terraform.lock.hcl`.
+`just lint-infra` (and the `infra-static` workflow) runs `tofu fmt`, `tofu validate`, TFLint and Checkov on every root. OpenTofu runs at 1.13.11 in CI, the version whose checksum `setup-infra-tools` pins; the provider versions are in `.terraform.lock.hcl`.

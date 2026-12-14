@@ -139,4 +139,4 @@ For the maintainer. An agent that reaches one asks before building on a guess.
 Upkeep rather than new work: tool and package updates, recurring checks, dated deadlines.
 
 - [ ] MT-0001 TypeScript is held at 6.0: svelte-check (`^5 || ^6`) and typescript-eslint (`<6.1.0`) don't support 7.0, which has no compiler API yet. Move to 7 when both do; Dependabot ignores TypeScript majors until then
-- [ ] MT-0002 CI runs OpenTofu 1.13.10 (`setup-infra-tools` pins its checksum, verified as in hu-transit-mcp-remote); this machine has 1.13.11. Move CI to 1.13.11 or later with a newly verified checksum, together with hu-transit-mcp-remote
+- [x] MT-0002 CI runs OpenTofu 1.13.10 (`setup-infra-tools` pins its checksum, verified as in hu-transit-mcp-remote); this machine has 1.13.11. Move CI to 1.13.11 or later with a newly verified checksum, together with hu-transit-mcp-remote. Done 2026-12-14: CI runs 1.13.11; hu-transit-mcp-remote still pins 1.13.10
