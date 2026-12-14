@@ -23,12 +23,13 @@
     { digit: 1, yours: false },
   ] as const;
 
-  const tools: readonly { icon: IconName; name: "notes" | "several" | "color" | "check" | "hint" }[] = [
+  const tools: readonly { icon: IconName; name: "notes" | "several" | "color" | "check" | "hint" | "fill" }[] = [
     { icon: "notes", name: "notes" },
     { icon: "cells", name: "several" },
     { icon: "color", name: "color" },
     { icon: "check", name: "check" },
     { icon: "hint", name: "hint" },
+    { icon: "fill", name: "fill" },
   ];
 </script>
 

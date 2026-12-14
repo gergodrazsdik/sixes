@@ -17,13 +17,15 @@ const solve = (change: Partial<Solve> = {}): Solve => ({
   seed: 1,
   elapsed: 100,
   hints: 0,
+  fills: 0,
   day: "2026-12-09",
   ...change,
 });
 
-it("adds a minute per hint", () => {
+it("adds a minute per hint and two each time Fill notes was used", () => {
   expect(finalTime(100, 0)).toBe(100);
   expect(finalTime(100, 2)).toBe(220);
+  expect(finalTime(100, 2, 1)).toBe(340);
 });
 
 it("gives local days, and the day before across months and years", () => {
@@ -50,6 +52,13 @@ describe("recording a solve", () => {
     expect(scores.levels.easy).toEqual({ solved: 1, clean: 0, totalTime: 160, best: { time: 160, hints: 1 } });
     expect(scores.recent).toEqual([result]);
     expect(scores.streak).toEqual({ days: 1, last: "2026-12-09" });
+  });
+
+  it("counts Fill notes as a hint, at two minutes", () => {
+    const { scores, result } = recordSolve(emptyScores(), solve({ hints: 1, fills: 1 }));
+    expect(result).toEqual({ level: "easy", seed: 1, time: 280, hints: 2, day: "2026-12-09", best: true });
+    expect(scores.levels.easy).toEqual({ solved: 1, clean: 0, totalTime: 280, best: { time: 280, hints: 2 } });
+    expect(recordSolve(emptyScores(), solve({ fills: 1 })).scores.levels.easy?.clean).toBe(0);
   });
 
   it("keeps the best unless the final time beats it, and counts solves without hints", () => {

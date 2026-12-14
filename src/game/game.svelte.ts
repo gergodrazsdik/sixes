@@ -51,9 +51,9 @@ export class Game {
     return this.play.puzzle.level;
   }
 
-  /** The time on the clock: seconds played plus a minute per hint. */
+  /** The time on the clock: seconds played plus the penalty for hints and Fill notes. */
   get shown(): number {
-    return finalTime(this.clock.seconds, this.play.hints);
+    return finalTime(this.clock.seconds, this.play.hints, this.play.fills);
   }
 
   /**
@@ -64,11 +64,13 @@ export class Game {
     const play = this.play;
     if (this.recorded || this.revealed || play.solved) return;
     if (!this.#touched) {
-      if (play.position === this.#first && play.hints === 0) return;
+      if (play.position === this.#first && play.hints === 0 && play.fills === 0) return;
       this.#touched = true;
     }
     this.clock.tick();
-    this.#docs.game.write(toSaved(play.puzzle, play.position, play.history, play.hints, this.clock.seconds));
+    this.#docs.game.write(
+      toSaved(play.puzzle, play.position, play.history, play.hints, play.fills, this.clock.seconds),
+    );
   }
 
   /** Once solved: stop the clock, record the score and forget the game in progress. */
@@ -80,6 +82,7 @@ export class Game {
       seed: this.play.puzzle.seed,
       elapsed: this.clock.seconds,
       hints: this.play.hints,
+      fills: this.play.fills,
       day: this.#today(),
     });
     this.#docs.scores.write(recorded.scores);
@@ -108,7 +111,7 @@ export class Game {
   watch(): () => void {
     return $effect.root(() => {
       $effect(() => {
-        depend(this.play.position, this.play.hints, Math.floor(this.clock.seconds / SAVE_EVERY_S));
+        depend(this.play.position, this.play.hints, this.play.fills, Math.floor(this.clock.seconds / SAVE_EVERY_S));
         untrack(() => {
           this.save();
         });

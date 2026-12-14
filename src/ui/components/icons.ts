@@ -24,6 +24,8 @@ export const ICON_PATHS = {
   share:
     "M20.5 5a2.5 2.5 0 1 1-5 0a2.5 2.5 0 1 1 5 0M8.5 12a2.5 2.5 0 1 1-5 0a2.5 2.5 0 1 1 5 0M20.5 19a2.5 2.5 0 1 1-5 0a2.5 2.5 0 1 1 5 0M8.2 10.7l7.6-4.4M8.2 13.3l7.6 4.4",
   eye: "M2.5 12s3.5-6.5 9.5-6.5 9.5 6.5 9.5 6.5-3.5 6.5-9.5 6.5S2.5 12 2.5 12zM14.8 12a2.8 2.8 0 1 1-5.6 0a2.8 2.8 0 1 1 5.6 0",
+  /** Fill notes: a cell with its 3×2 grid of notes (T-0041). */
+  fill: "M4 4h16v16H4zM8.5 9.5h.01M12 9.5h.01M15.5 9.5h.01M8.5 14.5h.01M12 14.5h.01M15.5 14.5h.01",
   /** Several cells: three squares and a dashed fourth (13-how-to-play). */
   cells: "M5 5h5v5H5zM14 5h5v5h-5zM5 14h5v5H5zM14 14h2M17.5 14h1.5v1.5M19 17.5V19h-1.5M16 19h-2v-1.5M14 16v0",
 } as const;

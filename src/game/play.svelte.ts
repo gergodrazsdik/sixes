@@ -5,7 +5,18 @@
 // game.svelte.ts.
 
 import { boxOf, colOf, rowOf, type Grid, type Puzzle, type Step } from "../engine";
-import { enterDigit, erase, isClue, noteDigits, paint, sees, startPosition, valueAt, type Position } from "./position";
+import {
+  enterDigit,
+  erase,
+  fillNotes,
+  isClue,
+  noteDigits,
+  paint,
+  sees,
+  startPosition,
+  valueAt,
+  type Position,
+} from "./position";
 
 /** Undo steps kept, as in the proof of concept. */
 export const HISTORY_LIMIT = 150;
@@ -83,6 +94,8 @@ export class Play {
   marks = $state.raw<Marks | null>(null);
   /** Hints given; each adds a minute to the time (scoring.ts). */
   hints = $state(0);
+  /** Times Fill notes was used; each adds two minutes (scoring.ts). */
+  fills = $state(0);
   /** What the last placed digit finished, for the effects; null before any. */
   celebration = $state.raw<Celebration | null>(null);
   #history: Position[] = [];
@@ -90,13 +103,19 @@ export class Play {
   /** A new game, or one resumed from its position, undo history and hints. */
   constructor(
     puzzle: Puzzle,
-    resumed?: { readonly position: Position; readonly history: readonly Position[]; readonly hints: number },
+    resumed?: {
+      readonly position: Position;
+      readonly history: readonly Position[];
+      readonly hints: number;
+      readonly fills: number;
+    },
   ) {
     this.puzzle = puzzle;
     this.position = resumed?.position ?? startPosition(puzzle.puzzle);
     if (resumed) {
       this.#history = resumed.history.slice(-HISTORY_LIMIT);
       this.hints = resumed.hints;
+      this.fills = resumed.fills;
       this.canUndo = this.#history.length > 0;
     }
   }
@@ -180,6 +199,17 @@ export class Play {
     this.marks = { kind: "hint", steps, position };
     const last = steps.at(-1);
     if (last && "place" in last) this.select(last.place[0]);
+  }
+
+  /**
+   * Fill notes: every empty cell gets the digits its row, column and box don't have yet, in one
+   * undo step. It's counted only when it changes something.
+   */
+  fillNotes(): void {
+    if (this.solved) return;
+    const before = this.position;
+    this.#apply(fillNotes(before));
+    if (this.position !== before) this.fills += 1;
   }
 
   isChosen(cell: number): boolean {

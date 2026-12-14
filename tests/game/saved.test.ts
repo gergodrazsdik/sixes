@@ -32,15 +32,22 @@ describe("positions", () => {
 });
 
 describe("a saved game", () => {
-  it("restores the puzzle, the position, the history, the hints and the time", () => {
-    const saved = toSaved(PUZZLE, PLAYED, [START, NOTED], 2, 75);
+  it("restores the puzzle, the position, the history, the hints, Fill notes and the time", () => {
+    const saved = toSaved(PUZZLE, PLAYED, [START, NOTED], 2, 1, 75);
     const restored = restore(JSON.parse(JSON.stringify(saved)) as typeof saved);
-    expect(restored).toEqual({ puzzle: PUZZLE, position: PLAYED, history: [START, NOTED], hints: 2, elapsed: 75 });
+    expect(restored).toEqual({
+      puzzle: PUZZLE,
+      position: PLAYED,
+      history: [START, NOTED],
+      hints: 2,
+      fills: 1,
+      elapsed: 75,
+    });
   });
 
   it(`keeps the last ${String(SAVED_HISTORY)} undo steps`, () => {
     const history = Array.from({ length: SAVED_HISTORY + 10 }, (_, i) => (i % 2 ? NOTED : START));
-    const saved = toSaved(PUZZLE, PLAYED, history, 0, 0);
+    const saved = toSaved(PUZZLE, PLAYED, history, 0, 0, 0);
     expect(saved.history).toHaveLength(SAVED_HISTORY);
     expect(restore(saved)?.history).toEqual(history.slice(-SAVED_HISTORY));
   });
@@ -53,6 +60,6 @@ describe("a saved game", () => {
     ["a position that doesn't fit", { position: "0".repeat(108) }],
     ["a history entry that doesn't fit", { history: ["0".repeat(108)] }],
   ])("is dropped for %s", (_, change) => {
-    expect(restore({ ...toSaved(PUZZLE, PLAYED, [START], 0, 0), ...change })).toBeNull();
+    expect(restore({ ...toSaved(PUZZLE, PLAYED, [START], 0, 0, 0), ...change })).toBeNull();
   });
 });

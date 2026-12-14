@@ -117,6 +117,10 @@ Notes mode and a selection of several cells leave the keys as they are: the lit 
 
 **Colour popup.** Color opens a panel over the digit keys (`--panel`, 1.5 px cyan border, cyan glow): six swatches and "no colour", seven across on a phone; four across with a closing check button in landscape. Picking a colour paints the selected cells.
 
+**Fill notes** (T-0041; agreed 2026-12-14 from three placements shown as screenshots). A help, not a tool, so it sits apart from the tools: a full-width outlined button at the top of the footer's place (48 px, the tools' 1 px `rgba(56, 225, 255, 0.35)` line, cyan icon of a cell's 3×2 notes, `--text` label, 12 px uppercase), "FILL NOTES" with its cost "+2 MIN" in amber. On desktop it's 52 px and 14 px, label at the left and the shortcut (F) at the right, as the tools' list. The hint, Check and Solved panels and the selection bar take its place while they show. It notes in every empty cell the digits its row, column and box don't hold yet, replacing the player's notes, adds two minutes to the clock, and counts as a hint in the scores. Solved shows it on a line of its own ("Fill notes ×1", `+02:00`) and drops "No hints" when it was used.
+
+**A cell's only note** (T-0040). A double tap or double click on an empty cell whose notes hold one digit puts that digit in.
+
 **Selection bar.** With several cells selected, a bar appears under the tools: `rgba(56, 225, 255, 0.08)` fill, 1 px cyan border, "3 cells selected", one line of help, and a Clear button.
 
 **Hint panel.** `--panel`, 1 px amber border, soft amber glow. Heading "Hint · technique name" in amber, a `+01:00` tag at the right, then the explanation in `--text`. On a phone it sits under the tools; on desktop in the right column. The minute is added to the clock as soon as the hint is taken, so the clock always shows the score so far.

@@ -6,6 +6,7 @@ import {
   countOf,
   enterDigit,
   erase,
+  fillNotes,
   hasNote,
   noteDigits,
   paint,
@@ -91,6 +92,24 @@ describe("notes", () => {
     p = notes(p, 1, 5);
     p = enterDigit(p, [1, 2], 5, true); // one has it, one hasn't: both get it
     expect([hasNote(p, 1, 5), hasNote(p, 2, 5)]).toEqual([true, true]);
+  });
+});
+
+describe("fill notes", () => {
+  it("gives every empty cell the digits its row, column and box don't hold, replacing the player's", () => {
+    // Cell 1: row 1 has 6 and 5, column 2 has 5 and 6, the box 6 and 5.
+    const p = fillNotes(notes(start(), 1, 5));
+    expect(noteDigits(p, 1)).toEqual([1, 2, 3, 4]);
+    // Cell 3: row 1 has 6 and 5, column 4 has 5 and 2, the box 5 and 4.
+    expect(noteDigits(p, 3)).toEqual([1, 3]);
+    for (let c = 0; c < 36; c++) if (valueAt(p, c)) expect(noteDigits(p, c)).toEqual([]);
+  });
+
+  it("counts the player's digits, and changes nothing a second time", () => {
+    const placed = enterDigit(start(), [1], 4, false);
+    const p = fillNotes(placed);
+    expect(hasNote(p, 2, 4)).toBe(false);
+    expect(fillNotes(p)).toBe(p);
   });
 });
 

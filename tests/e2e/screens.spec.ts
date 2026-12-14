@@ -135,6 +135,23 @@ test("play in use", async ({ browser }) => {
   await hu.close();
 });
 
+// Fill notes (T-0041): the board after it, at the phone, in English, and sideways in Hungarian.
+test("play with the notes filled", async ({ browser }) => {
+  for (const [viewport, locale, suffix] of [
+    [viewports[0], "en-GB", ""],
+    [viewports[1], "hu-HU", "-landscape-hu"],
+  ] as const) {
+    const context = await browser.newContext({ viewport, deviceScaleFactor: 2, locale });
+    const tab = await context.newPage();
+    await tab.goto("/play?level=hard&seed=1");
+    await boardReady(tab);
+    await tab.keyboard.press("f");
+    await tab.locator("[role=gridcell]").nth(14).click();
+    await tab.screenshot({ path: `${out}/app-play-notes-filled${suffix}.png`, fullPage: true });
+    await context.close();
+  }
+});
+
 // The generating state (design.md, "Generating a puzzle"): a stand-in worker that only counts its
 // tries up to 37, so the board's place is held for the shot and a five-second video of the motion.
 test("play while the puzzle is made", async ({ browser }) => {

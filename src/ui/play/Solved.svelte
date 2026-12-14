@@ -8,7 +8,7 @@
 -->
 <script lang="ts">
   import { TECH_TIER, type Puzzle, type TechId } from "../../engine";
-  import { HINT_PENALTY_S, type Recorded } from "../../game/scoring";
+  import { FILL_PENALTY_S, HINT_PENALTY_S, type Recorded } from "../../game/scoring";
   import { techName } from "../../i18n/hints";
   import { fill, type Catalogue, type Language } from "../../i18n/messages";
   import Button from "../components/Button.svelte";
@@ -25,13 +25,15 @@
     /** Seconds played, without the penalty. */
     elapsed: number;
     hints: number;
+    /** Times Fill notes was used. */
+    fills: number;
     /** The puzzle's address. */
     link: string;
     onnext: () => void;
     onlevels: () => void;
   }
 
-  const { m, language, puzzle, recorded, elapsed, hints, link, onnext, onlevels }: Props = $props();
+  const { m, language, puzzle, recorded, elapsed, hints, fills, link, onnext, onlevels }: Props = $props();
 
   const tones = ["cyan", "magenta", "amber", "amber", "cyan", "magenta"] as const;
   const level = $derived(puzzle.level);
@@ -70,12 +72,23 @@
         <dt>{m["solved.solvingTime"]}</dt>
         <dd>{formatClock(elapsed)}</dd>
       </div>
-      <div>
-        <dt>
-          {hints === 0 ? m["solved.noHints"] : fill(hints === 1 ? m["count.hint"] : m["count.hints"], { count: hints })}
-        </dt>
-        <dd>+ {formatClock(hints * HINT_PENALTY_S)}</dd>
-      </div>
+      <!-- "No hints" only when no help at all was used: Fill notes counts as a hint (T-0041). -->
+      {#if hints > 0 || fills === 0}
+        <div>
+          <dt>
+            {hints === 0
+              ? m["solved.noHints"]
+              : fill(hints === 1 ? m["count.hint"] : m["count.hints"], { count: hints })}
+          </dt>
+          <dd>+ {formatClock(hints * HINT_PENALTY_S)}</dd>
+        </div>
+      {/if}
+      {#if fills > 0}
+        <div>
+          <dt>{fill(m["solved.fills"], { count: fills })}</dt>
+          <dd>+ {formatClock(fills * FILL_PENALTY_S)}</dd>
+        </div>
+      {/if}
     </dl>
     <div class="final">
       <div>

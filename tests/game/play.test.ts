@@ -147,6 +147,27 @@ describe("a double tap", () => {
   });
 });
 
+describe("Fill notes", () => {
+  it("fills every empty cell's notes in one undo step, and counts once per change", () => {
+    const play = start();
+    play.fillNotes();
+    expect(play.fills).toBe(1);
+    expect(hasNote(play.position, 1, 4)).toBe(true);
+    play.fillNotes(); // nothing left to change: free
+    expect(play.fills).toBe(1);
+    play.undo();
+    expect(hasNote(play.position, 1, 4)).toBe(false);
+    expect(play.fills).toBe(1);
+  });
+
+  it("does nothing on a solved board", () => {
+    const play = start();
+    play.reveal();
+    play.fillNotes();
+    expect(play.fills).toBe(0);
+  });
+});
+
 describe("colours", () => {
   it("paint the selected cells, clues included, and undo with the rest", () => {
     const play = start();
