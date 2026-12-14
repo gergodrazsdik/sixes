@@ -99,7 +99,7 @@ test.describe("the play screen", () => {
     // Notes from the keyboard.
     await page.getByRole("gridcell", { name: "Row 1, column 2, empty" }).click();
     await page.keyboard.press("n");
-    await expect(page.getByRole("button", { name: "Notes" })).toHaveAttribute("aria-pressed", "true");
+    await expect(page.getByRole("button", { name: "Notes", exact: true })).toHaveAttribute("aria-pressed", "true");
     await page.keyboard.press("2");
     await page.keyboard.press("3");
     await expect(page.getByRole("gridcell", { name: "Row 1, column 2, notes 2 3" })).toBeVisible();
@@ -223,9 +223,9 @@ test.describe("several cells", () => {
     // F-0016: a touch screen keeps hover on the last control tapped; it mustn't look on.
     test("Notes tapped on and off looks like the other tools", async ({ page }) => {
       await page.goto("/play?level=easy&seed=0");
-      const notes = page.getByRole("button", { name: "Notes" });
+      const notes = page.getByRole("button", { name: "Notes", exact: true });
       const border = (name: string): Promise<string> =>
-        page.getByRole("button", { name }).evaluate((el) => getComputedStyle(el).borderColor);
+        page.getByRole("button", { name, exact: true }).evaluate((el) => getComputedStyle(el).borderColor);
       await notes.tap();
       await expect(notes).toHaveAttribute("aria-pressed", "true");
       await notes.tap();
@@ -321,6 +321,32 @@ test.describe("Check and Hint", () => {
     await page.keyboard.press("2");
     await expect(panel).toHaveCount(0);
   });
+});
+
+// T-0041: Fill notes notes every empty cell's candidates, for two minutes, and counts as a hint.
+test("Fill notes fills every empty cell's notes, costs two minutes, and counts as a hint", async ({ page }) => {
+  // Easy, seed 0: row 1 is 6 _ _ _ _ 5; cell 2 sees 6 and 5, cell 4 sees 6, 5, 2 and 4.
+  await page.goto("/play?level=easy&seed=0");
+  const fillNotes = page.getByRole("button", { name: "Fill notes" });
+  await expect(fillNotes).toHaveAccessibleName("Fill notes +2 min");
+  await fillNotes.click();
+  await expect(page.getByRole("gridcell", { name: "Row 1, column 2, notes 1 2 3 4" })).toBeVisible();
+  await expect(page.getByRole("gridcell", { name: "Row 1, column 4, notes 1 3" })).toBeVisible();
+  await expect(page.getByRole("timer")).toHaveText(/^02:0/);
+
+  // Undo takes the notes back, not the minutes; F fills them again, for two more.
+  await page.getByRole("button", { name: "Undo" }).click();
+  await expect(page.getByRole("gridcell", { name: "Row 1, column 2, empty" })).toBeVisible();
+  await expect(page.getByRole("timer")).toHaveText(/^02:0/);
+  await page.keyboard.press("f");
+  await expect(page.getByRole("gridcell", { name: "Row 1, column 2, notes 1 2 3 4" })).toBeVisible();
+  await expect(page.getByRole("timer")).toHaveText(/^04:0/);
+  // With nothing left to fill, it's free.
+  await page.keyboard.press("f");
+  await expect(page.getByRole("timer")).toHaveText(/^04:0/);
+
+  await page.getByRole("button", { name: "Pause" }).click();
+  await expect(page.getByText("Hints used").locator("xpath=following-sibling::dd[1]")).toHaveText("2");
 });
 
 test.describe("effects", () => {

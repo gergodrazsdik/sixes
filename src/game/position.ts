@@ -93,6 +93,21 @@ export function enterDigit(p: Position, cells: readonly number[], digit: number,
   return { ...p, values, notes };
 }
 
+/**
+ * Fill notes: every empty cell's notes become the digits its row, column and box don't hold yet,
+ * replacing the player's. The same position if that changes nothing.
+ */
+export function fillNotes(p: Position): Position {
+  const notes = p.notes.slice();
+  for (let c = 0; c < CELLS; c++) {
+    if (valueAt(p, c) !== 0) continue;
+    let mask = 0b111111;
+    for (let o = 0; o < CELLS; o++) if (sees(c, o) && valueAt(p, o)) mask &= ~bit(valueAt(p, o));
+    notes[c] = mask;
+  }
+  return notes.every((n, c) => n === notesAt(p, c)) ? p : { ...p, notes };
+}
+
 /** Clear the digits and notes of the selected cells; clues stay. */
 export function erase(p: Position, cells: readonly number[]): Position {
   const picked = cells.filter((c) => !isClue(p, c) && (valueAt(p, c) !== 0 || notesAt(p, c) !== 0));

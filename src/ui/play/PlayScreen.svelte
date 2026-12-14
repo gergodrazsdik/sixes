@@ -37,6 +37,7 @@
   import SelectionBar from "./SelectionBar.svelte";
   import Tools from "./Tools.svelte";
   import CopyLink from "./CopyLink.svelte";
+  import FillNotes from "./FillNotes.svelte";
   import { layout } from "./layout.svelte";
 
   const m = $derived(locale.m);
@@ -219,7 +220,7 @@
 
   /**
    * The proof of concept's keys, and design.md's: 1–6, Delete/Backspace/0, arrows (Shift adds
-   * cells), N, Z or U, Ctrl+Z, H for Hint, C for Check, Esc.
+   * cells), N, Z or U, Ctrl+Z, H for Hint, C for Check, F for Fill notes, Esc.
    */
   function onkeydown(event: KeyboardEvent): void {
     if (!play || paused || showSolved || event.altKey || event.metaKey) return;
@@ -236,6 +237,7 @@
     else if (key === "z" || key === "Z" || key === "u" || key === "U") play.undo();
     else if (key === "h" || key === "H") hint();
     else if (key === "c" || key === "C") play.check();
+    else if (key === "f" || key === "F") play.fillNotes();
     else if (key === "Escape") play.escape();
     else return;
     event.preventDefault();
@@ -272,6 +274,7 @@
     recorded={game.recorded}
     elapsed={game.clock.seconds}
     hints={game.play.hints}
+    fills={game.play.fills}
     {link}
     onnext={nextPuzzle}
     onlevels={chooseLevel}
@@ -283,7 +286,7 @@
     seconds={shown}
     filled={counts.filled}
     total={counts.total}
-    hints={game.play.hints}
+    hints={game.play.hints + game.play.fills}
     {link}
     onresume={resume}
     onrestart={restart}
@@ -386,10 +389,14 @@
         <MarksPanel {play} {m} {language} seconds={shown} />
       {:else if play?.several}
         <SelectionBar {play} {m} />
-      {:else if play?.colorOpen && play.selected === null}
-        <p class="footer">{m["colors.selectFirst"]}</p>
-      {:else if view !== "wide"}
-        <p class="footer">{m["play.footer"]}</p>
+      {:else}
+        <!-- Fill notes (T-0041) sits apart from the tools, in the footer's place, above its line. -->
+        {#if play}<FillNotes {play} {m} wide={view === "wide"} />{/if}
+        {#if play?.colorOpen && play.selected === null}
+          <p class="footer">{m["colors.selectFirst"]}</p>
+        {:else if view !== "wide"}
+          <p class="footer">{m["play.footer"]}</p>
+        {/if}
       {/if}
       {#if view === "wide" && !stale}
         <p class="shortcuts">{m["play.shortcuts"]}</p>

@@ -60,12 +60,13 @@ function countsOf(stored: SavedGame["counts"]): TechCounts | null {
   return counts;
 }
 
-/** The game to resume: the puzzle, the position, the undo history, the hints and the time. */
+/** The game to resume: the puzzle, the position, the undo history, the hints, Fill notes and the time. */
 export interface Restored {
   readonly puzzle: Puzzle;
   readonly position: Position;
   readonly history: readonly Position[];
   readonly hints: number;
+  readonly fills: number;
   readonly elapsed: number;
 }
 
@@ -96,6 +97,7 @@ export function restore(saved: SavedGame): Restored | null {
     position,
     history: history.filter((p): p is Position => p !== null),
     hints: saved.hints,
+    fills: saved.fills,
     elapsed: saved.elapsed,
   };
 }
@@ -106,6 +108,7 @@ export function toSaved(
   position: Position,
   history: readonly Position[],
   hints: number,
+  fills: number,
   elapsed: number,
 ): SavedGame {
   return {
@@ -121,5 +124,6 @@ export function toSaved(
     history: history.slice(-SAVED_HISTORY).map(encodePosition),
     elapsed,
     hints,
+    fills,
   };
 }

@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// The score rule (docs/BRIEF.md, "Data and persistence"): the solving time plus a minute per hint.
+// The score rule (docs/BRIEF.md, "Data and persistence"): the solving time plus a minute per hint,
+// and two minutes each time Fill notes was used (T-0041), which counts as a hint in the scores.
 // Results are kept per level, with the best time and the hints it took, the last 20 results and
 // the day streak.
 
@@ -9,11 +10,15 @@ import type { GameResult, LevelScore, Scores } from "../storage";
 /** What a hint costs, in seconds. */
 export const HINT_PENALTY_S = 60;
 
+/** What Fill notes costs, in seconds. */
+export const FILL_PENALTY_S = 120;
+
 /** Results kept for Best times' recent games. */
 export const RECENT_LIMIT = 20;
 
-/** The final time: seconds played plus the hint penalty. */
-export const finalTime = (elapsed: number, hints: number): number => elapsed + hints * HINT_PENALTY_S;
+/** The final time: seconds played plus the penalty for hints and Fill notes. */
+export const finalTime = (elapsed: number, hints: number, fills = 0): number =>
+  elapsed + hints * HINT_PENALTY_S + fills * FILL_PENALTY_S;
 
 const pad = (n: number): string => String(n).padStart(2, "0");
 
@@ -42,6 +47,8 @@ export interface Solve {
   /** Seconds played, without the penalty. */
   readonly elapsed: number;
   readonly hints: number;
+  /** Times Fill notes was used. */
+  readonly fills: number;
   /** The local day, YYYY-MM-DD. */
   readonly day: string;
 }
@@ -55,16 +62,18 @@ export interface Recorded {
 
 /** Add a solve to the scores. A new best needs a lower final time than the old one. */
 export function recordSolve(scores: Scores, solve: Solve): Recorded {
-  const time = finalTime(solve.elapsed, solve.hints);
+  const time = finalTime(solve.elapsed, solve.hints, solve.fills);
+  // The scores count Fill notes as a hint.
+  const hints = solve.hints + solve.fills;
   const before = scores.levels[solve.level] ?? { solved: 0, clean: 0, totalTime: 0, best: null };
   const best = before.best === null || time < before.best.time;
   const level: LevelScore = {
     solved: before.solved + 1,
-    clean: before.clean + (solve.hints === 0 ? 1 : 0),
+    clean: before.clean + (hints === 0 ? 1 : 0),
     totalTime: before.totalTime + time,
-    best: best ? { time, hints: solve.hints } : before.best,
+    best: best ? { time, hints } : before.best,
   };
-  const result: GameResult = { level: solve.level, seed: solve.seed, time, hints: solve.hints, day: solve.day, best };
+  const result: GameResult = { level: solve.level, seed: solve.seed, time, hints, day: solve.day, best };
   const { days, last } = scores.streak;
   // A later solve on the same day, or a clock set back, leaves the streak as it is.
   const streak =

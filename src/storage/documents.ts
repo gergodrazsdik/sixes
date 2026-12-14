@@ -27,6 +27,8 @@ export interface SavedGame {
   /** Seconds played, without the hint penalty. */
   readonly elapsed: number;
   readonly hints: number;
+  /** Times Fill notes was used (schema 2; T-0041). */
+  readonly fills: number;
 }
 
 const DIGITS = "0123456789";
@@ -46,9 +48,12 @@ function parseCounts(value: unknown): Record<string, number> | null {
 
 export const GAME: DocumentSpec<SavedGame | null> = {
   key: "sixes.game",
-  schema: 1,
+  schema: 2,
   defaults: () => null,
-  migrations: {},
+  migrations: {
+    // Schema 2 adds Fill notes' count (T-0041).
+    1: (old) => ({ ...old, fills: 0 }),
+  },
   parse(f: Fields): SavedGame | null {
     const counts = parseCounts(f.counts);
     const history = f.history;
@@ -65,7 +70,8 @@ export const GAME: DocumentSpec<SavedGame | null> = {
       !Array.isArray(history) ||
       !history.every((h): h is string => typeof h === "string") ||
       !isInt(f.elapsed) ||
-      !isInt(f.hints)
+      !isInt(f.hints) ||
+      !isInt(f.fills)
     )
       return null;
     return {
@@ -81,6 +87,7 @@ export const GAME: DocumentSpec<SavedGame | null> = {
       history,
       elapsed: f.elapsed,
       hints: f.hints,
+      fills: f.fills,
     };
   },
 };
