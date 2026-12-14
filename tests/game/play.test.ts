@@ -2,8 +2,8 @@
 // The game being played: selecting one cell or several, and what keys do to the selection.
 import { describe, expect, it } from "vitest";
 import { generate, hint, type Step, type Unit } from "../../src/engine";
-import { Play } from "../../src/game/play.svelte";
-import { colorAt, hasNote, valueAt } from "../../src/game/position";
+import { Play, stepDone } from "../../src/game/play.svelte";
+import { colorAt, enterDigit, hasNote, startPosition, valueAt } from "../../src/game/position";
 
 // Easy, seed 0: 600005 005040 306500 050003 001036 063250. Open cells used: 1, 2, 3, 9.
 const PUZZLE = generate("easy", 0);
@@ -302,6 +302,141 @@ describe("Check and Hint", () => {
     play.press(4);
     play.erase();
     expect(valueAt(play.position, 1)).toBe(4);
+  });
+});
+
+describe("a hint alongside the player (T-0043)", () => {
+  // Master, seed 1, after these ten digits: claiming (6 out of r6c4 and r6c6), a turbot fish,
+  // then a hidden single, 3 in r4c6 (cell 23).
+  const PLACED = [
+    [11, 5],
+    [18, 1],
+    [2, 1],
+    [0, 3],
+    [24, 5],
+    [27, 1],
+    [29, 2],
+    [26, 4],
+    [6, 4],
+    [12, 6],
+  ] as const;
+  const engine =
+    (calls: number[] = []) =>
+    (grid: Uint8Array) => {
+      calls.push(1);
+      return Promise.resolve(hint(grid));
+    };
+  async function hinted(calls: number[] = []): Promise<Play> {
+    const play = new Play(generate("master", 1));
+    for (const [cell, digit] of PLACED) {
+      play.select(cell);
+      play.press(digit);
+    }
+    play.fillNotes();
+    await play.hint(engine(calls));
+    return play;
+  }
+  /** Note a digit out of a cell, as the player would. */
+  const unnote = (play: Play, cell: number, digit: number): void => {
+    play.select(cell);
+    if (!play.notesMode) play.toggleNotes();
+    play.press(digit);
+    play.toggleNotes();
+  };
+
+  it("keeps the board each hint was given for", async () => {
+    const play = await hinted();
+    expect(play.hintsAt).toHaveLength(1);
+    expect(play.hintsAt[0]).toEqual(play.position.values);
+  });
+
+  it("stays through notes, other digits and undo, and ends when its digit is placed", async () => {
+    const play = await hinted();
+    const before = play.position;
+    unnote(play, 14, 2);
+    expect(play.position).not.toBe(before);
+    play.undo();
+    play.select(8);
+    play.press(play.puzzle.solution[8] ?? 0);
+    expect(play.marks?.kind).toBe("hint");
+    play.select(23);
+    play.press(3);
+    expect(play.marks).toBeNull();
+  });
+
+  it("ticks a step the notes show done, and moves on without taking the selection", async () => {
+    const play = await hinted();
+    expect(play.stepsDone).toEqual([false, false, false]);
+    unnote(play, 33, 6);
+    expect(play.hintStep).toBe(0);
+    unnote(play, 35, 6);
+    expect(play.stepsDone[0]).toBe(true);
+    expect(play.hintStep).toBe(1);
+    expect(play.selected).toBe(35);
+  });
+
+  it("opens at the first step not done", async () => {
+    const calls: number[] = [];
+    const play = await hinted(calls);
+    unnote(play, 33, 6);
+    unnote(play, 35, 6);
+    play.closeMarks();
+    await play.hint(engine(calls));
+    // The board changed, so it's a new hint: the engine's steps for it start after the claiming.
+    expect(play.hints).toBe(2);
+    expect(play.marks?.kind === "hint" && play.marks.steps[play.hintStep]?.tech).toBe("turbot");
+  });
+
+  it("Hint while it's shown goes to the next step, free", async () => {
+    const calls: number[] = [];
+    const play = await hinted(calls);
+    await play.hint(engine(calls));
+    expect(play.hintStep).toBe(1);
+    await play.hint(engine(calls));
+    expect(play.hintStep).toBe(2);
+    expect(play.selected).toBe(23);
+    expect(calls).toHaveLength(1);
+    expect(play.hints).toBe(1);
+  });
+
+  it("Check replaces it, and the next move clears Check's marks", async () => {
+    const play = await hinted();
+    play.check();
+    expect(play.marks?.kind).toBe("check");
+    unnote(play, 14, 2);
+    expect(play.marks).toBeNull();
+  });
+
+  it("shows a past hint again, free, until it's closed", async () => {
+    const calls: number[] = [];
+    const play = await hinted(calls);
+    play.closeMarks();
+    await play.showPastHint(0, engine(calls));
+    expect(play.marks?.kind === "hint" && play.marks.past).toBe(0);
+    expect(play.hints).toBe(1);
+    play.select(23);
+    play.press(3);
+    expect(play.marks?.kind).toBe("hint");
+    play.closeMarks();
+    expect(play.marks).toBeNull();
+    await play.showPastHint(5, engine(calls));
+    expect(play.marks).toBeNull();
+  });
+});
+
+describe("a step done", () => {
+  it("is a placed digit, or candidates gone from notes the player keeps", () => {
+    const p = startPosition(generate("easy", 0).puzzle);
+    const place: Step = { tech: "nakedSingle", tier: 2, cells: [1], place: [1, 4] };
+    expect(stepDone(place, p)).toBe(false);
+    expect(stepDone(place, enterDigit(p, [1], 4, false))).toBe(true);
+    const unit: Unit = { kind: "row", index: 0, cells: [0, 1, 2, 3, 4, 5] };
+    const remove: Step = { tech: "pointing", tier: 3, cells: [2, 3], digits: [2], elims: [[1, 2]], unit, line: unit };
+    // No notes in the cell: nothing to tell from.
+    expect(stepDone(remove, p)).toBe(false);
+    const noted = enterDigit(p, [1], 4, true);
+    expect(stepDone(remove, noted)).toBe(true);
+    expect(stepDone(remove, enterDigit(noted, [1], 2, true))).toBe(false);
   });
 });
 

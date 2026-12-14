@@ -12,6 +12,7 @@
   import { describeStep, techName } from "../../i18n/hints";
   import { fill, type Catalogue, type Language } from "../../i18n/messages";
   import { formatClock } from "../time";
+  import Icon from "../components/Icon.svelte";
   import HintKey from "./HintKey.svelte";
   import { drawStep, keyItems } from "./hintDrawing";
 
@@ -19,11 +20,13 @@
     play: Play;
     m: Catalogue;
     language: Language;
+    /** Show a past hint again (the screen owns the engine worker). */
+    onpast: (index: number) => void;
     /** The time the puzzle took, for Solved. */
     seconds: number;
   }
 
-  const { play, m, language, seconds }: Props = $props();
+  const { play, m, language, onpast, seconds }: Props = $props();
 
   const capital = (text: string): string => text.charAt(0).toLocaleUpperCase(language) + text.slice(1);
 </script>
@@ -37,11 +40,55 @@
     {@const key = keyItems(drawStep(steps, play.hintStep, play.marks.position)).filter(
       (item) => item !== "unit" && item !== "place",
     )}
+    {@const past = play.marks.past}
+    {@const done = play.stepsDone}
     <div class="panel-amber">
       <div class="head">
-        <h2>{fill(m["panel.hint"], { tech: techName(hardest.tech, language) })}</h2>
-        <span class="tag" title={m["panel.penalty"]}>+{formatClock(HINT_PENALTY_S)}</span>
+        <h2>
+          {fill(past === null ? m["panel.hint"] : m["panel.pastHint"], { tech: techName(hardest.tech, language) })}
+        </h2>
+        {#if past === null}
+          <span class="tag" title={m["panel.penalty"]}>+{formatClock(HINT_PENALTY_S)}</span>
+        {/if}
+        <button
+          type="button"
+          class="close"
+          aria-label={m["panel.close"]}
+          onclick={() => {
+            play.closeMarks();
+          }}
+        >
+          <Icon name="close" size={20} />
+        </button>
       </div>
+      {#if past !== null}
+        <!-- Past hints (T-0043): free to see again, newest last. -->
+        <div class="past">
+          <button
+            type="button"
+            class="arrow"
+            aria-label={m["panel.earlier"]}
+            disabled={past === 0}
+            onclick={() => {
+              onpast(past - 1);
+            }}
+          >
+            <Icon name="back" size={18} />
+          </button>
+          <span>{fill(m["panel.pastOf"], { n: past + 1, count: play.hintsAt.length })}</span>
+          <button
+            type="button"
+            class="arrow"
+            aria-label={m["panel.later"]}
+            disabled={past >= play.hintsAt.length - 1}
+            onclick={() => {
+              onpast(past + 1);
+            }}
+          >
+            <Icon name="forward" size={18} />
+          </button>
+        </div>
+      {/if}
       {#if steps.length > 1}
         <!-- One step at a time: the board draws the one picked here. -->
         <div class="stepper">
@@ -50,14 +97,17 @@
               <button
                 type="button"
                 class="step"
-                class:done={i < play.hintStep}
+                class:done={done[i]}
                 aria-pressed={i === play.hintStep}
-                aria-label={fill(m["panel.step"], { n: i + 1, tech: techName(step.tech, language) })}
+                aria-label={fill(done[i] ? m["panel.stepDone"] : m["panel.step"], {
+                  n: i + 1,
+                  tech: techName(step.tech, language),
+                })}
                 onclick={() => {
                   play.showHintStep(i);
                 }}
               >
-                {i + 1}
+                {#if done[i]}<Icon name="check" size={18} stroke={2.6} />{:else}{i + 1}{/if}
               </button>
             {/each}
           </div>
@@ -129,7 +179,10 @@
     display: flex;
     gap: 12px;
     align-items: center;
-    justify-content: space-between;
+  }
+
+  .head h2 {
+    flex: 1;
   }
 
   h2 {
@@ -150,6 +203,42 @@
 
   .panel-cyan.bad h2 {
     color: var(--paint-red);
+  }
+
+  .close,
+  .arrow {
+    display: grid;
+    flex-shrink: 0;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    background: none;
+    border: 0;
+    color: var(--amber);
+    cursor: pointer;
+  }
+
+  /* The heading row keeps its height: the button's 44 px reach past it. */
+  .close {
+    margin: -10px -12px -10px -4px;
+  }
+
+  .arrow:disabled {
+    color: var(--dim);
+    cursor: default;
+  }
+
+  .past {
+    display: flex;
+    gap: 4px;
+    align-items: center;
+    margin: -6px 0 -4px -12px;
+    color: var(--muted);
+    font-size: 13px;
+    font-variant-numeric: tabular-nums;
+    font-weight: 600;
+    letter-spacing: 0.04em;
   }
 
   .tag {

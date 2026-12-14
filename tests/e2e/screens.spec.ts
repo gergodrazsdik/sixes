@@ -193,6 +193,23 @@ test("play with a hint of several steps", async ({ browser }) => {
         fullPage: true,
       });
     }
+    if (all) {
+      // T-0043: the claiming step done by hand (ticked, and the hint moved on), then closed, with
+      // Past hints in the footer, and seen again.
+      await tab.keyboard.press("n");
+      for (const cell of [33, 35]) {
+        await cells.nth(cell).click();
+        await tab.keyboard.press("6");
+      }
+      await tab.keyboard.press("n");
+      await tab.screenshot({ path: `${out}/app-play-hint-step-done.png`, fullPage: true });
+      await tab.locator("section[role=status] .close").click();
+      await tab.mouse.move(0, 0);
+      await tab.screenshot({ path: `${out}/app-play-past-hints.png`, fullPage: true });
+      await tab.locator(".helps button").nth(1).click();
+      await tab.locator("section[role=status] .past").waitFor();
+      await tab.screenshot({ path: `${out}/app-play-past-hint.png`, fullPage: true });
+    }
     await context.close();
   }
 });

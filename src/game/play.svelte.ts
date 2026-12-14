@@ -9,8 +9,10 @@ import {
   enterDigit,
   erase,
   fillNotes,
+  hasNote,
   isClue,
   noteDigits,
+  notesAt,
   paint,
   sees,
   startPosition,
@@ -67,13 +69,32 @@ function digitDone(p: Position, digit: number): boolean {
 }
 
 /**
- * What Hint or Check left on the board, until the next move. A hint is the engine's steps up to
- * the next digit, for the position it was asked for. Check marks the wrong digits; Hint does the
- * same, free, instead of giving a hint while there are any.
+ * What Hint or Check left on the board. A hint is the engine's steps up to the next digit, for the
+ * position it was asked for; it stays while the player works (T-0043) until its digit is placed
+ * or it's closed. `past` is the index in `hintsAt` of a past hint shown again, free; null for the
+ * hint just given. Check marks the wrong digits, until the next move; Hint does the same, free,
+ * instead of giving a hint while there are any.
  */
 export type Marks =
-  | { readonly kind: "hint"; readonly steps: readonly Step[]; readonly position: Position }
+  | {
+      readonly kind: "hint";
+      readonly steps: readonly Step[];
+      readonly position: Position;
+      readonly past: number | null;
+    }
   | { readonly kind: "check"; readonly wrong: readonly number[]; readonly left: number; readonly fromHint: boolean };
+
+/**
+ * A hint's step is done on the board: its digit is placed, or every candidate it removes is gone
+ * from notes the player keeps in that cell (or the cell has a digit). A cell without notes says
+ * nothing, so the step isn't done.
+ */
+export function stepDone(step: Step, p: Position): boolean {
+  if ("place" in step) return valueAt(p, step.place[0]) === step.place[1];
+  return step.elims.every(
+    ([cell, digit]) => valueAt(p, cell) !== 0 || (notesAt(p, cell) !== 0 && !hasNote(p, cell, digit)),
+  );
+}
 
 export class Play {
   readonly puzzle: Puzzle;
@@ -90,7 +111,7 @@ export class Play {
   /** The colour popup is open over the digit keys. */
   colorOpen = $state(false);
   canUndo = $state(false);
-  /** Hint's or Check's marks, cleared by the next move. */
+  /** Hint's or Check's marks. */
   marks = $state.raw<Marks | null>(null);
   /** Which of the hint's steps the board draws and the panel tells. */
   hintStep = $state(0);
@@ -98,6 +119,8 @@ export class Play {
   hints = $state(0);
   /** Times Fill notes was used; each adds two minutes (scoring.ts). */
   fills = $state(0);
+  /** The digits on the board when each hint of this game was given, oldest first: past hints. */
+  hintsAt = $state.raw<readonly Grid[]>([]);
   /** What the last placed digit finished, for the effects; null before any. */
   celebration = $state.raw<Celebration | null>(null);
   #history: Position[] = [];
@@ -110,6 +133,7 @@ export class Play {
       readonly history: readonly Position[];
       readonly hints: number;
       readonly fills: number;
+      readonly hintsAt: readonly Grid[];
     },
   ) {
     this.puzzle = puzzle;
@@ -118,6 +142,7 @@ export class Play {
       this.#history = resumed.history.slice(-HISTORY_LIMIT);
       this.hints = resumed.hints;
       this.fills = resumed.fills;
+      this.hintsAt = resumed.hintsAt;
       this.canUndo = this.#history.length > 0;
     }
   }
@@ -177,15 +202,25 @@ export class Play {
     this.marks = { kind: "check", wrong: this.#wrong(), left: this.left, fromHint: false };
   }
 
+  /** Which of the shown hint's steps are done on the board (stepDone). */
+  get stepsDone(): readonly boolean[] {
+    const marks = this.marks;
+    return marks?.kind === "hint" ? marks.steps.map((step) => stepDone(step, this.position)) : [];
+  }
+
   /**
-   * Hint. With wrong digits on the board, mark them and select the first, and charge nothing.
-   * Otherwise ask the engine (`ask`, the worker) for the steps up to the next digit, show them,
-   * select the cell they fill, and count the hint. Asking again for the same position does nothing.
+   * Hint. While the hint just given is shown, go to its next step, free. With wrong digits on the
+   * board, mark them and select the first, and charge nothing. Otherwise ask the engine (`ask`, the
+   * worker) for the steps up to the next digit, show them from the first not done yet, count the
+   * hint and keep the board it was given for.
    */
   async hint(ask: (grid: Grid) => Promise<Step[] | null>): Promise<void> {
     if (this.solved) return;
     const shown = this.marks;
-    if (shown?.kind === "hint" && shown.position === this.position) return;
+    if (shown?.kind === "hint" && shown.past === null) {
+      this.showHintStep(this.#nextUndone(this.hintStep));
+      return;
+    }
     const wrong = this.#wrong();
     const first = wrong[0];
     if (first !== undefined) {
@@ -198,8 +233,35 @@ export class Play {
     // Nothing to give, or the board changed while the worker thought: that hint is stale.
     if (!steps?.length || this.position !== position) return;
     this.hints += 1;
-    this.marks = { kind: "hint", steps, position };
-    this.showHintStep(0);
+    this.hintsAt = [...this.hintsAt, position.values.slice()];
+    this.marks = { kind: "hint", steps, position, past: null };
+    this.showHintStep(this.#nextUndone(-1));
+  }
+
+  /**
+   * Show a past hint again, free: the engine's steps for the board it was given for (`ask`, the
+   * worker; the same board always gives the same hint). It stays until it's closed.
+   */
+  async showPastHint(index: number, ask: (grid: Grid) => Promise<Step[] | null>): Promise<void> {
+    const grid = this.hintsAt[index];
+    if (!grid) return;
+    const steps = await ask(grid);
+    if (!steps?.length) return;
+    const position = { ...this.position, values: grid.slice() };
+    this.marks = { kind: "hint", steps, position, past: index };
+    this.showHintStep(this.#nextUndone(-1));
+  }
+
+  /** Close the hint, or Check's marks. */
+  closeMarks(): void {
+    this.marks = null;
+  }
+
+  /** The first step after `index` that isn't done, or the last step. */
+  #nextUndone(index: number): number {
+    const done = this.stepsDone;
+    for (let i = index + 1; i < done.length; i++) if (!done[i]) return i;
+    return Math.max(done.length - 1, 0);
   }
 
   /**
@@ -215,14 +277,15 @@ export class Play {
 
   /**
    * Show a step of the hint on the board, clamped to its steps. The last step's cell to fill is
-   * selected when that step is shown, not before, so the selection doesn't sit in the earlier ones.
+   * selected when that step is shown, not before, so the selection doesn't sit in the earlier ones;
+   * not with `select` false, when a move of the player's moved the hint on.
    */
-  showHintStep(index: number): void {
+  showHintStep(index: number, select = true): void {
     if (this.marks?.kind !== "hint") return;
     const steps = this.marks.steps;
     this.hintStep = Math.max(0, Math.min(index, steps.length - 1));
     const shown = steps[this.hintStep];
-    if (this.hintStep === steps.length - 1 && shown && "place" in shown) this.select(shown.place[0]);
+    if (select && this.hintStep === steps.length - 1 && shown && "place" in shown) this.select(shown.place[0]);
   }
 
   isChosen(cell: number): boolean {
@@ -372,17 +435,34 @@ export class Play {
   undo(): void {
     const previous = this.#history.pop();
     if (!previous) return;
-    this.position = previous;
-    this.marks = null;
+    this.#moved(previous);
     this.canUndo = this.#history.length > 0;
   }
 
   #apply(next: Position): void {
     if (next === this.position) return;
-    this.marks = null;
     this.#history.push(this.position);
     if (this.#history.length > HISTORY_LIMIT) this.#history.shift();
-    this.position = next;
+    this.#moved(next);
     this.canUndo = true;
+  }
+
+  /**
+   * A move to a new position. Check's marks go. The hint just given stays: once its digit is in
+   * place it's over, and if the move finished the step shown, the next one not done is shown. A
+   * past hint stays until it's closed.
+   */
+  #moved(next: Position): void {
+    const marks = this.marks;
+    const wasDone = this.stepsDone[this.hintStep] ?? false;
+    this.position = next;
+    if (marks?.kind !== "hint") {
+      this.marks = null;
+      return;
+    }
+    if (marks.past !== null) return;
+    const done = this.stepsDone;
+    if (done.at(-1)) this.marks = null;
+    else if (!wasDone && done[this.hintStep]) this.showHintStep(this.#nextUndone(this.hintStep), false);
   }
 }

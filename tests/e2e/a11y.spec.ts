@@ -131,6 +131,11 @@ test.describe("axe", () => {
         await page.getByRole("button", { name: "Next step" }).click();
         await expect(page.locator(".layer.under .link")).toHaveCount(3);
         await clean(page);
+        // Closed, and seen again under Past hints (T-0043).
+        await page.getByRole("button", { name: "Close" }).click();
+        await page.getByRole("button", { name: "Past hints 1" }).click();
+        await expect(page.locator("section[role=status]")).toContainText("Hint 1 of 1");
+        await clean(page);
       });
     });
   }

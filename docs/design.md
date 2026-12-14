@@ -109,6 +109,8 @@ Agreed 2026-12-14 (T-0042), after screenshots of every technique; it replaced am
 
 The cell to fill is selected when the hint's last step is shown, not before.
 
+**A hint alongside the player** (T-0043, agreed 2026-12-14). A hint stays while the player works: selecting cells, the spotlight, notes, other digits and undo leave it up. It ends when its digit is placed, or with the panel's close button (an amber cross at the heading's right); Check's marks still go with the next move. A step is ticked (a check in place of its number on its step button, spoken "done") once the board shows it: its digit placed, or each candidate it removes gone from notes the player keeps in that cell. A hint opens at its first step not done, and when the player's move finishes the step shown, it moves to the next, without moving the selection. Hint while a hint is shown goes to its next step, free.
+
 ## Keys and tools
 
 **Digit keys**, a row of six on a phone (58 px high), 3×2 in landscape and on desktop (74 px high). Each shows the digit and how many are still to place.
@@ -128,6 +130,8 @@ Notes mode and a selection of several cells leave the keys as they are: the lit 
 **Fill notes** (T-0041; agreed 2026-12-14 from three placements shown as screenshots). A help, not a tool, so it sits apart from the tools: a full-width outlined button at the top of the footer's place (48 px, the tools' 1 px `rgba(56, 225, 255, 0.35)` line, cyan icon of a cell's 3×2 notes, `--text` label, 12 px uppercase), "FILL NOTES" with its cost "+2 MIN" in amber. On desktop it's 52 px and 14 px, label at the left and the shortcut (F) at the right, as the tools' list. The hint, Check and Solved panels and the selection bar take its place while they show. It notes in every empty cell the digits its row, column and box don't hold yet, replacing the player's notes, adds two minutes to the clock, and counts as a hint in the scores. Solved shows it on a line of its own ("Fill notes ×1", `+02:00`) and drops "No hints" when it was used.
 
 **A cell's only note** (T-0040). A double tap or double click on an empty cell whose notes hold one digit puts that digit in.
+
+**Past hints** (T-0043). Once the game has had a hint, an outlined Past hints button with their count sits beside Fill notes (the same look, a cyan hint icon, the count in `--muted`). It shows the newest past hint again, free: the panel's heading says "Past hint · technique" with no penalty tag, and a row under it reads "Hint 2 of 3" between amber ‹ and › buttons that step through the others. The engine makes a past hint again from the board it was given for, which the saved game keeps (`sixes.game` schema 3), so past hints come back after a reload. A past hint stays until it's closed.
 
 **Selection bar.** With several cells selected, a bar appears under the tools: `rgba(56, 225, 255, 0.08)` fill, 1 px cyan border, "3 cells selected", one line of help, and a Clear button.
 

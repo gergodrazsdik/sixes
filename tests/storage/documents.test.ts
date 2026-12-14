@@ -18,6 +18,7 @@ const GAME: SavedGame = {
   elapsed: 61,
   hints: 1,
   fills: 1,
+  hintsAt: ["600005005040306500050003001036063250"],
 };
 
 const SCORES: Scores = {
@@ -49,17 +50,27 @@ describe("sixes.game", () => {
     ["a count that isn't a number", { counts: { lastEmpty: "4" } }],
     ["a history entry that isn't text", { history: [1] }],
     ["a Fill notes count that isn't a number", { fills: "1" }],
+    ["a past hint's board that's too short", { hintsAt: ["1"] }],
   ])("reads nothing for %s", (_, change) => {
     const { store, docs } = open();
-    store.items.set("sixes.game", JSON.stringify({ ...GAME, ...change, schema: 2 }));
+    store.items.set("sixes.game", JSON.stringify({ ...GAME, ...change, schema: 3 }));
     expect(docs.game.read()).toBeNull();
   });
 
   it("migrates a schema 1 game, from before Fill notes, to none used", () => {
     const { store, docs } = open();
-    const older = Object.fromEntries(Object.entries(GAME).filter(([field]) => field !== "fills"));
+    const older = Object.fromEntries(
+      Object.entries(GAME).filter(([field]) => field !== "fills" && field !== "hintsAt"),
+    );
     store.items.set("sixes.game", JSON.stringify({ ...older, schema: 1 }));
-    expect(docs.game.read()).toEqual({ ...GAME, fills: 0 });
+    expect(docs.game.read()).toEqual({ ...GAME, fills: 0, hintsAt: [] });
+  });
+
+  it("migrates a schema 2 game, from before past hints, to none", () => {
+    const { store, docs } = open();
+    const older = Object.fromEntries(Object.entries(GAME).filter(([field]) => field !== "hintsAt"));
+    store.items.set("sixes.game", JSON.stringify({ ...older, schema: 2 }));
+    expect(docs.game.read()).toEqual({ ...GAME, hintsAt: [] });
   });
 });
 

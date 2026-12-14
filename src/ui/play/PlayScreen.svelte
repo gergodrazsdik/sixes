@@ -38,6 +38,7 @@
   import Tools from "./Tools.svelte";
   import CopyLink from "./CopyLink.svelte";
   import FillNotes from "./FillNotes.svelte";
+  import PastHints from "./PastHints.svelte";
   import { layout } from "./layout.svelte";
 
   const m = $derived(locale.m);
@@ -218,6 +219,11 @@
     void play?.hint((grid) => engine().hint(grid));
   }
 
+  /** Show a past hint again, free (T-0043). */
+  function pastHint(index: number): void {
+    void play?.showPastHint(index, (grid) => engine().hint(grid));
+  }
+
   /**
    * The proof of concept's keys, and design.md's: 1–6, Delete/Backspace/0, arrows (Shift adds
    * cells), N, Z or U, Ctrl+Z, H for Hint, C for Check, F for Fill notes, Esc.
@@ -386,12 +392,26 @@
           <Button variant="primary" onclick={chooseLevel}>{m["action.newGame"]}</Button>
         </section>
       {:else if play && (play.marks || play.solved)}
-        <MarksPanel {play} {m} {language} seconds={shown} />
+        <MarksPanel {play} {m} {language} seconds={shown} onpast={pastHint} />
       {:else if play?.several}
         <SelectionBar {play} {m} />
       {:else}
         <!-- Fill notes (T-0041) sits apart from the tools, in the footer's place, above its line. -->
-        {#if play}<FillNotes {play} {m} wide={view === "wide"} />{/if}
+        {#if play}
+          <div class="helps">
+            <FillNotes {play} {m} wide={view === "wide"} />
+            {#if play.hintsAt.length}
+              <PastHints
+                {m}
+                count={play.hintsAt.length}
+                wide={view === "wide"}
+                onclick={() => {
+                  pastHint(play.hintsAt.length - 1);
+                }}
+              />
+            {/if}
+          </div>
+        {/if}
         {#if play?.colorOpen && play.selected === null}
           <p class="footer">{m["colors.selectFirst"]}</p>
         {:else if view !== "wide"}
@@ -555,6 +575,12 @@
 
   .wide .foot {
     justify-content: flex-start;
+  }
+
+  /* Fill notes, and Past hints once there are any, side by side. */
+  .helps {
+    display: flex;
+    gap: 8px;
   }
 
   .shortcuts {
