@@ -12,6 +12,8 @@
   import { describeStep, techName } from "../../i18n/hints";
   import { fill, type Catalogue, type Language } from "../../i18n/messages";
   import { formatClock } from "../time";
+  import HintKey from "./HintKey.svelte";
+  import { drawStep, keyItems } from "./hintDrawing";
 
   interface Props {
     play: Play;
@@ -31,21 +33,51 @@
     {@const steps = play.marks.steps}
     {@const hardest = steps.reduce((a, b) => (b.tier > a.tier ? b : a))}
     {@const last = steps.at(-1)}
+    {@const shown = steps[play.hintStep] ?? hardest}
+    {@const key = keyItems(drawStep(steps, play.hintStep, play.marks.position)).filter(
+      (item) => item !== "unit" && item !== "place",
+    )}
     <div class="panel-amber">
       <div class="head">
         <h2>{fill(m["panel.hint"], { tech: techName(hardest.tech, language) })}</h2>
         <span class="tag" title={m["panel.penalty"]}>+{formatClock(HINT_PENALTY_S)}</span>
       </div>
-      {#if steps.length === 1}
-        <p>{describeStep(hardest, language)}</p>
+      {#if steps.length > 1}
+        <!-- One step at a time: the board draws the one picked here. -->
+        <div class="stepper">
+          <div class="steps" role="group" aria-label={m["panel.steps"]}>
+            {#each steps as step, i (i)}
+              <button
+                type="button"
+                class="step"
+                class:done={i < play.hintStep}
+                aria-pressed={i === play.hintStep}
+                aria-label={fill(m["panel.step"], { n: i + 1, tech: techName(step.tech, language) })}
+                onclick={() => {
+                  play.showHintStep(i);
+                }}
+              >
+                {i + 1}
+              </button>
+            {/each}
+          </div>
+          <button
+            type="button"
+            class="next"
+            disabled={play.hintStep >= steps.length - 1}
+            onclick={() => {
+              play.showHintStep(play.hintStep + 1);
+            }}
+          >
+            {m["panel.nextStep"]}
+          </button>
+        </div>
+        <p><b>{capital(techName(shown.tech, language))}.</b> {describeStep(shown, language)}</p>
       {:else}
-        <ol>
-          {#each steps as step, i (i)}
-            <li><b>{capital(techName(step.tech, language))}.</b> {describeStep(step, language)}</li>
-          {/each}
-        </ol>
+        <p>{describeStep(shown, language)}</p>
       {/if}
-      {#if last && "place" in last}
+      {#if key.length}<HintKey {m} items={key} />{/if}
+      {#if shown === last && "place" in shown}
         <p class="quiet">{m["panel.yours"]}</p>
       {/if}
     </div>
@@ -130,8 +162,7 @@
     font-weight: 600;
   }
 
-  p,
-  ol {
+  p {
     margin: 0;
     color: var(--text);
     font-size: 14px;
@@ -139,15 +170,59 @@
     line-height: 1.45;
   }
 
-  ol {
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
-    padding-left: 1.3em;
-  }
-
   .quiet {
     color: var(--muted);
     font-size: 13px;
+  }
+
+  .stepper {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .steps {
+    display: flex;
+    gap: 6px;
+  }
+
+  .step,
+  .next {
+    min-width: 44px;
+    min-height: 44px;
+    background: none;
+    border: 1px solid rgba(255, 178, 62, 0.4);
+    color: var(--muted);
+    font-family: var(--font);
+    font-size: 14px;
+    font-variant-numeric: tabular-nums;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  .step.done {
+    color: var(--dim);
+  }
+
+  .step[aria-pressed="true"] {
+    background: rgba(255, 178, 62, 0.14);
+    border-color: var(--amber);
+    color: var(--amber);
+  }
+
+  .next {
+    padding: 0 14px;
+    border-color: var(--amber);
+    color: var(--amber);
+    font-size: 12px;
+    letter-spacing: var(--tracking-label);
+    text-transform: uppercase;
+  }
+
+  .next:disabled {
+    border-color: var(--line-soft);
+    color: var(--dim);
+    cursor: default;
   }
 </style>

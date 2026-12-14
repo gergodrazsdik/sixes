@@ -5,6 +5,20 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
 
+/** Master, seed 1: after these digits the hint is claiming, a turbot fish, a hidden single. */
+const TURBOT_PLACED = [
+  [11, 5],
+  [18, 1],
+  [2, 1],
+  [0, 3],
+  [24, 5],
+  [27, 1],
+  [29, 2],
+  [26, 4],
+  [6, 4],
+  [12, 6],
+] as const;
+
 /** No axe violations on the page as it is now. */
 async function clean(page: Page): Promise<void> {
   const { violations } = await new AxeBuilder({ page }).analyze();
@@ -102,6 +116,20 @@ test.describe("axe", () => {
         await page.keyboard.press("Escape");
         await page.getByRole("button", { name: "Pause" }).click();
         await expect(page.getByRole("heading", { level: 1 })).toHaveText("Paused");
+        await clean(page);
+      });
+
+      // A hint of several steps (T-0042): its step buttons, the drawing and the key.
+      test("a hint of several steps", async ({ page }) => {
+        await page.goto("/play?level=master&seed=1");
+        const cells = page.getByRole("gridcell");
+        for (const [cell, digit] of TURBOT_PLACED) {
+          await cells.nth(cell).click();
+          await page.keyboard.press(String(digit));
+        }
+        await page.keyboard.press("h");
+        await page.getByRole("button", { name: "Next step" }).click();
+        await expect(page.locator(".layer.under .link")).toHaveCount(3);
         await clean(page);
       });
     });

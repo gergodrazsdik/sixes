@@ -31,6 +31,8 @@
   import { colorName } from "./colors";
   import { createEffects, type Effects } from "./effects";
   import Scan from "./Scan.svelte";
+  import HintOverlay from "./HintOverlay.svelte";
+  import { drawStep } from "./hintDrawing";
   import { prefs } from "../prefs.svelte";
 
   interface Props {
@@ -94,7 +96,7 @@
     const changed = read.slice();
     const lit = Array.from({ length: 36 }, () => 0);
     const struck = lit.slice();
-    for (const step of marks.steps) {
+    for (const step of marks.steps.slice(play.hintStep, play.hintStep + 1)) {
       if ("place" in step) {
         changed[step.place[0]] = true;
         continue;
@@ -110,6 +112,10 @@
     }
     return { read: read.map((r, cell) => r && !changed[cell]), changed, lit, struck };
   });
+  /** The shown step of the hint, drawn over the board. */
+  const hintShapes = $derived(
+    play.marks?.kind === "hint" ? drawStep(play.marks.steps, play.hintStep, play.marks.position) : [],
+  );
   const has = (mask: number | undefined, digit: number): boolean => ((mask ?? 0) & (1 << (digit - 1))) !== 0;
   const wrong = $derived(play.marks?.kind === "check" ? play.marks.wrong : []);
   const clashes = $derived(play.clashes);
@@ -291,6 +297,8 @@
       event.preventDefault();
     }}
   >
+    <!-- The hint's lines, under the cells, so digits and notes stay on top. -->
+    <HintOverlay shapes={hintShapes} cells={cellEls} layer="under" />
     {#each SIX as row (row)}
       <div class="row" role="row">
         {#each SIX as col (col)}
@@ -308,8 +316,6 @@
             class:chosen={chosen && play.several}
             class:pressing={pressing === cell}
             class:tinted={color !== null}
-            class:hint-read={hintLook?.read[cell]}
-            class:hint-changed={hintLook?.changed[cell]}
             class:wrong={wrong.includes(cell)}
             class:clash={clashes[cell] && !wrong.includes(cell)}
             style:--tint={color ? `var(--paint-${color}-tint)` : null}
@@ -340,7 +346,8 @@
                   {@const noted = hasNote(play.position, cell, d)}
                   <span
                     class="note"
-                    class:lit={noted && (play.spotlight === d || has(hintLook?.lit[cell], d))}
+                    class:lit={noted && play.spotlight === d}
+                    class:read={noted && has(hintLook?.lit[cell], d)}
                     class:struck={noted && has(hintLook?.struck[cell], d)}
                   >
                     {noted ? d : ""}
@@ -362,6 +369,7 @@
       }}
     />
   {/if}
+  <HintOverlay shapes={hintShapes} cells={cellEls} layer="over" />
   <canvas bind:this={fxCanvas} class="fx" aria-hidden="true"></canvas>
 </div>
 
@@ -381,6 +389,7 @@
   }
 
   .board {
+    position: relative;
     container-type: inline-size;
     display: grid;
     background: var(--panel);
@@ -475,25 +484,15 @@
     color: var(--on-tint-note);
   }
 
-  /* A hint: the cells it reads, then the cells it changes (design.md, "The board"). */
-  .hint-read {
-    background: rgba(255, 178, 62, 0.1);
-    box-shadow: inset 0 0 0 2px var(--amber);
-  }
-
-  .hint-changed {
-    background: rgba(255, 178, 62, 0.3);
-    box-shadow: inset 0 0 0 2px var(--amber);
-  }
-
-  .hint-changed .note {
-    color: var(--on-tint-note);
+  /* A hint's step (design.md, "The board"): HintOverlay draws it; its candidates read stronger. */
+  .note.read {
+    color: var(--amber);
+    font-weight: 700;
   }
 
   .note.struck {
     color: var(--text);
     font-weight: 700;
-    text-decoration: line-through 2px;
   }
 
   /*

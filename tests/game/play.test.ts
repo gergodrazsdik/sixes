@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // The game being played: selecting one cell or several, and what keys do to the selection.
 import { describe, expect, it } from "vitest";
-import { generate, hint, type Step } from "../../src/engine";
+import { generate, hint, type Step, type Unit } from "../../src/engine";
 import { Play } from "../../src/game/play.svelte";
 import { colorAt, hasNote, valueAt } from "../../src/game/position";
 
@@ -247,6 +247,27 @@ describe("Check and Hint", () => {
     await play.hint(ask(calls));
     expect(calls).toHaveLength(1);
     expect(play.hints).toBe(1);
+  });
+
+  it("shows a hint one step at a time, and selects the cell to fill at the last step", async () => {
+    const play = start();
+    play.select(3);
+    // A made-up two-step hint: a removal, then the digit.
+    const BOX0: Unit = { kind: "box", index: 0, cells: [0, 1, 2, 6, 7, 8] };
+    const ROW0: Unit = { kind: "row", index: 0, cells: [0, 1, 2, 3, 4, 5] };
+    const steps: Step[] = [
+      { tech: "pointing", tier: 3, cells: [1, 2], digits: [4], elims: [[9, 4]], unit: BOX0, line: ROW0 },
+      { tech: "nakedSingle", tier: 2, cells: [1], place: [1, 4] },
+    ];
+    await play.hint(() => Promise.resolve(steps));
+    expect(play.hintStep).toBe(0);
+    expect(play.selected).toBe(3);
+    play.showHintStep(5);
+    expect(play.hintStep).toBe(1);
+    expect(play.selected).toBe(1);
+    play.showHintStep(-1);
+    expect(play.hintStep).toBe(0);
+    expect(play.selected).toBe(1);
   });
 
   it("drops a hint that arrives after the board changed", async () => {

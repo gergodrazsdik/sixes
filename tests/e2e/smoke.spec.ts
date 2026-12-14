@@ -349,6 +349,55 @@ test("Fill notes fills every empty cell's notes, costs two minutes, and counts a
   await expect(page.getByText("Hints used").locator("xpath=following-sibling::dd[1]")).toHaveText("2");
 });
 
+// A hint of several steps, one at a time (T-0042). Master, seed 1, after these ten digits, the
+// hint is claiming, then a turbot fish, then a hidden single.
+test("a hint of several steps shows one at a time, drawn on the board, with a key", async ({ page }) => {
+  const placed = [
+    [11, 5],
+    [18, 1],
+    [2, 1],
+    [0, 3],
+    [24, 5],
+    [27, 1],
+    [29, 2],
+    [26, 4],
+    [6, 4],
+    [12, 6],
+  ] as const;
+  await page.goto("/play?level=master&seed=1");
+  const cells = page.getByRole("gridcell");
+  for (const [cell, digit] of placed) {
+    await cells.nth(cell).click();
+    await page.keyboard.press(String(digit));
+  }
+  await page.keyboard.press("Escape");
+  await page.keyboard.press("h");
+  const panel = page.locator("section[role=status]");
+  const steps = panel.getByRole("group", { name: "The hint's steps" }).getByRole("button");
+  await expect(steps).toHaveCount(3);
+  await expect(steps.nth(0)).toHaveAttribute("aria-pressed", "true");
+  await expect(panel).toContainText(/^Hint · turbot fish/);
+  await expect(panel).toContainText("Locked candidates (claiming). In column 5");
+  // Nothing is selected until the step with the digit to place.
+  await expect(page.locator("[role=gridcell][aria-selected=true]")).toHaveCount(0);
+
+  await panel.getByRole("button", { name: "Next step" }).click();
+  await expect(steps.nth(1)).toHaveAttribute("aria-pressed", "true");
+  await expect(panel).toContainText("Turbot fish. Box 3 and row 5");
+  // Strong, weak, strong; the removal; and the key for them.
+  await expect(page.locator(".layer.under .link")).toHaveCount(3);
+  await expect(page.locator(".layer.under .link.weak")).toHaveCount(1);
+  await expect(page.locator(".layer.over .elim")).toHaveCount(1);
+  await expect(panel.getByText("one of the two")).toBeVisible();
+  await expect(panel.getByText("not both")).toBeVisible();
+
+  await steps.nth(2).click();
+  await expect(panel.getByRole("button", { name: "Next step" })).toBeDisabled();
+  await expect(page.locator("[role=gridcell][aria-selected=true]")).toHaveAccessibleName(
+    "Row 4, column 6, empty, in the hint",
+  );
+});
+
 test.describe("effects", () => {
   // Easy, seed 0: row 1 is 6 _ _ _ _ 5, to be 6 4 2 3 1 5; the bottom right corner is empty.
   const lit = (page: Page): Promise<number> =>
