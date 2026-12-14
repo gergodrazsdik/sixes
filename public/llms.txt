@@ -6,7 +6,7 @@
 
 - The grid is 6×6, in six boxes of 2×3. Each row, column and box holds the digits 1 to 6 once.
 - Five levels, by the hardest technique a puzzle needs: Easy (hidden singles, 16 clues), Medium (naked singles), Hard (locked candidates, pairs and triples), Expert (X-wings and XY-wings) and Master (turbot fish, W-wings and XY-chains).
-- Tools: notes, undo, erase, cell colors, Check (marks wrong digits) and Hint (explains the next logical step; each hint adds one minute to the time).
+- Tools: notes, undo, erase, cell colors, Check (marks wrong digits), Fill notes (notes every candidate; adds two minutes and counts as a hint) and Hint (explains the next logical step and draws its reasoning on the board, one step at a time; each hint adds one minute to the time, and past hints can be seen again for free).
 - Best times per level, recent games and a day streak, kept on the device.
 
 ## Links
