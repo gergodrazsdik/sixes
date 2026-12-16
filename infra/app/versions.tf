@@ -12,7 +12,7 @@ terraform {
     # The resource group and the custom domain, neither of which reads the token.
     azurerm = {
       source  = "hashicorp/azurerm"
-      version = "~> 5.15.0"
+      version = "~> 5.16.0"
     }
   }
 }
