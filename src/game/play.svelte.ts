@@ -37,7 +37,10 @@ export interface Celebration {
   readonly digit: number;
   /** Rows and columns the digit completed, each as its cells. */
   readonly lines: readonly (readonly number[])[];
-  /** Those of `lines` that read 1 to 6 in order, a row left to right or a column top to bottom. */
+  /**
+   * Those of `lines` and `boxes` that read 1 to 6 in order: a row left to right, a column top to
+   * bottom, a box left to right and then top to bottom.
+   */
   readonly inOrder: readonly (readonly number[])[];
   /** The box, if the digit completed it. */
   readonly boxes: readonly (readonly number[])[];
@@ -385,14 +388,15 @@ export class Play {
   #celebrate(before: Position, cell: number, digit: number): void {
     const fresh = unitsThrough(cell).filter((u) => complete(this.position, u.cells) && !complete(before, u.cells));
     const lines = fresh.filter((u) => u.kind !== "box").map((u) => u.cells);
+    const boxes = fresh.filter((u) => u.kind === "box").map((u) => u.cells);
     this.celebration = {
       id: (this.celebration?.id ?? 0) + 1,
       cell,
       digit,
       lines,
-      // A unit's cells run left to right and top to bottom.
-      inOrder: lines.filter((cells) => cells.every((c, i) => valueAt(this.position, c) === i + 1)),
-      boxes: fresh.filter((u) => u.kind === "box").map((u) => u.cells),
+      // A unit's cells run left to right and top to bottom; the board finds them by identity.
+      inOrder: [...lines, ...boxes].filter((cells) => cells.every((c, i) => valueAt(this.position, c) === i + 1)),
+      boxes,
       solved: this.solved,
       digitDone: digitDone(this.position, digit) && !digitDone(before, digit),
       firework: digit === 3 && CORNERS.includes(cell) && valueAt(before, cell) === 0,
