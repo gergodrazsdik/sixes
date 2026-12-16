@@ -484,9 +484,27 @@ describe("celebrations", () => {
     // Column 6 is 6 3 4 1 5 2.
     expect(play.celebration).toMatchObject({ lines: [[5, 11, 17, 23, 29, 35]], inOrder: [] });
     place(play, 6, 4);
-    // Row 2 (4 5 6 1 2 3) and column 1 (1 4 2 5 3 6) finish, neither in order.
+    // Row 2 (4 5 6 1 2 3) and column 1 (1 4 2 5 3 6) finish, neither in order; the top left box
+    // (1 2 3 / 4 5 6) does.
     expect(play.celebration?.lines).toHaveLength(2);
-    expect(play.celebration?.inOrder).toEqual([]);
+    expect(play.celebration?.inOrder).toEqual([[0, 1, 2, 6, 7, 8]]);
+  });
+
+  it("say which finished box reads 1 to 6 left to right, then top to bottom", () => {
+    // The top left box is 1 2 3 / 4 5 6; row 2 and column 2 through cell 7 aren't in order.
+    const play = withSolution("123456456123231564564231312645645312", [7]);
+    place(play, 7, 5);
+    const c = play.celebration;
+    expect(c).toMatchObject({ boxes: [[0, 1, 2, 6, 7, 8]], inOrder: [[0, 1, 2, 6, 7, 8]] });
+    // The board finds an in-order unit among the finished ones by identity.
+    expect(c?.inOrder[0]).toBe(c?.boxes[0]);
+  });
+
+  it("don't count a box that holds 1 to 6 in another order", () => {
+    // The top right box is 4 5 6 / 1 2 3.
+    const play = withSolution("123456456123231564564231312645645312", [10]);
+    place(play, 10, 2);
+    expect(play.celebration).toMatchObject({ boxes: [[3, 4, 5, 9, 10, 11]], inOrder: [] });
   });
 
   it("say which finished column reads 1 to 6 in order, top to bottom", () => {

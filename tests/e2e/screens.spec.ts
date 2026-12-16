@@ -418,7 +418,7 @@ test("play effects", async ({ browser }) => {
   rmSync(`${out}/video`, { recursive: true, force: true });
 });
 
-// A row and a column that read 1 to 6 in order (T-0029): frames of their digits
+// A row, a column (T-0029) and a box (T-0045) that read 1 to 6 in order: frames of their digits
 // lighting up one after another, and a video.
 test("play effects: in order", async ({ browser }) => {
   test.setTimeout(30_000);
@@ -434,6 +434,7 @@ test("play effects: in order", async ({ browser }) => {
     await tab.keyboard.press(digit);
   };
   // Easy 273: row 2 is 1 2 3 4 5 6, with 2, 4 and 6 empty. Easy 171: column 2, with 4 and 5 empty.
+  // Easy 72: the middle right box is 1 2 3 / 4 5 6, with 1, 5 and 6 empty, and finishes alone.
   for (const [seed, steps, name] of [
     [
       273,
@@ -451,6 +452,15 @@ test("play effects: in order", async ({ browser }) => {
         [25, "5"],
       ],
       "column",
+    ],
+    [
+      72,
+      [
+        [15, "1"],
+        [22, "5"],
+        [23, "6"],
+      ],
+      "box",
     ],
   ] as const) {
     await tab.goto(`/play?level=easy&seed=${String(seed)}`);

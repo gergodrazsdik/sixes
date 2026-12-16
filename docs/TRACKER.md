@@ -4,7 +4,7 @@ What's open and next. Agents keep it current; humans skim it. Rules are in [AGEN
 
 Legend: [ ] todo · [~] in progress · [x] done · [-] dropped · [!] blocked/needs a decision
 
-Next free IDs: T-0045, F-0018, Q-0013, MT-0003.
+Next free IDs: T-0046, F-0018, Q-0013, MT-0003.
 
 ## Now
 
@@ -104,6 +104,7 @@ This is version 1.0.
 - [x] T-0042 Hints draw their reasoning: one step at a time with step buttons, the units, candidates, strong and weak links and removals drawn on the board, a key under the hint and in How to play; the cell to fill is selected at the last step (maintainer, 2026-12-14; round rings, chosen from screenshots). Done 2026-12-14, [#76](https://github.com/gergodrazsdik/sixes/pull/76)
 - [x] T-0043 Hints and the player's own looking: a hint stays through selecting, notes, other digits and undo until its digit is placed or it's closed; steps the board already shows are ticked and the hint moves on; H shows its next step free; past hints of the game to see again for free, kept in the saved game (maintainer, 2026-12-14). Done 2026-12-14, [#77](https://github.com/gergodrazsdik/sixes/pull/77)
 - [x] T-0044 Release 1.2: `package.json`'s version to 1.2.0, with the hint drawing and past hints, Fill notes, the double tap and the touch fixes; README.md, AGENTS.md and llms.txt say so (maintainer, 2026-12-14). Done 2026-12-14, [#78](https://github.com/gergodrazsdik/sixes/pull/78)
+- [~] T-0045 A finished box that reads 1 to 6 left to right, then top to bottom, lights up its digits like a row or column in order (T-0029) (maintainer, 2026-12-16)
 
 ## Findings
 
