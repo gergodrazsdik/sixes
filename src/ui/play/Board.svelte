@@ -302,25 +302,29 @@
     {#each SIX as row (row)}
       <div class="row" role="row">
         {#each SIX as col (col)}
-          {@const cell = row * 6 + col}
-          {@const digit = valueAt(play.position, cell)}
-          {@const chosen = play.isChosen(cell)}
-          {@const color = colorName(colorAt(play.position, cell))}
+          {const cell = $derived(row * 6 + col)}
+          {const digit = $derived(valueAt(play.position, cell))}
+          {const chosen = $derived(play.isChosen(cell))}
+          {const color = $derived(colorName(colorAt(play.position, cell)))}
           <div
             bind:this={cellEls[cell]}
-            class="cell"
-            class:clue={isClue(play.position, cell)}
-            class:peer={!play.several && play.selected !== null && sees(cell, play.selected)}
-            class:spot={play.spotlight !== null && digit === play.spotlight}
-            class:selected={chosen && !play.several}
-            class:chosen={chosen && play.several}
-            class:pressing={pressing === cell}
-            class:tinted={color !== null}
-            class:wrong={wrong.includes(cell)}
-            class:clash={clashes[cell] && !wrong.includes(cell)}
+            class={[
+              "cell",
+              {
+                clue: isClue(play.position, cell),
+                peer: !play.several && play.selected !== null && sees(cell, play.selected),
+                spot: play.spotlight !== null && digit === play.spotlight,
+                selected: chosen && !play.several,
+                chosen: chosen && play.several,
+                pressing: pressing === cell,
+                tinted: color !== null,
+                wrong: wrong.includes(cell),
+                clash: clashes[cell] && !wrong.includes(cell),
+                "box-right": col === 2,
+                "box-bottom": row === 1 || row === 3,
+              },
+            ]}
             style:--tint={color ? `var(--paint-${color}-tint)` : null}
-            class:box-right={col === 2}
-            class:box-bottom={row === 1 || row === 3}
             data-cell={cell}
             role="gridcell"
             tabindex={cell === tabCell ? 0 : -1}
@@ -342,13 +346,17 @@
             {:else}
               <span class="notes" aria-hidden="true">
                 {#each SIX as i (i)}
-                  {@const d = i + 1}
-                  {@const noted = hasNote(play.position, cell, d)}
+                  {const d = $derived(i + 1)}
+                  {const noted = $derived(hasNote(play.position, cell, d))}
                   <span
-                    class="note"
-                    class:lit={noted && play.spotlight === d}
-                    class:read={noted && has(hintLook?.lit[cell], d)}
-                    class:struck={noted && has(hintLook?.struck[cell], d)}
+                    class={[
+                      "note",
+                      {
+                        lit: noted && play.spotlight === d,
+                        read: noted && has(hintLook?.lit[cell], d),
+                        struck: noted && has(hintLook?.struck[cell], d),
+                      },
+                    ]}
                   >
                     {noted ? d : ""}
                   </span>

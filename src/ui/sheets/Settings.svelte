@@ -47,8 +47,7 @@
       <div class="segments" role="radiogroup" aria-labelledby="language-title">
         {#each languages as language (language)}
           <button
-            class="segment"
-            class:chosen={locale.language === language}
+            class={["segment", { chosen: locale.language === language }]}
             type="button"
             role="radio"
             aria-checked={locale.language === language}
@@ -80,7 +79,7 @@
   </div>
 
   <!-- 12's offline card. How it looks while the app is cached, or where it can't be. -->
-  <section class="offline" class:ready={offline.state === "ready"} aria-live="polite">
+  <section class={["offline", { ready: offline.state === "ready" }]} aria-live="polite">
     <span class="mark" aria-hidden="true">
       {#if offline.state === "ready"}<Icon name="check" size={18} stroke={3} />{/if}
     </span>

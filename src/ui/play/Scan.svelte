@@ -21,8 +21,7 @@
 
 <span class="clip" aria-hidden="true">
   <span
-    class="scan"
-    class:once
+    class={["scan", { once }]}
     style:animation-duration="{SWEEP_MS}ms"
     style:animation-delay="{-from}ms"
     onanimationend={onend}

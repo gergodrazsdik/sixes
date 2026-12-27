@@ -16,8 +16,7 @@
 </script>
 
 <button
-  class="switch"
-  class:on={checked}
+  class={["switch", { on: checked }]}
   type="button"
   role="switch"
   aria-checked={checked}

@@ -33,15 +33,17 @@
 
 <section class="panel" role="status">
   {#if play.marks?.kind === "hint"}
-    {@const steps = play.marks.steps}
-    {@const hardest = steps.reduce((a, b) => (b.tier > a.tier ? b : a))}
-    {@const last = steps.at(-1)}
-    {@const shown = steps[play.hintStep] ?? hardest}
-    {@const key = keyItems(drawStep(steps, play.hintStep, play.marks.position)).filter(
-      (item) => item !== "unit" && item !== "place",
+    {const steps = $derived(play.marks.steps)}
+    {const hardest = $derived(steps.reduce((a, b) => (b.tier > a.tier ? b : a)))}
+    {const last = $derived(steps.at(-1))}
+    {const shown = $derived(steps[play.hintStep] ?? hardest)}
+    {const key = $derived(
+      keyItems(drawStep(steps, play.hintStep, play.marks.position)).filter(
+        (item) => item !== "unit" && item !== "place",
+      ),
     )}
-    {@const past = play.marks.past}
-    {@const done = play.stepsDone}
+    {const past = $derived(play.marks.past)}
+    {const done = $derived(play.stepsDone)}
     <div class="panel-amber">
       <div class="head">
         <h2>
@@ -96,8 +98,7 @@
             {#each steps as step, i (i)}
               <button
                 type="button"
-                class="step"
-                class:done={done[i]}
+                class={["step", { done: done[i] }]}
                 aria-pressed={i === play.hintStep}
                 aria-label={fill(done[i] ? m["panel.stepDone"] : m["panel.step"], {
                   n: i + 1,
@@ -132,8 +133,8 @@
       {/if}
     </div>
   {:else if play.marks?.kind === "check"}
-    {@const { wrong, left, fromHint } = play.marks}
-    <div class="panel-cyan" class:bad={wrong.length > 0}>
+    {const { wrong, left, fromHint } = $derived(play.marks)}
+    <div class={["panel-cyan", { bad: wrong.length > 0 }]}>
       <div class="head"><h2>{m["check.title"]}</h2></div>
       {#if wrong.length}
         <p>{wrong.length === 1 ? m["check.wrongOne"] : fill(m["check.wrongMany"], { count: wrong.length })}</p>

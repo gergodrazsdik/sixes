@@ -54,7 +54,7 @@
     </div>
     <div class="sample" aria-hidden="true">
       {#each sample as cell (cell.digit)}
-        <span class:yours={cell.yours}>{cell.digit}</span>
+        <span class={{ yours: cell.yours }}>{cell.digit}</span>
       {/each}
     </div>
   </section>

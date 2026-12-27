@@ -46,8 +46,7 @@
     {#if form === "list"}<kbd aria-hidden="true">{m["shortcut.erase"]}</kbd>{/if}
   </button>
   <button
-    class="tool"
-    class:on={play.notesMode}
+    class={["tool", { on: play.notesMode }]}
     type="button"
     aria-pressed={play.notesMode}
     aria-keyshortcuts="N"
@@ -59,8 +58,7 @@
     {#if form === "list"}<kbd aria-hidden="true">{m["shortcut.notes"]}</kbd>{/if}
   </button>
   <button
-    class="tool"
-    class:on={play.colorOpen}
+    class={["tool", { on: play.colorOpen }]}
     type="button"
     aria-pressed={play.colorOpen}
     onclick={() => {

@@ -39,8 +39,7 @@
 
 {#if href && !disabled}
   <a
-    class="button {variant}"
-    class:small
+    class={[`button ${variant}`, { small }]}
     {href}
     target={newTab ? "_blank" : undefined}
     rel={newTab ? "noopener noreferrer" : undefined}
@@ -51,7 +50,7 @@
     {#if newTab}<span class="note">{newTab}</span>{/if}
   </a>
 {:else}
-  <button class="button {variant}" class:small type="button" {disabled} {onclick}>
+  <button class={[`button ${variant}`, { small }]} type="button" {disabled} {onclick}>
     {@render icon?.()}
     <span>{@render children()}</span>
   </button>
