@@ -106,7 +106,7 @@
       <h2 id="techs-title">{m["solved.techniques"]}</h2>
       <ul class="techs">
         {#each techs as [tech, count] (tech)}
-          <li class:hardest={TECH_TIER[tech] === hardest}>{count} × {techName(tech, language)}</li>
+          <li class={{ hardest: TECH_TIER[tech] === hardest }}>{count} × {techName(tech, language)}</li>
         {/each}
       </ul>
     </section>

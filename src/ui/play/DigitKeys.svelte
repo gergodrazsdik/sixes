@@ -47,14 +47,12 @@
 </script>
 
 <div class="stage">
-  <div bind:this={keysEl} class="keys" class:block role="group" aria-label={m["keys.label"]}>
+  <div bind:this={keysEl} class={["keys", { block }]} role="group" aria-label={m["keys.label"]}>
     {#each DIGITS as digit (digit)}
-      {@const left = 6 - countOf(play.position, digit)}
+      {const left = $derived(6 - countOf(play.position, digit))}
       <button
         bind:this={keyEls[digit - 1]}
-        class="key"
-        class:spot={play.spotlight === digit}
-        class:done={left <= 0}
+        class={["key", { spot: play.spotlight === digit, done: left <= 0 }]}
         type="button"
         aria-label={left <= 0 ? fill(m["key.allPlaced"], { digit }) : fill(m["key.left"], { digit, left })}
         onclick={() => {
