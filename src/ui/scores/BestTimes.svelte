@@ -78,7 +78,7 @@
 
   <ul class="levels">
     {#each levels as level, i (level)}
-      {@const score = scores.levels[level]}
+      {const score = $derived(scores.levels[level])}
       <li>
         <span class="tile" aria-hidden="true">{i + 1}</span>
         <span class="text">

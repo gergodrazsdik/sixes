@@ -38,10 +38,9 @@
 
   <div class="levels">
     {#each levels as level, i (level)}
-      {@const best = scores.levels[level]?.best ?? null}
+      {const best = $derived(scores.levels[level]?.best ?? null)}
       <button
-        class="level"
-        class:chosen={chosen === level}
+        class={["level", { chosen: chosen === level }]}
         type="button"
         aria-pressed={chosen === level}
         onclick={() => {

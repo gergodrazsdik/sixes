@@ -19,7 +19,7 @@
   const { m, count, wide = false, onclick }: Props = $props();
 </script>
 
-<button class="past" class:wide type="button" {onclick}>
+<button class={["past", { wide }]} type="button" {onclick}>
   <Icon name="hint" size={20} />
   <span>{m["action.pastHints"]}</span>
   <span class="count">{count}</span>

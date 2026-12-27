@@ -21,8 +21,7 @@
 </script>
 
 <button
-  class="fill"
-  class:wide
+  class={["fill", { wide }]}
   type="button"
   aria-keyshortcuts="F"
   onclick={() => {

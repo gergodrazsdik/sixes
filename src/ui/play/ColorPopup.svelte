@@ -20,7 +20,7 @@
   const { play, m, block = false }: Props = $props();
 </script>
 
-<div class="popup" class:block role="group" aria-label={m["colors.label"]}>
+<div class={["popup", { block }]} role="group" aria-label={m["colors.label"]}>
   {#each COLORS as name, i (name)}
     <button
       class="swatch"

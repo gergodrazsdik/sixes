@@ -21,7 +21,7 @@
   <circle class="ring" cx={x} cy={y} {r} />
 {/snippet}
 
-<ul class="key" class:long>
+<ul class={["key", { long }]}>
   {#each items as item (item)}
     <li>
       <svg class="glyph" viewBox="0 0 36 20" width="36" height="20" aria-hidden="true">
@@ -30,7 +30,7 @@
         {:else if item === "ring"}
           {@render ring(18, 10, 7)}
         {:else if item === "strong" || item === "weak"}
-          <line class="link" class:weak={item === "weak"} x1="10" y1="10" x2="26" y2="10" />
+          <line class={["link", { weak: item === "weak" }]} x1="10" y1="10" x2="26" y2="10" />
           {@render ring(6, 10, 4.5)}
           {@render ring(30, 10, 4.5)}
         {:else if item === "elim" || item === "done"}

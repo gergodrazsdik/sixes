@@ -151,10 +151,10 @@
     </defs>
     {#each shapes as shape, i (i)}
       {#if shape.kind === "unit"}
-        {@const b = unitBox(shape.cells)}
-        <rect class="unit" class:faint={shape.faint} x={b.x} y={b.y} width={b.w} height={b.h} />
+        {const b = $derived(unitBox(shape.cells))}
+        <rect class={["unit", { faint: shape.faint }]} x={b.x} y={b.y} width={b.w} height={b.h} />
       {:else if shape.kind === "beam"}
-        {@const l = beam(shape.from, shape.cells)}
+        {const l = $derived(beam(shape.from, shape.cells))}
         <line class="beam" x1={l.x1} y1={l.y1} x2={l.x2} y2={l.y2} />
       {/if}
     {/each}
@@ -168,8 +168,7 @@
     {#each shapes as shape, i (i)}
       {#if shape.kind === "link"}
         <path
-          class="link"
-          class:weak={!shape.strong}
+          class={["link", { weak: !shape.strong }]}
           d={curve(at(shape.from), at(shape.to), 1)}
           marker-end={shape.arrow ? "url(#hint-arrow)" : undefined}
         />
@@ -179,24 +178,25 @@
     {#each shapes as shape, i (i)}
       {#if shape.kind === "beam"}
         {#each shape.cells as cell (cell)}
-          {@const b = boxes[cell]}
+          {const b = $derived(boxes[cell])}
           {#if b}<rect class="veil" x={b.x} y={b.y} width={b.w} height={b.h} />{/if}
         {/each}
       {/if}
     {/each}
     {#each shapes as shape, i (i)}
       {#if shape.kind === "ring" || shape.kind === "cellRing"}
-        {@const p =
+        {const p = $derived(
           shape.kind === "ring"
             ? at(shape.spot)
-            : { x: centre(shape.cell).cx, y: centre(shape.cell).cy, r: centre(shape.cell).h * 0.36 }}
+            : { x: centre(shape.cell).cx, y: centre(shape.cell).cy, r: centre(shape.cell).h * 0.36 },
+        )}
         <circle class="ring" cx={p.x} cy={p.y} r={p.r} />
       {:else if shape.kind === "elim" || shape.kind === "done"}
-        {@const p = at(shape.spot)}
-        {@const k = p.r * (shape.kind === "elim" ? 0.75 : 0.5)}
+        {const p = $derived(at(shape.spot))}
+        {const k = $derived(p.r * (shape.kind === "elim" ? 0.75 : 0.5))}
         <path class={shape.kind} d="M{p.x - k} {p.y - k}L{p.x + k} {p.y + k}M{p.x + k} {p.y - k}L{p.x - k} {p.y + k}" />
       {:else if shape.kind === "place"}
-        {@const c = centre(shape.spot[0])}
+        {const c = $derived(centre(shape.spot[0]))}
         <rect class="cover" x={c.x + 3} y={c.y + 3} width={c.w - 6} height={c.h - 6} />
         <rect class="target" x={c.x + 3} y={c.y + 3} width={c.w - 6} height={c.h - 6} />
         <text class="ghost" x={c.cx} y={c.cy} font-size={c.h * 0.5}>{shape.spot[1]}</text>
