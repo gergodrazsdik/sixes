@@ -555,3 +555,45 @@ describe("celebrations", () => {
     expect(play.celebration?.lines.length).toBeGreaterThan(0);
   });
 });
+
+describe("a pinned cell", () => {
+  // Easy, seed 0: cell 0 is the clue 6 and cell 1 is open.
+  it("keeps its digit in the spotlight while others are selected, noted and coloured", () => {
+    const play = start();
+    play.togglePin(0);
+    expect(play.selected).toBeNull();
+    expect(play.spotlight).toBe(6);
+    play.select(5);
+    expect(play.spotlight).toBe(6);
+    play.select(1);
+    play.extend(2);
+    play.press(4);
+    play.paint(2);
+    expect(play.spotlight).toBe(6);
+    play.clear();
+    expect(play.pinned).toBe(0);
+    play.togglePin(0);
+    expect(play.pinned).toBeNull();
+    expect(play.spotlight).toBeNull();
+  });
+
+  it("is one at a time, and an empty one leaves the spotlight to the selection", () => {
+    const play = start();
+    play.togglePin(0);
+    play.togglePin(1);
+    expect(play.pinned).toBe(1);
+    play.select(0);
+    expect(play.spotlight).toBe(6);
+  });
+
+  it("gives way to a digit key pressed with nothing selected, and Esc drops it last", () => {
+    const play = start();
+    play.togglePin(0);
+    play.press(3);
+    expect(play.spotlight).toBe(3);
+    play.escape();
+    expect(play.spotlight).toBe(6);
+    play.escape();
+    expect(play.pinned).toBeNull();
+  });
+});

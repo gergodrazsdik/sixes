@@ -258,6 +258,25 @@ test("play: several colours in a cell", async ({ browser }) => {
   }
 });
 
+// A pinned cell beside the selected one (T-0047), then selected itself.
+test("play: a pinned cell", async ({ browser }) => {
+  for (const viewport of viewports) {
+    const context = await browser.newContext({ viewport, deviceScaleFactor: 2, reducedMotion: "reduce" });
+    const tab = await context.newPage();
+    await tab.goto("/play?level=easy&seed=0");
+    const cells = tab.locator("[role=gridcell]");
+    await cells.nth(0).click({ button: "right" });
+    await cells.nth(13).click();
+    await tab.mouse.move(0, 0);
+    const size = `${String(viewport.width)}x${String(viewport.height)}`;
+    await tab.screenshot({ path: `${out}/app-play-pin-${size}.png`, fullPage: true });
+    await cells.nth(0).click();
+    await tab.mouse.move(0, 0);
+    await tab.screenshot({ path: `${out}/app-play-pin-selected-${size}.png`, fullPage: true });
+    await context.close();
+  }
+});
+
 // The generating state (design.md, "Generating a puzzle"): a stand-in worker that only counts its
 // tries up to 37, so the board's place is held for the shot and a five-second video of the motion.
 test("play while the puzzle is made", async ({ browser }) => {

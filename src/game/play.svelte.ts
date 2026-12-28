@@ -110,6 +110,11 @@ export class Play {
   chosen = $state.raw<readonly number[]>([]);
   /** The digit spotlit while nothing is selected (a digit key pressed with no cell selected). */
   spotDigit = $state<number | null>(null);
+  /**
+   * The pinned cell (T-0047), apart from the selection: its digit stays in the spotlight while the
+   * player selects, notes and colours other cells. Null when none.
+   */
+  pinned = $state<number | null>(null);
   /** Digits go in as notes. */
   notesMode = $state(false);
   /** The colour popup is open over the digit keys. */
@@ -162,11 +167,14 @@ export class Play {
   }
 
   /**
-   * The digit in the spotlight: the selected cell's digit, or the one picked with nothing selected.
-   * None while several cells are selected.
+   * The digit in the spotlight: the one picked with nothing selected, else the pinned cell's digit,
+   * else the selected cell's. Without a pinned digit, none while several cells are selected.
    */
   get spotlight(): number | null {
-    if (this.selected === null) return this.spotDigit;
+    if (this.selected === null && this.spotDigit !== null) return this.spotDigit;
+    const pinned = this.pinned === null ? 0 : valueAt(this.position, this.pinned);
+    if (pinned) return pinned;
+    if (this.selected === null) return null;
     if (this.several) return null;
     return valueAt(this.position, this.selected) || null;
   }
@@ -328,7 +336,12 @@ export class Play {
     if (this.selected === cell) this.selected = this.chosen.at(-1) ?? null;
   }
 
-  /** Drop the selection and the spotlight (Esc, Clear, or a click on the page). */
+  /** Pin a cell, in place of any other, or take the pin off it. The selection stays as it is. */
+  togglePin(cell: number): void {
+    this.pinned = this.pinned === cell ? null : cell;
+  }
+
+  /** Drop the selection and the spotlight (Esc, Clear, or a click on the page). A pin stays. */
   clear(): void {
     this.selected = null;
     this.chosen = [];
@@ -430,9 +443,10 @@ export class Play {
     if (this.selected !== null) this.#apply(paint(this.position, this.chosen, color));
   }
 
-  /** Esc: close the colour popup if it's open, else drop the selection. */
+  /** Esc: close the colour popup if it's open, else drop the selection, else the pin. */
   escape(): void {
     if (this.colorOpen) this.colorOpen = false;
+    else if (this.selected === null && this.spotDigit === null) this.pinned = null;
     else this.clear();
   }
 

@@ -117,6 +117,9 @@ test.describe("axe", () => {
         // Several colours, their swatches ticked (T-0046).
         for (const name of ["red", "green", "blue"]) await swatches.getByRole("button", { name, exact: true }).click();
         await expect(page.locator(".tick")).toHaveCount(3);
+        // And a pinned cell (T-0047).
+        await cells.nth(0).click({ button: "right" });
+        await expect(page.locator(".pinned")).toHaveCount(1);
         await clean(page);
         await page.keyboard.press("Escape");
         await page.getByRole("button", { name: "Pause" }).click();

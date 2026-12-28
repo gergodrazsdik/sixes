@@ -6,8 +6,11 @@
 
   Several cells (docs/BRIEF.md, "Responsive layout"): drag with a mouse or pen, Ctrl-click (or
   Cmd-click), or Shift with the arrows (PlayScreen). On touch a tap selects one cell and a swipe
-  scrolls the page; a long press (250 ms, with a cue filling the cell) starts selecting, and the
-  drag that follows adds the cells it crosses.
+  scrolls the page; a long press (250 ms, with a cue filling the cell) and then a drag selects the
+  cells it crosses.
+
+  A long press let go on its cell, a right click, or P (PlayScreen) pins the cell or takes the pin off
+  (T-0047): its digit stays in the spotlight whatever else is selected.
 
   A double tap or double click on an empty cell whose notes hold one digit puts that digit in
   (T-0040).
@@ -25,6 +28,7 @@
   (T-0030).
 -->
 <script lang="ts">
+  import { untrack } from "svelte";
   import { colorsAt, hasNote, isClue, noteDigits, sees, valueAt } from "../../game/position";
   import type { Play } from "../../game/play.svelte";
   import { fill, type Catalogue } from "../../i18n/messages";
@@ -40,15 +44,22 @@
     m: Catalogue;
     /**
      * Milliseconds into the scan's sweep to start the board's one sweep from: where the generating
-     * board's was when the puzzle came, or 0 for a whole sweep.
+     * board's was when the puzzle came, or 0 for a whole sweep. Null for none: the board is back
+     * after a pause.
      */
-    sweepFrom?: number;
+    sweepFrom?: number | null;
   }
 
   const { play, m, sweepFrom = 0 }: Props = $props();
 
   /** The board sweeps once as it appears; not with motion reduced or off. */
-  let sweeping = $state(!prefs.still);
+  let sweeping = $state(!prefs.still && untrack(() => sweepFrom) !== null);
+
+  /**
+   * What the player had seen before this board appeared. After a pause the board is a new one, and
+   * neither the last digit's effects nor Check's flash play again (F-0019).
+   */
+  const seen = untrack(() => ({ celebration: play.celebration, marks: play.marks }));
 
   const SIX = [0, 1, 2, 3, 4, 5];
   /** How long a finger rests on a cell before the board starts selecting. */
@@ -72,6 +83,8 @@
   let dragging = false;
   /** Until then, clicks belong to a drag that just ended and are swallowed. */
   let swallowUntil = 0;
+  /** A finger is, or was last, on the board: its own long press pins, not the context menu. */
+  let byTouch = false;
   /** The last tap or click on a cell, to tell a double tap. */
   let lastTap: { cell: number; at: number } | null = null;
   /** The cell that takes the tab stop: the selected one, else the first. */
@@ -130,6 +143,7 @@
         ? fill(m["cell.notes"], { digits: notes.join(" ") })
         : m["cell.empty"];
     const marked = [
+      cell === play.pinned ? m["cell.pinned"] : null,
       ...colorNames(colorsAt(p, cell)).map((name) => m[`color.${name}`]),
       wrong.includes(cell) ? m["cell.wrong"] : clashes[cell] ? m["cell.clash"] : null,
       hintLook?.changed[cell] || hintLook?.read[cell] ? m["cell.hint"] : null,
@@ -151,7 +165,16 @@
     else play.select(cell);
   }
 
+  /** A right click, or the keyboard's menu key, pins; Ctrl-click on a Mac selects, as elsewhere. */
+  function oncontextmenu(event: MouseEvent): void {
+    event.preventDefault();
+    if (byTouch || event.ctrlKey || !(event.target instanceof Element)) return;
+    const cell = event.target.closest<HTMLElement>("[data-cell]")?.dataset.cell;
+    if (cell !== undefined) play.togglePin(Number(cell));
+  }
+
   function onpointerdown(event: PointerEvent): void {
+    byTouch = event.pointerType === "touch";
     if (event.pointerType === "touch" || event.button !== 0) return;
     const cell = cellAt(event.clientX, event.clientY);
     if (cell === null) return;
@@ -187,12 +210,15 @@
     if (!board) return;
     let timer: ReturnType<typeof setTimeout> | undefined;
     let start: { x: number; y: number } | null = null;
+    /** The cell held long enough: a drag from it selects, letting go pins it. */
+    let held: number | null = null;
     let selecting = false;
 
     const reset = (): void => {
       clearTimeout(timer);
       pressing = null;
       start = null;
+      held = null;
       selecting = false;
     };
     const ontouchstart = (event: TouchEvent): void => {
@@ -204,22 +230,29 @@
       start = { x: touch.clientX, y: touch.clientY };
       pressing = cell;
       timer = setTimeout(() => {
-        pressing = null;
-        selecting = true;
-        play.select(cell);
+        held = cell;
       }, LONG_PRESS_MS);
     };
     const ontouchmove = (event: TouchEvent): void => {
       const touch = event.touches[0];
       if (!touch) return;
-      if (selecting) {
+      if (held !== null) {
         event.preventDefault();
         const cell = cellAt(touch.clientX, touch.clientY);
-        if (cell !== null && !play.isChosen(cell)) play.extend(cell);
+        if (cell === null || (!selecting && cell === held)) return;
+        if (!selecting) {
+          selecting = true;
+          pressing = null;
+          play.select(held);
+        }
+        if (!play.isChosen(cell)) play.extend(cell);
       } else if (start && Math.hypot(touch.clientX - start.x, touch.clientY - start.y) > SLOP_PX) reset();
     };
     const ontouchend = (): void => {
-      if (selecting) swallowUntil = performance.now() + 300;
+      if (held !== null) {
+        swallowUntil = performance.now() + 300;
+        if (!selecting) play.togglePin(held);
+      }
       reset();
     };
 
@@ -249,7 +282,7 @@
   // Play what each placed digit finished, as the proof of concept's enter() does.
   $effect(() => {
     const c = play.celebration;
-    if (!c || !fx) return;
+    if (!c || c === seen.celebration || !fx) return;
     const els = (cells: readonly number[]): HTMLElement[] =>
       cells.map((cell) => cellEls[cell]).filter((el) => el !== undefined);
     let at = 0;
@@ -292,9 +325,7 @@
     tabindex="-1"
     style:--press-ms="{LONG_PRESS_MS}ms"
     {onpointerdown}
-    oncontextmenu={(event) => {
-      event.preventDefault();
-    }}
+    {oncontextmenu}
   >
     <!-- The hint's lines, under the cells, so digits and notes stay on top. -->
     <HintOverlay shapes={hintShapes} cells={cellEls} layer="under" />
@@ -315,6 +346,7 @@
                 spot: play.spotlight !== null && digit === play.spotlight,
                 selected: chosen && !play.several,
                 chosen: chosen && play.several,
+                pinned: play.pinned === cell,
                 pressing: pressing === cell,
                 tinted: colors.length > 0,
                 wrong: wrong.includes(cell),
@@ -338,7 +370,7 @@
             {#if colors.length}
               <span class="paint" style:background={paintOf(colors)} aria-hidden="true"></span>
             {/if}
-            {#if wrong.includes(cell)}
+            {#if wrong.includes(cell) && play.marks !== seen.marks}
               <!-- A new Check makes a new marks object, so the flash plays again. -->
               {#key play.marks}<span class="flash" aria-hidden="true"></span>{/key}
             {/if}
@@ -372,7 +404,7 @@
   {#if sweeping}
     <Scan
       once
-      from={sweepFrom}
+      from={sweepFrom ?? 0}
       onend={() => {
         sweeping = false;
       }}
@@ -461,6 +493,25 @@
   .chosen {
     background: var(--cyan-fill);
     box-shadow: inset 0 0 0 2px var(--cyan);
+  }
+
+  /* The pinned cell (T-0047): magenta corners, inside the outline a selection adds. */
+  .pinned::after {
+    --corner: linear-gradient(var(--magenta) 0 0);
+    position: absolute;
+    inset: 4px;
+    background:
+      var(--corner) 0 0 / 28% 2.5px,
+      var(--corner) 0 0 / 2.5px 28%,
+      var(--corner) 100% 0 / 28% 2.5px,
+      var(--corner) 100% 0 / 2.5px 28%,
+      var(--corner) 0 100% / 28% 2.5px,
+      var(--corner) 0 100% / 2.5px 28%,
+      var(--corner) 100% 100% / 28% 2.5px,
+      var(--corner) 100% 100% / 2.5px 28%;
+    background-repeat: no-repeat;
+    content: "";
+    pointer-events: none;
   }
 
   /* The long-press cue grows into the look of a selected cell. */

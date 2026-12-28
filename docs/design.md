@@ -79,13 +79,16 @@ A 6×6 grid on `--panel` with a 1.5 px cyan border and the cyan glow. Thin lines
 | Row, column and box of the selected cell | fill `rgba(56, 225, 255, 0.07)` |
 | Digit spotlight | cells holding the spotlit digit get `rgba(255, 178, 62, 0.16)`; notes of that digit become amber blocks with `--ground` text, bold |
 | Several cells selected | each gets an inset 2 px cyan outline and `rgba(56, 225, 255, 0.16)` |
-| Long press, before a touch drag selects | while a finger rests on a cell, it grows over the 250 ms from no fill to the look of a cell among several selected. Agreed 2026-12-09 (Q-0004); 250 ms in place of the brief's 400 since 2026-12-14 (maintainer, F-0017) |
+| Pinned cell | magenta corner brackets, inside the outline a selection adds; spoken "pinned" (T-0047) |
+| Long press, before a touch drag selects or a cell is pinned | while a finger rests on a cell, it grows over the 250 ms from no fill to the look of a cell among several selected. Agreed 2026-12-09 (Q-0004); 250 ms in place of the brief's 400 since 2026-12-14 (maintainer, F-0017) |
 | Hint | drawn on the board, one step at a time: see "A hint on the board" below |
 | Coloured cell | its tint, or its tints as equal regions round its centre (see "Cell colours"), replaces the fill; outlines still apply on top, and a hint's lines are drawn over it (F-0018) |
 | Wrong digit, after Check | fill `#582D33` (the red tint), inset 2 px `#FF5A5A` outline (magenta if selected), the digit in `#FF5A5A` with a red glow. The cell flashes `#FF5A5A` at 60% three times in a second, on every Check (not with reduced motion or the Animations setting off). The panel says how many are wrong and the spoken label says "wrong", so colour is not the only signal. Agreed 2026-12-09 (Q-0003) |
 | Repeated digit | a digit that repeats one in its row, column or box is `#FF5A5A` with a red glow, at once, without Check |
 
-The spotlight follows the selected cell's digit, or the digit pressed while nothing is selected.
+The spotlight follows the digit pressed while nothing is selected, else the pinned cell's digit, else the selected cell's.
+
+**Pinning a cell** (T-0047). A right click, a long press let go on the cell, or P on the selected cell pins it; the same again takes the pin off, and pinning another cell moves it. The selection doesn't move, so the player can select, note and colour other cells with the pinned digit still in the spotlight. A long press then a drag selects several cells, as before. Esc drops the selection first, then the pin. The pin isn't saved with the game.
 
 **Cell colours.** Six, plus "no colour". The tint is 30% of the hue over `--panel`; the swatch in the picker is 62%, with a 1.5 px border in the hue.
 
@@ -141,7 +144,7 @@ Notes mode and a selection of several cells leave the keys as they are: the lit 
 
 **Check and Solved panels.** Agreed 2026-12-09 (Q-0004): the hint panel's shape in cyan (1 px `--cyan` border, soft cyan glow, cyan heading). Check says how many cells are left, or turns red (`#FF5A5A` border, glow and heading) and says how many digits are wrong. Solved says the time; the Solved screen replaces it in T-0023.
 
-**Generating a puzzle.** Agreed on 2026-12-09 (tracker Q-0004). While the worker makes the puzzle, the board's place shows the empty board, unlit: a 1.5 px `--line-soft` border with no glow, `--line-soft` lines between the boxes and `rgba(56, 225, 255, 0.08)` between cells. A 2 px cyan line with a cyan glow and a fading trail above it sweeps down the board every 2.2 s. In the middle, a plate (`--panel`, 1 px `--line-soft` border) holds "MAKING A PUZZLE" in cyan, 13 px uppercase, which flickers on once like a neon tube and then breathes its glow, and under it the tries so far in `--muted`. With reduced motion, or the Animations setting off (T-0023), the lines and a steady title stay and nothing moves. When the puzzle is ready (the maintainer's idea, T-0030), the board takes the plate's place and the sweep goes on over it from where it was, to the bottom, once. A board that appears without a wait (a resumed game, or a puzzle made at once) sweeps once from the top. Not with motion reduced or off.
+**Generating a puzzle.** Agreed on 2026-12-09 (tracker Q-0004). While the worker makes the puzzle, the board's place shows the empty board, unlit: a 1.5 px `--line-soft` border with no glow, `--line-soft` lines between the boxes and `rgba(56, 225, 255, 0.08)` between cells. A 2 px cyan line with a cyan glow and a fading trail above it sweeps down the board every 2.2 s. In the middle, a plate (`--panel`, 1 px `--line-soft` border) holds "MAKING A PUZZLE" in cyan, 13 px uppercase, which flickers on once like a neon tube and then breathes its glow, and under it the tries so far in `--muted`. With reduced motion, or the Animations setting off (T-0023), the lines and a steady title stay and nothing moves. When the puzzle is ready (the maintainer's idea, T-0030), the board takes the plate's place and the sweep goes on over it from where it was, to the bottom, once. A board that appears without a wait (a resumed game, or a puzzle made at once) sweeps once from the top. Not after a pause (F-0019), nor with motion reduced or off.
 
 ## Screens
 

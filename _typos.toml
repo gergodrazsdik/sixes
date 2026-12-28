@@ -9,3 +9,5 @@ extend-ignore-re = ["U\\+[0-9A-Fa-f]+(-[0-9A-Fa-f]+)?"]
 
 [default.extend-words]
 # Project vocabulary that is not a typo.
+# Hungarian: "right", as in right click.
+jobb = "jobb"

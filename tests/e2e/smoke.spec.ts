@@ -164,6 +164,31 @@ test.describe("several cells", () => {
     await expect(selected(page)).toHaveCount(1);
   });
 
+  // T-0047: a pinned cell keeps its digit in the spotlight.
+  test("work beside a pinned one: right click or P, and again to unpin", async ({ page }) => {
+    await page.goto("/play?level=easy&seed=0");
+    await expect(page.getByRole("grid")).toBeVisible();
+    await cell(page, 1, 2).click();
+    await cell(page, 1, 1, "clue 6").click({ button: "right" });
+    const pinned = cell(page, 1, 1, "clue 6, pinned");
+    await expect(pinned).toHaveClass(/spot/);
+    // The selection didn't move: a note goes into it.
+    await page.keyboard.press("n");
+    await page.keyboard.press("4");
+    await expect(cell(page, 1, 2, "notes 4")).toBeVisible();
+    await expect(pinned).toHaveClass(/spot/);
+    await pinned.click({ button: "right" });
+    await expect(cell(page, 1, 1, "clue 6")).toBeVisible();
+    // From the keyboard, on the selected cell; Esc drops the selection, then the pin.
+    await page.keyboard.press("ArrowLeft");
+    await page.keyboard.press("p");
+    await expect(pinned).toBeVisible();
+    await page.keyboard.press("Escape");
+    await expect(pinned).toBeVisible();
+    await page.keyboard.press("Escape");
+    await expect(cell(page, 1, 1, "clue 6")).toBeVisible();
+  });
+
   test("are painted from the colour popup, and the colour is spoken", async ({ page }) => {
     await page.goto("/play?level=easy&seed=0");
     await expect(page.getByRole("grid")).toBeVisible();
@@ -228,12 +253,33 @@ test.describe("several cells", () => {
       await touch("touchStart", [a]);
       await expect(page.locator(".pressing")).toHaveCount(1);
       await page.waitForTimeout(550);
-      await expect(selected(page)).toHaveCount(1);
+      await expect(selected(page)).toHaveCount(0);
       await touch("touchMove", [{ x: (a.x + b.x) / 2, y: a.y }]);
       await touch("touchMove", [b]);
       await touch("touchEnd", []);
       await expect(selected(page)).toHaveCount(3);
       await expect(page.getByRole("status")).toHaveText("3 cells selected");
+    });
+
+    test("a long press let go on its cell pins it, and again unpins it (T-0047)", async ({ page }) => {
+      await page.goto("/play?level=easy&seed=0");
+      await expect(page.getByRole("grid")).toBeVisible();
+      const cdp = await page.context().newCDPSession(page);
+      const hold = async (at: { x: number; y: number }): Promise<void> => {
+        await cdp.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [at] });
+        await page.waitForTimeout(400);
+        await cdp.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
+      };
+      const at = await centre(cell(page, 1, 1, "clue 6"));
+      await hold(at);
+      await expect(cell(page, 1, 1, "clue 6, pinned")).toBeVisible();
+      await expect(selected(page)).toHaveCount(0);
+      // Another cell is selected; the pin and its digit's spotlight stay.
+      await cell(page, 1, 2).tap();
+      await expect(selected(page)).toHaveCount(1);
+      await expect(cell(page, 1, 1, "clue 6, pinned")).toHaveClass(/spot/);
+      await hold(at);
+      await expect(cell(page, 1, 1, "clue 6")).toBeVisible();
     });
 
     // F-0016: a touch screen keeps hover on the last control tapped; it mustn't look on.
@@ -560,6 +606,30 @@ test.describe("effects", () => {
     await page.reload();
     await expect(page.getByRole("grid")).toBeVisible();
     await expect(sweep).toHaveCount(1);
+  });
+
+  test("Resume brings the board back without replaying them (F-0019)", async ({ page }) => {
+    await page.goto("/play?level=easy&seed=0");
+    await expect(page.getByRole("grid")).toBeVisible();
+    // A 3 in the corner: a firework, and a wrong digit, which Check flashes.
+    await place(page, 6, 6, "3");
+    await expect.poll(() => lit(page)).toBeGreaterThan(0);
+    await page.keyboard.press("c");
+    await expect(page.locator(".flash")).toHaveCount(1);
+    await page.getByRole("button", { name: "Pause" }).click();
+    await page.getByRole("button", { name: "Resume" }).click();
+    await expect(page.locator(".cell.wrong")).toHaveCount(1);
+    // At once: a sweep or a firework would be over if these waited.
+    expect.soft(await page.locator(".stage .scan").count()).toBe(0);
+    expect.soft(await page.locator(".flash").count()).toBe(0);
+    await page.waitForTimeout(400);
+    expect.soft(await lit(page)).toBe(0);
+    // A new Check flashes, and Start over is a new board.
+    await page.keyboard.press("c");
+    await expect(page.locator(".flash")).toHaveCount(1);
+    await page.getByRole("button", { name: "Pause" }).click();
+    await page.getByRole("button", { name: "Start over" }).click();
+    await expect(page.locator(".stage .scan")).toHaveCount(1);
   });
 
   test.describe("with reduced motion", () => {
