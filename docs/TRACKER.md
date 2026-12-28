@@ -126,7 +126,7 @@ This is version 1.0.
 - [x] F-0016 On a phone, Notes looked still on after it was turned off (maintainer, 2026-12-14): a touch screen keeps `:hover` on the last control tapped, and the tools' hover draws the same cyan line as a tool that's on. Every hover style now applies only where the pointer can hover (`@media (hover: hover)`). Fixed 2026-12-14, [#72](https://github.com/gergodrazsdik/sixes/pull/72)
 - [x] F-0017 On a phone, the long press that starts selecting several cells felt slow (maintainer, 2026-12-14). It's 250 ms now, from the brief's 400, and the cue fills over the same time. Fixed 2026-12-14, [#72](https://github.com/gergodrazsdik/sixes/pull/72)
 - [x] F-0018 A cell's colour hid the lines a hint draws under the cells (maintainer, 2026-12-28). The colour is a layer of its own now, under them. Fixed 2026-12-28, [#88](https://github.com/gergodrazsdik/sixes/pull/88)
-- [x] F-0019 Resume after a pause played the scan, the last digit's effects and Check's flash again (maintainer, 2026-12-28). Fixed 2026-12-28
+- [x] F-0019 Resume after a pause played the scan, the last digit's effects and Check's flash again (maintainer, 2026-12-28). Fixed 2026-12-28, [#89](https://github.com/gergodrazsdik/sixes/pull/89)
 
 ## Questions
 
