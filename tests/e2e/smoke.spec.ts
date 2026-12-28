@@ -461,6 +461,44 @@ test("a hint stays while the player works, ticks done steps, and comes back free
   await expect(panel).toContainText(/^Past hint · turbot fish/);
 });
 
+test("a cell's colour doesn't hide the lines under the cells (F-0018)", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  // The turbot fish hint of screens.spec.ts: its first step outlines column 5.
+  await page.goto("/play?level=master&seed=1");
+  await expect(page.getByRole("grid")).toBeVisible();
+  const cells = page.getByRole("gridcell");
+  for (const [at, digit] of [
+    [11, 5],
+    [18, 1],
+    [2, 1],
+    [0, 3],
+    [24, 5],
+    [27, 1],
+    [29, 2],
+    [26, 4],
+    [6, 4],
+    [12, 6],
+  ] as const) {
+    await cells.nth(at).click();
+    await page.keyboard.press(String(digit));
+  }
+  await page.keyboard.press("f");
+  await cells.nth(4).click();
+  await page.getByRole("button", { name: "Color", exact: true }).click();
+  await page.getByRole("group", { name: "Cell color" }).getByRole("button", { name: "blue", exact: true }).click();
+  await page.keyboard.press("Escape");
+  await page.keyboard.press("Escape");
+  await page.keyboard.press("h");
+  await page.locator(".steps button").first().click();
+  const lines = page.locator(".layer.under");
+  await expect(lines.locator(".unit").first()).toBeVisible();
+  // Everything drawn over the cells is out of the way, so only the lines can make a difference.
+  await page.locator(".layer.over").evaluate((el) => (el.style.visibility = "hidden"));
+  const shown = await cells.nth(4).screenshot();
+  await lines.evaluate((el) => (el.style.visibility = "hidden"));
+  expect(shown.equals(await cells.nth(4).screenshot())).toBe(false);
+});
+
 test.describe("effects", () => {
   // Easy, seed 0: row 1 is 6 _ _ _ _ 5, to be 6 4 2 3 1 5; the bottom right corner is empty.
   const lit = (page: Page): Promise<number> =>

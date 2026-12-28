@@ -324,7 +324,6 @@
                 "box-bottom": row === 1 || row === 3,
               },
             ]}
-            style:--tint={color ? `var(--paint-${color}-tint)` : null}
             data-cell={cell}
             role="gridcell"
             tabindex={cell === tabCell ? 0 : -1}
@@ -337,6 +336,9 @@
               /* keys are handled for the whole screen (PlayScreen) */
             }}
           >
+            {#if color}
+              <span class="paint" style:background="var(--paint-{color}-tint)" aria-hidden="true"></span>
+            {/if}
             {#if wrong.includes(cell)}
               <!-- A new Check makes a new marks object, so the flash plays again. -->
               {#key play.marks}<span class="flash" aria-hidden="true"></span>{/key}
@@ -398,6 +400,8 @@
 
   .board {
     position: relative;
+    /* The colours' z-index stays inside the board. */
+    isolation: isolate;
     container-type: inline-size;
     display: grid;
     background: var(--panel);
@@ -479,9 +483,18 @@
     }
   }
 
-  /* A colour's tint replaces the cell's fill; outlines stay on top (design.md, "The board"). */
+  /*
+   * A colour's tint replaces the cell's fill; outlines stay on top (design.md, "The board"). It lies
+   * under the hint's lines, which are under the cells (F-0018).
+   */
   .tinted {
-    background: var(--tint);
+    background: transparent;
+  }
+
+  .paint {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
   }
 
   .tinted .digit {

@@ -194,6 +194,23 @@ test("play with a hint of several steps", async ({ browser }) => {
       });
     }
     if (all) {
+      // F-0018: coloured cells under the turbot step's lines, then the colours undone.
+      await steps.nth(1).click();
+      await tab.getByRole("button", { name: "Color", exact: true }).click();
+      for (const [at, swatch] of [
+        [3, 4],
+        [10, 3],
+        [15, 5],
+        [16, 0],
+        [21, 1],
+        [33, 2],
+      ] as const) {
+        await cells.nth(at).click();
+        await tab.locator(".swatch").nth(swatch).click();
+      }
+      await tab.getByRole("button", { name: "Color", exact: true }).click();
+      await tab.screenshot({ path: `${out}/app-play-hint-colors.png`, fullPage: true });
+      for (let i = 0; i < 6; i++) await tab.keyboard.press("z");
       // T-0043: the claiming step done by hand (ticked, and the hint moved on), then closed, with
       // Past hints in the footer, and seen again.
       await tab.keyboard.press("n");
