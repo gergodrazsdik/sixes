@@ -8,9 +8,9 @@ import { SAVED_HISTORY, decodePosition, encodePosition, restore, toSaved } from 
 // Easy, seed 0: 600005 005040 306500 050003 001036 063250.
 const PUZZLE = generate("easy", 0);
 const START = startPosition(PUZZLE.puzzle);
-// A digit in cell 1, notes 1, 2 and 6 in cell 2, cell 3 painted, the clue in cell 0 painted.
+// A digit in cell 1, notes 1, 2 and 6 in cell 2, cell 3 painted twice, the clue in cell 0 painted.
 const NOTED = enterDigit(enterDigit(enterDigit(START, [2], 1, true), [2], 2, true), [2], 6, true);
-const PLAYED = paint(paint(enterDigit(NOTED, [1], 4, false), [3], 5), [0], 2);
+const PLAYED = paint(paint(paint(enterDigit(NOTED, [1], 4, false), [3], 5), [3], 6), [0], 2);
 
 describe("positions", () => {
   it("encode in 108 characters and decode to the same position", () => {
@@ -23,11 +23,11 @@ describe("positions", () => {
     const code = encodePosition(PLAYED);
     const at = (i: number, ch: string): string => code.slice(0, i) + ch + code.slice(i + 1);
     expect(decodePosition(code.slice(1), PUZZLE.puzzle)).toBeNull();
-    // A clue changed, a 7, notes in a filled cell, a colour past the last.
+    // A clue changed, a 7, notes in a filled cell, a colour mask that isn't one.
     expect(decodePosition(at(0, "5"), PUZZLE.puzzle)).toBeNull();
     expect(decodePosition(at(1, "7"), PUZZLE.puzzle)).toBeNull();
     expect(decodePosition(at(36 + 1, "1"), PUZZLE.puzzle)).toBeNull();
-    expect(decodePosition(at(72 + 3, "7"), PUZZLE.puzzle)).toBeNull();
+    expect(decodePosition(at(72 + 3, "!"), PUZZLE.puzzle)).toBeNull();
   });
 });
 

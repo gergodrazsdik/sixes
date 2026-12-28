@@ -48,15 +48,32 @@ function parseCounts(value: unknown): Record<string, number> | null {
   return counts;
 }
 
+/**
+ * Up to schema 3 a position's last 36 characters were each cell's one colour, 0 to 6. The mask with
+ * only colour n in it, written as src/game/saved.ts writes masks, is ONE_COLOR[n].
+ */
+const ONE_COLOR = "01248gw";
+
+function colorMasks(code: unknown): unknown {
+  if (typeof code !== "string") return code;
+  return code.slice(0, 72) + code.slice(72).replace(/[1-6]/g, (n) => ONE_COLOR.charAt(Number(n)));
+}
+
 export const GAME: DocumentSpec<SavedGame | null> = {
   key: "sixes.game",
-  schema: 3,
+  schema: 4,
   defaults: () => null,
   migrations: {
     // Schema 2 adds Fill notes' count (T-0041).
     1: (old) => ({ ...old, fills: 0 }),
     // Schema 3 adds the boards past hints were given for (T-0043).
     2: (old) => ({ ...old, hintsAt: [] }),
+    // Schema 4 lets a cell have several colours (T-0046): a mask in place of a number.
+    3: (old) => ({
+      ...old,
+      position: colorMasks(old.position),
+      history: Array.isArray(old.history) ? old.history.map(colorMasks) : old.history,
+    }),
   },
   parse(f: Fields): SavedGame | null {
     const counts = parseCounts(f.counts);

@@ -111,7 +111,12 @@ test.describe("axe", () => {
         await cells.nth(2).click();
         await cells.nth(3).click({ modifiers: ["Control"] });
         await page.getByRole("button", { name: "Color", exact: true }).click();
-        await expect(page.getByRole("group", { name: "Cell color" })).toBeVisible();
+        const swatches = page.getByRole("group", { name: "Cell color" });
+        await expect(swatches).toBeVisible();
+        await clean(page);
+        // Several colours, their swatches ticked (T-0046).
+        for (const name of ["red", "green", "blue"]) await swatches.getByRole("button", { name, exact: true }).click();
+        await expect(page.locator(".tick")).toHaveCount(3);
         await clean(page);
         await page.keyboard.press("Escape");
         await page.getByRole("button", { name: "Pause" }).click();

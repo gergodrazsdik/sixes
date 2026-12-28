@@ -3,7 +3,7 @@
 import { describe, expect, it } from "vitest";
 import { generate, hint, type Step, type Unit } from "../../src/engine";
 import { Play, stepDone } from "../../src/game/play.svelte";
-import { colorAt, enterDigit, hasNote, startPosition, valueAt } from "../../src/game/position";
+import { colorsAt, enterDigit, hasNote, startPosition, valueAt } from "../../src/game/position";
 
 // Easy, seed 0: 600005 005040 306500 050003 001036 063250. Open cells used: 1, 2, 3, 9.
 const PUZZLE = generate("easy", 0);
@@ -174,20 +174,36 @@ describe("colours", () => {
     play.select(0);
     play.extend(1);
     play.paint(4);
-    expect(colorAt(play.position, 0)).toBe(4);
-    expect(colorAt(play.position, 1)).toBe(4);
+    expect(colorsAt(play.position, 0)).toBe(0b1000);
+    expect(colorsAt(play.position, 1)).toBe(0b1000);
     play.select(1);
     play.press(2);
     play.select(1);
     play.paint(0);
-    expect(colorAt(play.position, 1)).toBe(0);
+    expect(colorsAt(play.position, 1)).toBe(0);
     play.undo();
-    expect(colorAt(play.position, 1)).toBe(4);
+    expect(colorsAt(play.position, 1)).toBe(0b1000);
     expect(valueAt(play.position, 1)).toBe(2);
     play.undo();
     play.undo();
-    expect(colorAt(play.position, 0)).toBe(0);
+    expect(colorsAt(play.position, 0)).toBe(0);
     expect(play.canUndo).toBe(false);
+  });
+
+  it("add up in a cell, and the popup knows which every selected cell has", () => {
+    const play = start();
+    expect(play.hasColor(1)).toBe(false);
+    play.select(0);
+    play.paint(1);
+    play.paint(5);
+    expect(colorsAt(play.position, 0)).toBe(0b10001);
+    play.extend(1);
+    expect(play.hasColor(1)).toBe(false);
+    play.paint(1);
+    expect(play.hasColor(1)).toBe(true);
+    play.paint(1);
+    expect(colorsAt(play.position, 0)).toBe(0b10000);
+    expect(colorsAt(play.position, 1)).toBe(0);
   });
 
   it("need a selection, and Esc closes the popup before it drops the selection", () => {

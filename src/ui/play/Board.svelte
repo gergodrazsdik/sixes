@@ -25,10 +25,10 @@
   (T-0030).
 -->
 <script lang="ts">
-  import { colorAt, hasNote, isClue, noteDigits, sees, valueAt } from "../../game/position";
+  import { colorsAt, hasNote, isClue, noteDigits, sees, valueAt } from "../../game/position";
   import type { Play } from "../../game/play.svelte";
   import { fill, type Catalogue } from "../../i18n/messages";
-  import { colorName } from "./colors";
+  import { colorNames, paintOf } from "./colors";
   import { createEffects, type Effects } from "./effects";
   import Scan from "./Scan.svelte";
   import HintOverlay from "./HintOverlay.svelte";
@@ -129,9 +129,8 @@
       : notes.length
         ? fill(m["cell.notes"], { digits: notes.join(" ") })
         : m["cell.empty"];
-    const color = colorName(colorAt(p, cell));
     const marked = [
-      color ? m[`color.${color}`] : null,
+      ...colorNames(colorsAt(p, cell)).map((name) => m[`color.${name}`]),
       wrong.includes(cell) ? m["cell.wrong"] : clashes[cell] ? m["cell.clash"] : null,
       hintLook?.changed[cell] || hintLook?.read[cell] ? m["cell.hint"] : null,
     ].reduce<string>((text, mark) => (mark ? fill(m["cell.marked"], { content: text, mark }) : text), content);
@@ -305,7 +304,7 @@
           {const cell = $derived(row * 6 + col)}
           {const digit = $derived(valueAt(play.position, cell))}
           {const chosen = $derived(play.isChosen(cell))}
-          {const color = $derived(colorName(colorAt(play.position, cell)))}
+          {const colors = $derived(colorNames(colorsAt(play.position, cell)))}
           <div
             bind:this={cellEls[cell]}
             class={[
@@ -317,7 +316,7 @@
                 selected: chosen && !play.several,
                 chosen: chosen && play.several,
                 pressing: pressing === cell,
-                tinted: color !== null,
+                tinted: colors.length > 0,
                 wrong: wrong.includes(cell),
                 clash: clashes[cell] && !wrong.includes(cell),
                 "box-right": col === 2,
@@ -336,8 +335,8 @@
               /* keys are handled for the whole screen (PlayScreen) */
             }}
           >
-            {#if color}
-              <span class="paint" style:background="var(--paint-{color}-tint)" aria-hidden="true"></span>
+            {#if colors.length}
+              <span class="paint" style:background={paintOf(colors)} aria-hidden="true"></span>
             {/if}
             {#if wrong.includes(cell)}
               <!-- A new Check makes a new marks object, so the flash plays again. -->

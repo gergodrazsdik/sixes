@@ -104,7 +104,7 @@ const en = {
   "help.severalName": "Several cells.",
   "help.several": "Long-press and drag. A digit then notes itself in each.",
   "help.colorName": "Color.",
-  "help.color": "Paint cells to keep track of an idea.",
+  "help.color": "Paint cells to keep track of an idea. A cell can have several colors; pick one again to take it off.",
   "help.checkName": "Check.",
   "help.check": "Marks the digits that are wrong.",
   "help.hintName": "Hint.",
@@ -363,7 +363,8 @@ const hu: Catalogue = {
   "help.severalName": "Több cella.",
   "help.several": "Nyomd hosszan, és húzd. Egy szám ezután mindegyikbe jelölésként kerül.",
   "help.colorName": "Szín.",
-  "help.color": "Színezz cellákat, hogy kövess egy gondolatot.",
+  "help.color":
+    "Színezz cellákat, hogy kövess egy gondolatot. Egy cellának több színe is lehet; amit újra választasz, lekerül.",
   "help.checkName": "Hibák.",
   "help.check": "Megjelöli a hibás számokat.",
   "help.hintName": "Tipp.",

@@ -121,7 +121,7 @@ test.describe("the play screen", () => {
 test.describe("several cells", () => {
   // Easy, seed 0: row 1 is 6 _ _ _ _ 5, so columns 2 to 5 are open.
   const cell = (page: Page, row: number, col: number, content = "empty"): Locator =>
-    page.getByRole("gridcell", { name: `Row ${String(row)}, column ${String(col)}, ${content}` });
+    page.getByRole("gridcell", { name: `Row ${String(row)}, column ${String(col)}, ${content}`, exact: true });
   const centre = async (target: Locator): Promise<{ x: number; y: number }> => {
     const box = await target.boundingBox();
     if (!box) throw new Error("no box");
@@ -176,6 +176,22 @@ test.describe("several cells", () => {
     await page.getByRole("group", { name: "Cell color" }).getByRole("button", { name: "green", exact: true }).click();
     await expect(cell(page, 1, 2, "empty, green")).toBeVisible();
     await expect(cell(page, 1, 1, "clue 6, green")).toBeVisible();
+    // A second colour joins the first; picked again, it goes.
+    const swatch = (name: string) =>
+      page.getByRole("group", { name: "Cell color" }).getByRole("button", { name, exact: true });
+    await swatch("red").click();
+    await expect(cell(page, 1, 2, "empty, red, green")).toBeVisible();
+    await expect(swatch("red")).toHaveAttribute("aria-pressed", "true");
+    await swatch("red").click();
+    await expect(cell(page, 1, 2, "empty, green")).toBeVisible();
+    await expect(swatch("red")).toHaveAttribute("aria-pressed", "false");
+    // Taking a colour off keeps the selection.
+    await expect(selected(page)).toHaveCount(2);
+    await swatch("red").click();
+    await swatch("no color").click();
+    await expect(cell(page, 1, 2)).toBeVisible();
+    for (let i = 0; i < 4; i++) await page.keyboard.press("z");
+    await expect(cell(page, 1, 2, "empty, green")).toBeVisible();
     await expect(page.getByText("Pick a color, or close it and tap a digit to note it in each.")).toBeVisible();
 
     // The digit keys are under the popup; Esc closes it, and undo takes the colour back.
