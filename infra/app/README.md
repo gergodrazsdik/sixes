@@ -11,7 +11,7 @@ The site's routes, caching and security headers aren't here: they're `public/sta
 
 ## Inputs
 
-From the bootstrap's GitHub variables, passed as `TF_VAR_*` by the workflows: `TF_STATE_*` and `SITE_HOSTNAME`. One repository variable is set by hand: `CUSTOM_DOMAIN` (`true` once dg-dns publishes the CNAME, T-0008), then run `infra-apply` by hand.
+From the bootstrap's GitHub secrets and variables, passed as `TF_VAR_*` by the workflows: `TF_STATE_*` and `SITE_HOSTNAME`. One repository variable is set by hand: `CUSTOM_DOMAIN` (`true` once dg-dns publishes the CNAME, T-0008), then run `infra-apply` by hand.
 
 ## Workflows
 

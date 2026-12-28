@@ -48,11 +48,12 @@ Admins can't bypass any of them: a bypass would also lift the branch policy, and
 | `AZURE_CLIENT_ID`, `AZURE_TENANT_ID`, `AZURE_SUBSCRIPTION_ID` | environment secrets: `infra-prod` | the apply identity |
 | `AZURE_CLIENT_ID`, `AZURE_TENANT_ID`, `AZURE_SUBSCRIPTION_ID` | environment secrets: `prod`, `preview` | the deploy identity |
 | `AZURE_PLAN_CLIENT_ID`, `AZURE_TENANT_ID`, `AZURE_SUBSCRIPTION_ID` | repository and Dependabot secrets | the plan identity (plan jobs on the default branch have no environment) |
-| `TF_STATE_RESOURCE_GROUP`, `TF_STATE_STORAGE_ACCOUNT`, `TF_STATE_KEY_VAULT_URI` | repository variables | where the `infra/app` state lives; its container and key are named `prod` |
+| `TF_STATE_STORAGE_ACCOUNT`, `TF_STATE_KEY_VAULT_URI` | repository and Dependabot secrets | where the `infra/app` state lives; its container and key are named `prod` |
+| `TF_STATE_RESOURCE_GROUP` | repository variable | the state's resource group; the infra workflows skip their plans while it's unset |
 | `APP_RESOURCE_GROUP` | repository variable | `rg-sixes-prod`, where the Static Web App lives |
 | `SITE_HOSTNAME` | repository variable | the public hostname, for `infra/app`'s custom domain |
 
-Azure IDs are secrets so that the public workflow logs mask them.
+The Azure IDs and the state's names are secrets so that the public workflow logs mask them.
 
 ## Running it
 

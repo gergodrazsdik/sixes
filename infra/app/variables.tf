@@ -7,13 +7,13 @@ variable "state_resource_group" {
 }
 
 variable "state_storage_account" {
-  description = "State storage account (TF_STATE_STORAGE_ACCOUNT)."
+  description = "State storage account (TF_STATE_STORAGE_ACCOUNT, a secret)."
   type        = string
   nullable    = false
 }
 
 variable "state_key_vault_uri" {
-  description = "Key Vault with the state encryption keys (TF_STATE_KEY_VAULT_URI)."
+  description = "Key Vault with the state encryption keys (TF_STATE_KEY_VAULT_URI, a secret)."
   type        = string
   nullable    = false
 }

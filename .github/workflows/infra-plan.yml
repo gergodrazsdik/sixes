@@ -45,13 +45,13 @@ jobs:
           HEAD_SHA: ${{ github.event.pull_request.head.sha }}
           # Forks get no secrets; a repository without a bootstrap has nothing to plan against.
           SAME_REPO: ${{ github.event.pull_request.head.repo.full_name == github.repository }}
-          BOOTSTRAPPED: ${{ vars.TF_STATE_STORAGE_ACCOUNT != '' }}
+          BOOTSTRAPPED: ${{ vars.TF_STATE_RESOURCE_GROUP != '' }}
         run: |
           paths='^(infra/app/|scripts/infra-plan\.sh$|scripts/plan-summary\.sh$|\.github/actions/setup-infra-tools/|\.github/workflows/infra-plan\.yml$)'
           if [ "$SAME_REPO" != true ]; then
             reason="A pull request from a fork gets no credentials, so no plan."
           elif [ "$BOOTSTRAPPED" != true ]; then
-            reason="No bootstrap yet (no TF_STATE_* variables), so no plan."
+            reason="No bootstrap yet (no TF_STATE_RESOURCE_GROUP variable), so no plan."
           elif ! git diff --name-only "$BASE_SHA...$HEAD_SHA" | grep -Eq "$paths"; then
             reason="Nothing a plan reads changed (infra/app, the plan scripts, the tools), so no plan."
           else
@@ -79,8 +79,8 @@ jobs:
       TF_IN_AUTOMATION: "true"
       TF_VAR_use_oidc: "true"
       TF_VAR_state_resource_group: ${{ vars.TF_STATE_RESOURCE_GROUP }}
-      TF_VAR_state_storage_account: ${{ vars.TF_STATE_STORAGE_ACCOUNT }}
-      TF_VAR_state_key_vault_uri: ${{ vars.TF_STATE_KEY_VAULT_URI }}
+      TF_VAR_state_storage_account: ${{ secrets.TF_STATE_STORAGE_ACCOUNT }}
+      TF_VAR_state_key_vault_uri: ${{ secrets.TF_STATE_KEY_VAULT_URI }}
       TF_VAR_site_hostname: ${{ vars.SITE_HOSTNAME }}
       TF_VAR_custom_domain: ${{ vars.CUSTOM_DOMAIN == 'true' }}
     steps:
