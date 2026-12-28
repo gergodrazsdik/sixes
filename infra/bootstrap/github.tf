@@ -111,23 +111,25 @@ locals {
 
   # The plan identity, for plan jobs (the default branch's have no environment). A client ID
   # alone signs nobody in: the federated credential's subject decides. Fork pull requests get no
-  # secrets, and so no plan.
+  # secrets, and so no plan. The state's storage account and Key Vault are secrets only so that the
+  # public logs mask their names (F-0015): access to them needs Entra ID.
   repository_secrets = merge(local.azure_ids, {
-    AZURE_PLAN_CLIENT_ID = azurerm_user_assigned_identity.plan.client_id
+    AZURE_PLAN_CLIENT_ID     = azurerm_user_assigned_identity.plan.client_id
+    TF_STATE_STORAGE_ACCOUNT = azurerm_storage_account.state.name
+    TF_STATE_KEY_VAULT_URI   = local.state_key_vault_uri
   })
 
   # Dependabot's runs get Dependabot secrets, not Actions secrets: these let its pull requests'
   # plans sign in too, once approved in the plan environment.
   dependabot_secrets = local.repository_secrets
 
-  # Where the infra/app state lives (a container and a key named after the environment), the
-  # resource group it deploys into, and the public hostname.
+  # The resource groups of the infra/app state and of what it deploys, and the public hostname.
+  # The workflows' `if:` conditions read TF_STATE_RESOURCE_GROUP to tell whether the bootstrap ran:
+  # they can't read secrets.
   repository_variables = {
-    TF_STATE_RESOURCE_GROUP  = azurerm_resource_group.state.name
-    TF_STATE_STORAGE_ACCOUNT = azurerm_storage_account.state.name
-    TF_STATE_KEY_VAULT_URI   = local.state_key_vault_uri
-    APP_RESOURCE_GROUP       = azurerm_resource_group.prod.name
-    SITE_HOSTNAME            = var.site_hostname
+    TF_STATE_RESOURCE_GROUP = azurerm_resource_group.state.name
+    APP_RESOURCE_GROUP      = azurerm_resource_group.prod.name
+    SITE_HOSTNAME           = var.site_hostname
   }
 
   environments = {

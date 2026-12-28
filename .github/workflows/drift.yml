@@ -26,7 +26,7 @@ jobs:
   drift:
     name: drift
     # A repository without a bootstrap has nothing to plan against.
-    if: vars.TF_STATE_STORAGE_ACCOUNT != ''
+    if: vars.TF_STATE_RESOURCE_GROUP != ''
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     permissions:
@@ -40,8 +40,8 @@ jobs:
       TF_IN_AUTOMATION: "true"
       TF_VAR_use_oidc: "true"
       TF_VAR_state_resource_group: ${{ vars.TF_STATE_RESOURCE_GROUP }}
-      TF_VAR_state_storage_account: ${{ vars.TF_STATE_STORAGE_ACCOUNT }}
-      TF_VAR_state_key_vault_uri: ${{ vars.TF_STATE_KEY_VAULT_URI }}
+      TF_VAR_state_storage_account: ${{ secrets.TF_STATE_STORAGE_ACCOUNT }}
+      TF_VAR_state_key_vault_uri: ${{ secrets.TF_STATE_KEY_VAULT_URI }}
       TF_VAR_site_hostname: ${{ vars.SITE_HOSTNAME }}
       TF_VAR_custom_domain: ${{ vars.CUSTOM_DOMAIN == 'true' }}
     steps:
