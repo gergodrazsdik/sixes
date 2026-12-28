@@ -546,6 +546,30 @@ test.describe("effects", () => {
     await expect(sweep).toHaveCount(1);
   });
 
+  test("Resume brings the board back without replaying them (F-0019)", async ({ page }) => {
+    await page.goto("/play?level=easy&seed=0");
+    await expect(page.getByRole("grid")).toBeVisible();
+    // A 3 in the corner: a firework, and a wrong digit, which Check flashes.
+    await place(page, 6, 6, "3");
+    await expect.poll(() => lit(page)).toBeGreaterThan(0);
+    await page.keyboard.press("c");
+    await expect(page.locator(".flash")).toHaveCount(1);
+    await page.getByRole("button", { name: "Pause" }).click();
+    await page.getByRole("button", { name: "Resume" }).click();
+    await expect(page.locator(".cell.wrong")).toHaveCount(1);
+    // At once: a sweep or a firework would be over if these waited.
+    expect.soft(await page.locator(".stage .scan").count()).toBe(0);
+    expect.soft(await page.locator(".flash").count()).toBe(0);
+    await page.waitForTimeout(400);
+    expect.soft(await lit(page)).toBe(0);
+    // A new Check flashes, and Start over is a new board.
+    await page.keyboard.press("c");
+    await expect(page.locator(".flash")).toHaveCount(1);
+    await page.getByRole("button", { name: "Pause" }).click();
+    await page.getByRole("button", { name: "Start over" }).click();
+    await expect(page.locator(".stage .scan")).toHaveCount(1);
+  });
+
   test.describe("with reduced motion", () => {
     test("no sweep", async ({ page }) => {
       await page.emulateMedia({ reducedMotion: "reduce" });
