@@ -5,7 +5,7 @@ import { readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join, relative, resolve, sep } from "node:path";
 import { svelte } from "@sveltejs/vite-plugin-svelte";
 import { defineConfig, type Plugin } from "vite";
-import { precacheUrls, type Manifest } from "./src/sw/precache";
+import { precacheUrls, type Manifest } from "./src/sw/precache.ts";
 
 // `vite preview` sends the same headers as the Static Web App (public/staticwebapp.config.json),
 // so the browser tests run under the production Content Security Policy, and the same content
