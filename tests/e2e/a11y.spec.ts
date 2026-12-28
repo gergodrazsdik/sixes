@@ -111,7 +111,13 @@ test.describe("axe", () => {
         await cells.nth(2).click();
         await cells.nth(3).click({ modifiers: ["Control"] });
         await page.getByRole("button", { name: "Color", exact: true }).click();
-        await expect(page.getByRole("group", { name: "Cell color" })).toBeVisible();
+        const swatches = page.getByRole("group", { name: "Cell color" });
+        await expect(swatches).toBeVisible();
+        await clean(page);
+        // A coloured cell and a pinned one (T-0047).
+        await swatches.getByRole("button", { name: "green", exact: true }).click();
+        await cells.nth(0).click({ button: "right" });
+        await expect(page.locator(".pinned")).toHaveCount(1);
         await clean(page);
         await page.keyboard.press("Escape");
         await page.getByRole("button", { name: "Pause" }).click();
