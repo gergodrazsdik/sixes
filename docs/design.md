@@ -81,7 +81,7 @@ A 6×6 grid on `--panel` with a 1.5 px cyan border and the cyan glow. Thin lines
 | Several cells selected | each gets an inset 2 px cyan outline and `rgba(56, 225, 255, 0.16)` |
 | Long press, before a touch drag selects | while a finger rests on a cell, it grows over the 250 ms from no fill to the look of a cell among several selected. Agreed 2026-12-09 (Q-0004); 250 ms in place of the brief's 400 since 2026-12-14 (maintainer, F-0017) |
 | Hint | drawn on the board, one step at a time: see "A hint on the board" below |
-| Coloured cell | its tint replaces the fill; outlines still apply on top |
+| Coloured cell | its tint replaces the fill; outlines still apply on top, and a hint's lines are drawn over it (F-0018) |
 | Wrong digit, after Check | fill `#582D33` (the red tint), inset 2 px `#FF5A5A` outline (magenta if selected), the digit in `#FF5A5A` with a red glow. The cell flashes `#FF5A5A` at 60% three times in a second, on every Check (not with reduced motion or the Animations setting off). The panel says how many are wrong and the spoken label says "wrong", so colour is not the only signal. Agreed 2026-12-09 (Q-0003) |
 | Repeated digit | a digit that repeats one in its row, column or box is `#FF5A5A` with a red glow, at once, without Check |
 
