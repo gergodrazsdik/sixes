@@ -74,9 +74,12 @@
   const play = $derived(game?.play ?? null);
   const level: Level = resumed?.puzzle.level ?? (asked.kind === "none" ? "easy" : asked.level);
   let attempts = $state(0);
-  /** The generating board, and how far into its scan's sweep it was when the puzzle came. */
+  /**
+   * The generating board, and how far into its scan's sweep it was when the puzzle came. Null once
+   * the game has been paused: the board doesn't sweep again as it comes back (F-0019).
+   */
   let making: HTMLElement | undefined = $state();
-  let sweepFrom = $state(0);
+  let sweepFrom = $state<number | null>(0);
   const counts = $derived(play ? progress(play.position) : { filled: 0, total: 0 });
 
   /** Paused: the clock stops and the grid is hidden. */
@@ -120,6 +123,7 @@
   function pause(): void {
     if (!game || game.play.solved) return;
     paused = true;
+    sweepFrom = null;
     game.clock.stop();
     game.save();
   }
@@ -135,6 +139,7 @@
     const { puzzle } = game.play;
     game.clock.stop();
     game.forget();
+    sweepFrom = 0;
     paused = false;
     begin(new Game(puzzle, docs));
   }

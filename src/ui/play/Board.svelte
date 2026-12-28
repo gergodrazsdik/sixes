@@ -28,6 +28,7 @@
   (T-0030).
 -->
 <script lang="ts">
+  import { untrack } from "svelte";
   import { colorAt, hasNote, isClue, noteDigits, sees, valueAt } from "../../game/position";
   import type { Play } from "../../game/play.svelte";
   import { fill, type Catalogue } from "../../i18n/messages";
@@ -43,15 +44,22 @@
     m: Catalogue;
     /**
      * Milliseconds into the scan's sweep to start the board's one sweep from: where the generating
-     * board's was when the puzzle came, or 0 for a whole sweep.
+     * board's was when the puzzle came, or 0 for a whole sweep. Null for none: the board is back
+     * after a pause.
      */
-    sweepFrom?: number;
+    sweepFrom?: number | null;
   }
 
   const { play, m, sweepFrom = 0 }: Props = $props();
 
   /** The board sweeps once as it appears; not with motion reduced or off. */
-  let sweeping = $state(!prefs.still);
+  let sweeping = $state(!prefs.still && untrack(() => sweepFrom) !== null);
+
+  /**
+   * What the player had seen before this board appeared. After a pause the board is a new one, and
+   * neither the last digit's effects nor Check's flash play again (F-0019).
+   */
+  const seen = untrack(() => ({ celebration: play.celebration, marks: play.marks }));
 
   const SIX = [0, 1, 2, 3, 4, 5];
   /** How long a finger rests on a cell before the board starts selecting. */
@@ -275,7 +283,7 @@
   // Play what each placed digit finished, as the proof of concept's enter() does.
   $effect(() => {
     const c = play.celebration;
-    if (!c || !fx) return;
+    if (!c || c === seen.celebration || !fx) return;
     const els = (cells: readonly number[]): HTMLElement[] =>
       cells.map((cell) => cellEls[cell]).filter((el) => el !== undefined);
     let at = 0;
@@ -363,7 +371,7 @@
             {#if color}
               <span class="paint" style:background="var(--paint-{color}-tint)" aria-hidden="true"></span>
             {/if}
-            {#if wrong.includes(cell)}
+            {#if wrong.includes(cell) && play.marks !== seen.marks}
               <!-- A new Check makes a new marks object, so the flash plays again. -->
               {#key play.marks}<span class="flash" aria-hidden="true"></span>{/key}
             {/if}
@@ -397,7 +405,7 @@
   {#if sweeping}
     <Scan
       once
-      from={sweepFrom}
+      from={sweepFrom ?? 0}
       onend={() => {
         sweeping = false;
       }}
