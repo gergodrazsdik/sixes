@@ -46,15 +46,17 @@ jobs:
           # Forks get no secrets; a repository without a bootstrap has nothing to plan against.
           SAME_REPO: ${{ github.event.pull_request.head.repo.full_name == github.repository }}
           BOOTSTRAPPED: ${{ vars.TF_STATE_RESOURCE_GROUP != '' }}
-        # Not `grep -q`: it exits at the first match, git can then die of SIGPIPE, and pipefail would
-        # turn that into "nothing changed".
+        # The list is made first, on its own, so that a failing `git diff` fails the job instead of
+        # reading as "nothing changed" (as a pipe into `grep -q` could). --no-renames lists a moved
+        # file's old path too.
         run: |
           paths='^(infra/app/|scripts/infra-plan\.sh$|scripts/plan-summary\.sh$|\.github/actions/setup-infra-tools/|\.github/workflows/infra-plan\.yml$)'
+          changed=$(git diff --name-only --no-renames "$BASE_SHA...$HEAD_SHA")
           if [ "$SAME_REPO" != true ]; then
             reason="A pull request from a fork gets no credentials, so no plan."
           elif [ "$BOOTSTRAPPED" != true ]; then
             reason="No bootstrap yet (no TF_STATE_RESOURCE_GROUP variable), so no plan."
-          elif ! git diff --name-only "$BASE_SHA...$HEAD_SHA" | grep -E "$paths" >/dev/null; then
+          elif ! grep -Eq "$paths" <<< "$changed"; then
             reason="Nothing a plan reads changed (infra/app, the plan scripts, the tools), so no plan."
           else
             reason="Infrastructure changes: the plan waits for approval in the \`plan\` environment. Approve it after reading this pull request, workflows and scripts included."
