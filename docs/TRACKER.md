@@ -130,7 +130,7 @@ This is version 1.0.
 - [x] F-0017 On a phone, the long press that starts selecting several cells felt slow (maintainer, 2026-12-14). It's 250 ms now, from the brief's 400, and the cue fills over the same time. Fixed 2026-12-14, [#72](https://github.com/gergodrazsdik/sixes/pull/72)
 - [x] F-0018 A cell's colour hid the lines a hint draws under the cells (maintainer, 2026-12-28). The colour is a layer of its own now, under them. Fixed 2026-12-28, [#88](https://github.com/gergodrazsdik/sixes/pull/88)
 - [x] F-0019 Resume after a pause played the scan, the last digit's effects and Check's flash again (maintainer, 2026-12-28). Fixed 2026-12-28, [#89](https://github.com/gergodrazsdik/sixes/pull/89)
-- [x] F-0020 `infra-plan` could skip a plan that was needed: `grep -q` left at the first match, `git diff` could then die of SIGPIPE, and `pipefail` made that read as no changes, more likely the longer the list of changed files (found 2026-12-28 in wyrmkeep, which has the same workflow). Fixed 2026-12-28
+- [x] F-0020 `infra-plan` could skip a plan that was needed: `grep -q` left at the first match, `git diff` could then die of SIGPIPE, and `pipefail` made that read as no changes, more likely the longer the list of changed files (found 2026-12-28 in wyrmkeep, which has the same workflow). Fixed 2026-12-28, [#93](https://github.com/gergodrazsdik/sixes/pull/93)
 
 ## Questions
 
