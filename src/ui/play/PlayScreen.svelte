@@ -226,7 +226,7 @@
 
   /**
    * The proof of concept's keys, and design.md's: 1–6, Delete/Backspace/0, arrows (Shift adds
-   * cells), N, Z or U, Ctrl+Z, H for Hint, C for Check, F for Fill notes, Esc.
+   * cells), N, Z or U, Ctrl+Z, H for Hint, C for Check, F for Fill notes, P to pin the selected cell, Esc.
    */
   function onkeydown(event: KeyboardEvent): void {
     if (!play || paused || showSolved || event.altKey || event.metaKey) return;
@@ -244,7 +244,9 @@
     else if (key === "h" || key === "H") hint();
     else if (key === "c" || key === "C") play.check();
     else if (key === "f" || key === "F") play.fillNotes();
-    else if (key === "Escape") play.escape();
+    else if (key === "p" || key === "P") {
+      if (play.selected !== null) play.togglePin(play.selected);
+    } else if (key === "Escape") play.escape();
     else return;
     event.preventDefault();
   }
