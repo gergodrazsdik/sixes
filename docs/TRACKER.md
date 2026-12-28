@@ -107,7 +107,7 @@ This is version 1.0.
 - [x] T-0045 A finished box that reads 1 to 6 left to right, then top to bottom, lights up its digits like a row or column in order (T-0029) (maintainer, 2026-12-16). Done 2026-12-16, [#82](https://github.com/gergodrazsdik/sixes/pull/82)
 - [x] T-0046 Several colours in a cell, as equal regions round its centre; picking a colour again takes it off, and no colour takes them all off (maintainer, 2026-12-28). Done 2026-12-28, [#91](https://github.com/gergodrazsdik/sixes/pull/91)
 - [x] T-0047 Pin a cell with a right click, a long press or P, and again to unpin: its digit stays in the spotlight while other cells are selected, noted and coloured (maintainer, 2026-12-28). Done 2026-12-28, [#90](https://github.com/gergodrazsdik/sixes/pull/90)
-- [x] T-0048 Release 1.3: `package.json`'s version to 1.3.0, with the pin, several colours in a cell, the box in order and the fixes to the hint's lines and Resume; README.md, AGENTS.md and llms.txt say so (maintainer, 2026-12-28). Done 2026-12-28
+- [x] T-0048 Release 1.3: `package.json`'s version to 1.3.0, with the pin, several colours in a cell, the box in order and the fixes to the hint's lines and Resume; README.md, AGENTS.md and llms.txt say so (maintainer, 2026-12-28). Done 2026-12-28, [#92](https://github.com/gergodrazsdik/sixes/pull/92)
 
 ## Findings
 
