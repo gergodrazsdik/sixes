@@ -4,7 +4,7 @@ What's open and next. Agents keep it current; humans skim it. Rules are in [AGEN
 
 Legend: [ ] todo · [~] in progress · [x] done · [-] dropped · [!] blocked/needs a decision
 
-Next free IDs: T-0046, F-0018, Q-0013, MT-0004.
+Next free IDs: T-0046, F-0018, Q-0013, MT-0005.
 
 ## Now
 
@@ -147,6 +147,7 @@ For the maintainer. An agent that reaches one asks before building on a guess.
 
 Upkeep rather than new work: tool and package updates, recurring checks, dated deadlines.
 
-- [ ] MT-0001 TypeScript is held at 6.0: svelte-check (`^5 || ^6`) and typescript-eslint (`<6.1.0`) don't support 7.0, which has no compiler API yet. Move to 7 when both do; Dependabot ignores TypeScript majors until then
+- [ ] MT-0001 TypeScript is held at 6.0: typescript-eslint supports only `<6.1.0`. svelte-check supports 7.1 from 4.8.0; typescript-eslint 8.77 has an experimental backend for it (`projectService.EXPERIMENTAL_backend`) and still needs TypeScript 6 beside it (checked 2026-12-28). Move to 7 when typescript-eslint supports it; Dependabot ignores TypeScript majors until then
 - [x] MT-0002 CI runs OpenTofu 1.13.10 (`setup-infra-tools` pins its checksum, verified as in hu-transit-mcp-remote); this machine has 1.13.11. Move CI to 1.13.11 or later with a newly verified checksum, together with hu-transit-mcp-remote. Done 2026-12-14, [#69](https://github.com/gergodrazsdik/sixes/pull/69): CI runs 1.13.11; hu-transit-mcp-remote still pins 1.13.10
 - [x] MT-0003 Svelte 5.62 warns about `class:` directives and `{@const}`, which fails the type-check in [#84](https://github.com/gergodrazsdik/sixes/pull/84): the components use `class={[…]}` and `{const … = $derived(…)}` instead. Done 2026-12-28, [#85](https://github.com/gergodrazsdik/sixes/pull/85)
+- [x] MT-0004 Two warnings: `static-web-apps-deploy` didn't declare inputs the workflows pass (pinned to the v1 branch's commit now, instead of the older v1 tag), and `vite.config.ts` imported a file without its extension, which a future Vite's config loader refuses. Done 2026-12-28
