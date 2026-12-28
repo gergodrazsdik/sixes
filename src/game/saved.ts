@@ -1,22 +1,23 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // The game in progress to and from its stored form (src/storage, `sixes.game`). The puzzle is
 // stored whole, so a saved game resumes without the worker, whatever the generator version. A
-// position is 108 characters: 36 digits, 36 note masks (one character each) and 36 colours.
+// position is 108 characters: 36 digits, then 36 note masks and 36 colour masks, one character each.
 
 import { CELLS, LEVELS, TECH_TIER, type Grid, type Level, type Puzzle, type TechCounts, type TechId } from "../engine";
 import type { SavedGame } from "../storage";
-import { COLOR_COUNT, type Position } from "./position";
+import type { Position } from "./position";
 
 /** Undo steps kept in the saved game (the game itself keeps HISTORY_LIMIT): about 5 KB. */
 export const SAVED_HISTORY = 50;
 
-/** A note mask (0 to 63) as one character. */
-const NOTE_CODE = "0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ-_";
+/** A mask of notes or colours (0 to 63) as one character. */
+const MASK_CODE = "0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ-_";
 
 const gridCode = (grid: ArrayLike<number>): string => Array.from(grid, String).join("");
 
-export const encodePosition = (p: Position): string =>
-  gridCode(p.values) + Array.from(p.notes, (mask) => NOTE_CODE[mask] ?? "0").join("") + gridCode(p.colors);
+const maskCode = (masks: Uint8Array): string => Array.from(masks, (mask) => MASK_CODE[mask] ?? "0").join("");
+
+export const encodePosition = (p: Position): string => gridCode(p.values) + maskCode(p.notes) + maskCode(p.colors);
 
 /** A grid from digits, or null when a character isn't a digit from 0 to max. */
 function gridOf(code: string, max: number): Uint8Array | null {
@@ -36,14 +37,16 @@ function gridOf(code: string, max: number): Uint8Array | null {
 export function decodePosition(code: string, clues: Uint8Array): Position | null {
   if (code.length !== CELLS * 3) return null;
   const values = gridOf(code.slice(0, CELLS), 6);
-  const colors = gridOf(code.slice(CELLS * 2), COLOR_COUNT);
-  if (!values || !colors) return null;
+  if (!values) return null;
   const notes = new Uint8Array(CELLS);
+  const colors = new Uint8Array(CELLS);
   for (let c = 0; c < CELLS; c++) {
-    const mask = NOTE_CODE.indexOf(code.charAt(CELLS + c));
-    if (mask < 0 || (mask && values[c])) return null;
+    const mask = MASK_CODE.indexOf(code.charAt(CELLS + c));
+    const painted = MASK_CODE.indexOf(code.charAt(CELLS * 2 + c));
+    if (mask < 0 || painted < 0 || (mask && values[c])) return null;
     if (clues[c] && values[c] !== clues[c]) return null;
     notes[c] = mask;
+    colors[c] = painted;
   }
   return { clues, values, notes, colors };
 }

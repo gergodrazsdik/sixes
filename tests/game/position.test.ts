@@ -2,7 +2,8 @@
 // The board's rules (src/game/position.ts), as the proof of concept plays them.
 import { describe, expect, it } from "vitest";
 import {
-  colorAt,
+  colorsAt,
+  hasColor,
   countOf,
   enterDigit,
   erase,
@@ -139,14 +140,29 @@ describe("counts", () => {
 });
 
 describe("paint", () => {
-  it("colours cells, keeps the position when nothing changes, and refuses a colour that doesn't exist", () => {
+  it("adds a colour to the cells, and takes it off when all of them have it", () => {
     const p = start();
-    const q = paint(p, [0, 1], 3);
-    expect(colorAt(q, 0)).toBe(3);
-    expect(colorAt(q, 1)).toBe(3);
-    expect(colorAt(p, 0)).toBe(0);
-    expect(paint(q, [0, 1], 3)).toBe(q);
-    expect(colorAt(enterDigit(q, [1], 4, false), 1)).toBe(3);
-    expect(() => paint(p, [0], 7)).toThrow(RangeError);
+    const one = paint(p, [0], 3);
+    expect(colorsAt(one, 0)).toBe(0b100);
+    expect(colorsAt(p, 0)).toBe(0);
+    // Cell 1 doesn't have it yet: both have it now, and cell 0 keeps its other colour.
+    const both = paint(paint(one, [0], 1), [0, 1], 3);
+    expect(colorsAt(both, 0)).toBe(0b101);
+    expect(colorsAt(both, 1)).toBe(0b100);
+    const off = paint(both, [0, 1], 3);
+    expect(hasColor(off, 0, 1)).toBe(true);
+    expect(colorsAt(off, 1)).toBe(0);
+    expect(colorsAt(enterDigit(both, [1], 4, false), 1)).toBe(0b100);
+  });
+
+  it("takes every colour off with 0, and keeps the position when there's none", () => {
+    const p = start();
+    expect(colorsAt(paint(paint(paint(p, [0], 1), [0], 6), [0, 1], 0), 0)).toBe(0);
+    expect(paint(p, [0, 1], 0)).toBe(p);
+    expect(paint(p, [], 2)).toBe(p);
+  });
+
+  it("refuses a colour that doesn't exist", () => {
+    expect(() => paint(start(), [0], 7)).toThrow(RangeError);
   });
 });

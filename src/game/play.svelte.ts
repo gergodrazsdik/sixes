@@ -9,6 +9,7 @@ import {
   enterDigit,
   erase,
   fillNotes,
+  hasColor,
   hasNote,
   isClue,
   noteDigits,
@@ -429,7 +430,15 @@ export class Play {
     this.colorOpen = !this.colorOpen;
   }
 
-  /** Paint the selected cells (0 takes the colour off). The popup stays open for the next pick. */
+  /** Every selected cell has the colour, so picking it takes it off. */
+  hasColor(color: number): boolean {
+    return this.chosen.length > 0 && this.chosen.every((cell) => hasColor(this.position, cell, color));
+  }
+
+  /**
+   * Add a colour to the selected cells, or take it off if all have it; 0 takes every colour off.
+   * The popup stays open for the next pick.
+   */
   paint(color: number): void {
     if (this.selected !== null) this.#apply(paint(this.position, this.chosen, color));
   }

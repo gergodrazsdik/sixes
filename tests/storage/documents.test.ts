@@ -53,7 +53,7 @@ describe("sixes.game", () => {
     ["a past hint's board that's too short", { hintsAt: ["1"] }],
   ])("reads nothing for %s", (_, change) => {
     const { store, docs } = open();
-    store.items.set("sixes.game", JSON.stringify({ ...GAME, ...change, schema: 3 }));
+    store.items.set("sixes.game", JSON.stringify({ ...GAME, ...change, schema: 4 }));
     expect(docs.game.read()).toBeNull();
   });
 
@@ -71,6 +71,15 @@ describe("sixes.game", () => {
     const older = Object.fromEntries(Object.entries(GAME).filter(([field]) => field !== "hintsAt"));
     store.items.set("sixes.game", JSON.stringify({ ...older, schema: 2 }));
     expect(docs.game.read()).toEqual({ ...GAME, hintsAt: [] });
+  });
+
+  it("migrates a schema 3 game's one colour per cell to masks, in the undo history too", () => {
+    const { store, docs } = open();
+    const cells = "123456".repeat(12);
+    const old = cells + "0123456".padEnd(36, "0");
+    const masks = cells + "01248gw".padEnd(36, "0");
+    store.items.set("sixes.game", JSON.stringify({ ...GAME, position: old, history: [old], schema: 3 }));
+    expect(docs.game.read()).toEqual({ ...GAME, position: masks, history: [masks] });
   });
 });
 

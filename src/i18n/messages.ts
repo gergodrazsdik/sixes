@@ -106,7 +106,7 @@ const en = {
   "help.pinName": "Pin.",
   "help.pin": "Long-press or right-click a cell to keep its digit lit while you work elsewhere. Again to unpin.",
   "help.colorName": "Color.",
-  "help.color": "Paint cells to keep track of an idea.",
+  "help.color": "Paint cells to keep track of an idea. A cell can have several colors; pick one again to take it off.",
   "help.checkName": "Check.",
   "help.check": "Marks the digits that are wrong.",
   "help.hintName": "Hint.",
@@ -369,7 +369,8 @@ const hu: Catalogue = {
   "help.pin":
     "Nyomj hosszan vagy jobb gombbal egy cellára, és a száma kiemelve marad, amíg máshol dolgozol. Ugyanez újra feloldja.",
   "help.colorName": "Szín.",
-  "help.color": "Színezz cellákat, hogy kövess egy gondolatot.",
+  "help.color":
+    "Színezz cellákat, hogy kövess egy gondolatot. Egy cellának több színe is lehet; amit újra választasz, lekerül.",
   "help.checkName": "Hibák.",
   "help.check": "Megjelöli a hibás számokat.",
   "help.hintName": "Tipp.",

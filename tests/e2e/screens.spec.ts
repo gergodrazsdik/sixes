@@ -231,6 +231,33 @@ test("play with a hint of several steps", async ({ browser }) => {
   }
 });
 
+// Cells with one to six colours, and the popup's ticks (T-0046).
+test("play: several colours in a cell", async ({ browser }) => {
+  for (const viewport of viewports) {
+    const context = await browser.newContext({ viewport, deviceScaleFactor: 2, reducedMotion: "reduce" });
+    const tab = await context.newPage();
+    await tab.goto("/play?level=easy&seed=0");
+    const cells = tab.locator("[role=gridcell]");
+    await tab.getByRole("button", { name: "Color", exact: true }).click();
+    for (const [at, count] of [
+      [6, 1],
+      [7, 2],
+      [8, 3],
+      [9, 4],
+      [10, 5],
+      [11, 6],
+      [13, 2],
+    ] as const) {
+      await cells.nth(at).click();
+      for (let i = 0; i < count; i++) await tab.locator(".swatch").nth(i).click();
+    }
+    await tab.mouse.move(0, 0);
+    const size = `${String(viewport.width)}x${String(viewport.height)}`;
+    await tab.screenshot({ path: `${out}/app-play-colors-${size}.png`, fullPage: true });
+    await context.close();
+  }
+});
+
 // A pinned cell beside the selected one (T-0047), then selected itself.
 test("play: a pinned cell", async ({ browser }) => {
   for (const viewport of viewports) {

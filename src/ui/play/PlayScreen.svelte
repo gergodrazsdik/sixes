@@ -258,8 +258,8 @@
 
   /** A click on the page itself, not on a control or a cell, drops the selection. */
   function onclick(event: MouseEvent): void {
-    const target = event.target;
-    if (target instanceof Element && target.closest("button, a, [role=gridcell]")) return;
+    // The path, not the target's parents: a picked swatch's tick is already off the page by now.
+    if (event.composedPath().some((el) => el instanceof Element && el.matches("button, a, [role=gridcell]"))) return;
     play?.clear();
   }
 </script>

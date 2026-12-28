@@ -82,7 +82,7 @@ A 6×6 grid on `--panel` with a 1.5 px cyan border and the cyan glow. Thin lines
 | Pinned cell | magenta corner brackets, inside the outline a selection adds; spoken "pinned" (T-0047) |
 | Long press, before a touch drag selects or a cell is pinned | while a finger rests on a cell, it grows over the 250 ms from no fill to the look of a cell among several selected. Agreed 2026-12-09 (Q-0004); 250 ms in place of the brief's 400 since 2026-12-14 (maintainer, F-0017) |
 | Hint | drawn on the board, one step at a time: see "A hint on the board" below |
-| Coloured cell | its tint replaces the fill; outlines still apply on top, and a hint's lines are drawn over it (F-0018) |
+| Coloured cell | its tint, or its tints as equal regions round its centre (see "Cell colours"), replaces the fill; outlines still apply on top, and a hint's lines are drawn over it (F-0018) |
 | Wrong digit, after Check | fill `#582D33` (the red tint), inset 2 px `#FF5A5A` outline (magenta if selected), the digit in `#FF5A5A` with a red glow. The cell flashes `#FF5A5A` at 60% three times in a second, on every Check (not with reduced motion or the Animations setting off). The panel says how many are wrong and the spoken label says "wrong", so colour is not the only signal. Agreed 2026-12-09 (Q-0003) |
 | Repeated digit | a digit that repeats one in its row, column or box is `#FF5A5A` with a red glow, at once, without Check |
 
@@ -101,7 +101,9 @@ The spotlight follows the digit pressed while nothing is selected, else the pinn
 | Blue | `#4D7DFF` | `#223864` | `#3657AB` |
 | Purple | `#B07CFF` | `#403764` | `#7357AB` |
 
-On every tint, clue digits are at 6.7:1 or better, `#FF9CCB` at 3.9:1 or better (large text) and notes in `#D2E4EC` at 5.7:1 or better. The spoken label of a coloured cell names its colour.
+A cell can have several (T-0046). They share it as equal regions round its centre, in the table's order clockwise, the first starting at the bottom-left corner: two meet on the diagonal from the bottom left to the top right.
+
+On every tint, clue digits are at 6.7:1 or better, `#FF9CCB` at 3.9:1 or better (large text) and notes in `#D2E4EC` at 5.7:1 or better. The spoken label of a coloured cell names its colours.
 
 ### A hint on the board
 
@@ -128,7 +130,7 @@ Notes mode and a selection of several cells leave the keys as they are: the lit 
 
 **Tools**, six in a row on a phone (56 px high), 3×2 in landscape (74 px), two columns of wide buttons on desktop (52 px, icon, label, and the shortcut in a small box at the right): Undo (Z), Erase (Del), Notes (N), Color, Check (C), Hint (H). Tools are outlined (1 px `rgba(56, 225, 255, 0.35)`, cyan icon, `--text` label, 10.5 px uppercase on a phone). **Hint is the one solid amber button.** A tool that is on (Notes, or Color while its popup is open) has a 1.5 px cyan border and `rgba(56, 225, 255, 0.16)` fill.
 
-**Colour popup.** Color opens a panel over the digit keys (`--panel`, 1.5 px cyan border, cyan glow): six swatches and "no colour", seven across on a phone; four across with a closing check button in landscape. Picking a colour paints the selected cells.
+**Colour popup.** Color opens a panel over the digit keys (`--panel`, 1.5 px cyan border, cyan glow): six swatches and "no colour", seven across on a phone; four across with a closing check button in landscape. Picking a colour adds it to the selected cells; its swatch is ticked (`--text` on a chip of `--ground`) while they all have it, and picking it then takes it off. "No colour" takes them all off (T-0046).
 
 **Fill notes** (T-0041; agreed 2026-12-14 from three placements shown as screenshots). A help, not a tool, so it sits apart from the tools: a full-width outlined button at the top of the footer's place (48 px, the tools' 1 px `rgba(56, 225, 255, 0.35)` line, cyan icon of a cell's 3×2 notes, `--text` label, 12 px uppercase), "FILL NOTES" with its cost "+2 MIN" in amber. On desktop it's 52 px and 14 px, label at the left and the shortcut (F) at the right, as the tools' list. The hint, Check and Solved panels and the selection bar take its place while they show. It notes in every empty cell the digits its row, column and box don't hold yet, replacing the player's notes, adds two minutes to the clock, and counts as a hint in the scores. Solved shows it on a line of its own ("Fill notes ×1", `+02:00`) and drops "No hints" when it was used.
 

@@ -13,11 +13,14 @@ export interface Position {
   readonly values: Grid;
   /** Each cell's notes as a mask: bit d-1 for digit d. Only empty cells have notes. */
   readonly notes: Uint8Array;
-  /** Each cell's colour: 0 for none, 1 to 6 for COLORS (src/ui/play/colors.ts). Clues can be coloured. */
+  /**
+   * Each cell's colours as a mask: bit n-1 for colour n, 1 to 6 for COLORS (src/ui/play/colors.ts).
+   * Clues can be coloured.
+   */
   readonly colors: Uint8Array;
 }
 
-/** How many colours a cell can take, besides none. */
+/** How many colours there are; a cell can take any of them together. */
 export const COLOR_COUNT = 6;
 
 const bit = (digit: number): number => 1 << (digit - 1);
@@ -34,7 +37,7 @@ export function startPosition(puzzle: Grid): Position {
 export const isClue = (p: Position, cell: number): boolean => (p.clues[cell] ?? 0) !== 0;
 export const valueAt = (p: Position, cell: number): number => p.values[cell] ?? 0;
 export const notesAt = (p: Position, cell: number): number => p.notes[cell] ?? 0;
-export const colorAt = (p: Position, cell: number): number => p.colors[cell] ?? 0;
+export const colorsAt = (p: Position, cell: number): number => p.colors[cell] ?? 0;
 export const hasNote = (p: Position, cell: number, digit: number): boolean => (notesAt(p, cell) & bit(digit)) !== 0;
 
 /** The digits a cell's notes hold, smallest first. */
@@ -43,6 +46,9 @@ export function noteDigits(p: Position, cell: number): number[] {
   for (let d = 1; d <= 6; d++) if (hasNote(p, cell, d)) out.push(d);
   return out;
 }
+
+/** Whether the cell has the colour (1 to 6). */
+export const hasColor = (p: Position, cell: number, color: number): boolean => (colorsAt(p, cell) & bit(color)) !== 0;
 
 /** How many cells hold the digit. */
 export function countOf(p: Position, digit: number): number {
@@ -121,13 +127,16 @@ export function erase(p: Position, cells: readonly number[]): Position {
   return { ...p, values, notes };
 }
 
-/** Paint the selected cells a colour (0 takes it off). Clues too: colour is the player's marking. */
+/**
+ * Add a colour to every selected cell, or take it off if all of them have it, as notes do; 0 takes
+ * every colour off. Clues too: colour is the player's marking.
+ */
 export function paint(p: Position, cells: readonly number[], color: number): Position {
   if (!Number.isInteger(color) || color < 0 || color > COLOR_COUNT)
     throw new RangeError(`not a colour: ${String(color)}`);
-  const picked = cells.filter((c) => colorAt(p, c) !== color);
-  if (!picked.length) return p;
+  if (color === 0 ? cells.every((c) => colorsAt(p, c) === 0) : !cells.length) return p;
+  const all = color !== 0 && cells.every((c) => hasColor(p, c, color));
   const colors = p.colors.slice();
-  for (const c of picked) colors[c] = color;
+  for (const c of cells) colors[c] = color === 0 ? 0 : all ? colorsAt(p, c) & ~bit(color) : colorsAt(p, c) | bit(color);
   return { ...p, colors };
 }
